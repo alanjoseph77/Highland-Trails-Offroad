@@ -16,18 +16,14 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: Verify preinstalled Android SDK
-        run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          test -d "$ANDROID_HOME"
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --version
       - run: npm install
-      - run: npx expo install expo-router expo-status-bar expo-gl expo-asset react-native-safe-area-context react-native-screens expo-linking expo-constants
+      - run: npx expo install expo-router expo-status-bar react-native-webview react-native-safe-area-context react-native-screens expo-linking expo-constants
       - run: npx expo install --fix
+      - run: npm run prepare:game
       - run: npx expo prebuild --platform android --no-install
       - run: cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: Highland-Trails-APK
+          name: Highland-Trails-V19-APK
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
