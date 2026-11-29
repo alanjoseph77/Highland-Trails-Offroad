@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "Highland Trails",
+    "slug": "highland-trails",
+    "scheme": "highlandtrails",
+    "version": "1.0.0",
+    "orientation": "landscape",
+    "userInterfaceStyle": "dark",
+    "android": {
+      "package": "com.highlandtrails.offroad",
+      "versionCode": 1
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "androidStatusBar": {
+      "hidden": true
+    },
+    "androidNavigationBar": {
+      "visible": "immersive"
+    }
+  }
+}
