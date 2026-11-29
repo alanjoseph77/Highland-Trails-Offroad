@@ -1,0 +1,18 @@
+{
+  "name": "highland-trails",
+  "version": "1.0.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "prepare:game": "node scripts/bundle-game.cjs",
+    "postinstall": "npm run prepare:game"
+  },
+  "dependencies": {
+    "expo": "~58.1.0",
+    "react": "19.3.0",
+    "react-native": "0.88.0",
+    "three": "0.160.1"
+  }
+}
