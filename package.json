@@ -5,13 +5,13 @@
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",
-    "android": "expo run:android"
+    "android": "expo run:android",
+    "prepare:game": "node scripts/bundle-game.cjs"
   },
   "dependencies": {
     "expo": "~54.0.0",
     "react": "19.1.0",
     "react-native": "0.81.5",
-    "three": "0.179.1",
-    "@react-three/fiber": "^9.3.0"
+    "three": "0.160.1"
   }
 }
