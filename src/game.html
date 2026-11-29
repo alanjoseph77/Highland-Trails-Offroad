@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Highland Trails V60 | Realistic Acceleration</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Highland Trails V61 | Realistic Interiors</title><style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#222b29;color:#f4f3ed;font:14px system-ui,Arial;user-select:none;touch-action:none}canvas#world{position:fixed;inset:0;display:block;touch-action:none}button,select{font:inherit;color:#fff;background:#202725d9;border:1px solid #ffffff55;border-radius:8px;padding:9px 13px;cursor:pointer;touch-action:none}button:active,button.active{background:#b89a65;color:#181d19}#hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.panel{background:#16201cce;border:1px solid #ffffff2c;border-radius:9px;padding:8px;backdrop-filter:blur(5px)}#map{width:124px;height:124px;display:block;border-radius:5px}.label{font-size:10px;letter-spacing:1.4px;color:#cbb992;font-weight:800}.toolbar{pointer-events:auto;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:55vw}.mission{position:absolute;top:158px;left:12px;max-width:220px}.mission b{display:block;font-size:16px;margin:4px 0}.small{font-size:11px;color:#bdc8be}#nav{position:absolute;top:12%;left:50%;transform:translateX(-50%);text-align:center;text-shadow:0 2px 5px #000;font-weight:800}#arrow{display:block;font-size:42px;line-height:1;color:#fff3cf}#distance{font-size:15px}.bottom{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.steer,.pedals,.center{pointer-events:auto;display:flex;align-items:flex-end;gap:10px}.steer button{width:64px;height:64px;font-size:35px;font-weight:800;background:#151b18a8;border:2px solid #d7ded5aa}.pedal{width:64px;height:106px;background:linear-gradient(95deg,#7e8581,#c1c6bf 45%,#6c726e);color:#1b211e;border:2px solid #e0e3dd;box-shadow:0 3px 10px #0008;position:relative;font-size:12px;font-weight:900;display:flex;align-items:flex-end;justify-content:center;padding:8px 3px}.pedal:before{content:'';position:absolute;top:10px;bottom:26px;left:10px;right:10px;background:repeating-linear-gradient(0deg,#202823 0 8px,#929a92 8px 14px);border-radius:4px}.pedal.gas{height:145px;width:69px}.pedal.reverse{height:59px;width:48px;background:#202725d9;color:#fff}.pedal.reverse:before{display:none}.center{align-items:center;background:#101715db;border:1px solid #ffffff3a;border-radius:13px;padding:8px 12px;gap:10px}.speed{font-size:36px;font-weight:850;line-height:1}.speed small{font-size:10px;color:#b7c3b7}.tach{width:120px;height:65px}#gear{font-size:23px;color:#e4c181;font-weight:800}.center button{padding:7px;font-size:11px}#loading{position:fixed;inset:0;display:grid;place-content:center;background:#18211e;text-align:center;z-index:10;padding:25px}#loading h1{letter-spacing:3px}#loading p{color:#b7c4b9}#loading[hidden]{display:none}#toast{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);font-size:28px;text-shadow:0 2px 8px #000;text-align:center;font-weight:800}.hint{position:absolute;left:50%;bottom:105px;transform:translateX(-50%);font-size:11px;color:#eee;text-shadow:0 1px 4px #000;white-space:nowrap}#settings{position:absolute;right:12px;top:62px;pointer-events:auto;max-width:230px}#settings[hidden]{display:none}#settings label{display:block;margin:8px 0}#settings select{width:100%}.driver .hint{display:none}@media(max-width:800px),(pointer:coarse){.top{top:6px;left:6px;right:6px}.toolbar{max-width:65vw;gap:4px}.toolbar button{font-size:11px;padding:7px 8px}#map{width:82px;height:82px}.mission{top:112px;left:6px;max-width:150px;padding:6px}.mission b{font-size:12px}.small{font-size:10px}.bottom{left:8px;right:8px;bottom:8px;gap:4px}.steer,.pedals{gap:5px}.steer button{width:50px;height:52px;font-size:27px}.pedal{width:46px;height:78px}.pedal.gas{width:49px;height:105px}.pedal.reverse{width:36px;height:45px}.center{padding:5px;gap:6px}.speed{font-size:25px}.tach{width:78px;height:46px}#gear{font-size:17px}.center button{font-size:9px;padding:5px}.hint{display:none}#nav{top:13%}#arrow{font-size:31px}}@media(orientation:portrait){.mission{top:116px}.bottom{flex-wrap:wrap}.center{position:absolute;bottom:124px;left:50%;transform:translateX(-50%)}.toolbar{max-width:60vw}}
 
 /* Compact HUD with one top-left mission stack; controls never overlap the scene center. */
@@ -1821,18 +1821,47 @@ function createOriginalJeep(engine){
         const consoleGroup = new THREE.Group();
         const floorStructGroup = new THREE.Group();
 
-        // I1: Layered Sculpted Dashboard, Infotainment, Digital Cluster & Properly Raked RHD Steering Assembly
-        const dashTopPad = new THREE.Mesh(new THREE.BoxGeometry(1.31, 0.088, 0.36), mats.charcoalSeat);
-        dashTopPad.position.set(0, 1.155, 0.72);
-        dashTopPad.castShadow = true;
-        dashGroup.add(dashTopPad);
+        // I1 (V61): sculpted soft-touch dashboard — one continuous extruded profile (rounded brow, sloping top
+        // that runs into the windshield base), leather-grain skin, a low arched cluster binnacle that you look
+        // into through the top half of the steering wheel, and a raked digital cluster.
+        const grainCanvas = document.createElement('canvas'); grainCanvas.width = grainCanvas.height = 256;
+        { const g = grainCanvas.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, 256, 256);
+          for (let i = 0; i < 9000; i++) { const v = 100 + Math.random() * 60 | 0; g.fillStyle = `rgba(${v},${v},${v},0.55)`; g.beginPath(); g.arc(Math.random() * 256, Math.random() * 256, 0.6 + Math.random() * 1.6, 0, Math.PI * 2); g.fill(); } }
+        const grainTex = new THREE.CanvasTexture(grainCanvas); grainTex.wrapS = grainTex.wrapT = THREE.RepeatWrapping; grainTex.repeat.set(6, 6);
+        const dashSkin = new THREE.MeshStandardMaterial({ color: 0x24272b, roughness: 0.86, metalness: 0.02, bumpMap: grainTex, bumpScale: 0.012 });
+        const dashLower = new THREE.MeshStandardMaterial({ color: 0x1b1d20, roughness: 0.72, metalness: 0.04, bumpMap: grainTex, bumpScale: 0.006 });
+        const wheelLeather = new THREE.MeshStandardMaterial({ color: 0x1f2124, roughness: 0.62, metalness: 0.0, bumpMap: grainTex, bumpScale: 0.01 });
+        root.userData.dashSkin = dashSkin;
 
-        const dashMainFace = new THREE.Mesh(new THREE.BoxGeometry(1.30, 0.27, 0.29), mats.matteBlack);
-        dashMainFace.position.set(0, 1.01, 0.73);
-        dashGroup.add(dashMainFace);
+        // Side profile in (z, y): lower face -> rounded brow -> sloping top -> windshield base -> back.
+        const dashProfile = new THREE.Shape();
+        dashProfile.moveTo(0.605, 0.835);
+        dashProfile.lineTo(0.592, 0.930);
+        dashProfile.quadraticCurveTo(0.586, 1.060, 0.596, 1.100);
+        dashProfile.quadraticCurveTo(0.606, 1.168, 0.660, 1.176);
+        dashProfile.quadraticCurveTo(0.780, 1.184, 0.862, 1.168);
+        dashProfile.lineTo(0.878, 1.120);
+        dashProfile.lineTo(0.878, 0.835);
+        dashProfile.closePath();
+        const dashW = 1.30;
+        const dashGeo = new THREE.ExtrudeGeometry(dashProfile, { depth: dashW - 0.05, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.012, bevelSegments: 3, curveSegments: 10 });
+        dashGeo.rotateY(-Math.PI / 2);                  // shape x (z-profile) -> world z, extrusion -> world -x
+        dashGeo.translate((dashW - 0.05) / 2, 0, 0);   // centre the width on x = 0
+        const dashBody = new THREE.Mesh(dashGeo, dashSkin);
+        dashBody.castShadow = true; dashBody.receiveShadow = true;
+        dashGroup.add(dashBody);
 
-        const dashStitch = new THREE.Mesh(new THREE.BoxGeometry(1.27, 0.008, 0.012), mats.accentRed);
-        dashStitch.position.set(0, 1.112, 0.562);
+        // Lower knee bolster / face panel in a slightly glossier plastic with a satin accent strip.
+        const kneePanel = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.10, 0.03), dashLower);
+        kneePanel.position.set(0, 0.875, 0.592);
+        dashGroup.add(kneePanel);
+        const accentStrip = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.012, 0.012), mats.machinedSilver);
+        accentStrip.position.set(0, 0.932, 0.584);
+        dashGroup.add(accentStrip);
+
+        // Red contrast stitching following the brow.
+        const dashStitch = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.004, 0.006), mats.accentRed);
+        dashStitch.position.set(0, 1.152, 0.604);
         dashGroup.add(dashStitch);
 
         const screenBezel = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.145, 0.028), mats.glossBlack);
@@ -1844,13 +1873,26 @@ function createOriginalJeep(engine){
         screenDisplay.rotation.y = Math.PI;
         dashGroup.add(screenDisplay);
 
-        const clusterHood = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.155, 0.24), mats.matteBlack);
-        clusterHood.position.set(-0.34, 1.155, 0.67);
+        // Raised cluster pod on the dash top (read just over the wheel rim — the short JL cabin puts the eye ~0.55 m from the dash).
+        const binOuter = new THREE.Shape(), binInner = new THREE.Path();
+        binOuter.moveTo(-0.205, 0); binOuter.lineTo(-0.205, 0.090); binOuter.quadraticCurveTo(-0.205, 0.140, -0.150, 0.142); binOuter.lineTo(0.150, 0.142); binOuter.quadraticCurveTo(0.205, 0.140, 0.205, 0.090); binOuter.lineTo(0.205, 0); binOuter.lineTo(0.187, 0); binOuter.lineTo(0.187, 0.086); binOuter.quadraticCurveTo(0.187, 0.126, 0.145, 0.127); binOuter.lineTo(-0.145, 0.127); binOuter.quadraticCurveTo(-0.187, 0.126, -0.187, 0.086); binOuter.lineTo(-0.187, 0); binOuter.closePath();
+        const binGeo = new THREE.ExtrudeGeometry(binOuter, { depth: 0.10, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.006, bevelSegments: 2, curveSegments: 20 });
+        const clusterHood = new THREE.Mesh(binGeo, dashSkin);
+        clusterHood.position.set(-0.34, 1.138, 0.56);
+        clusterHood.castShadow = true;
         dashGroup.add(clusterHood);
+        const clusterBack = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.135), mats.glossBlack);
+        clusterBack.rotation.y = Math.PI;
+        clusterBack.position.set(-0.34, 1.205, 0.668);
+        dashGroup.add(clusterBack);
+        const clusterShelf = new THREE.Mesh(new THREE.BoxGeometry(0.41, 0.03, 0.11), dashSkin);
+        clusterShelf.position.set(-0.34, 1.128, 0.615);
+        dashGroup.add(clusterShelf);
 
+        // Live digital cluster (bound by geometry size 0.33 x 0.118 to the in-game instrument renderer), raked up toward the eye.
         const clusterScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.33, 0.118), new THREE.MeshStandardMaterial({ map: createClusterTexture(), emissive: 0x0f172a, emissiveIntensity: 0.55, roughness: 0.15 }));
-        clusterScreen.position.set(-0.34, 1.135, 0.552);
-        clusterScreen.rotation.y = Math.PI;
+        clusterScreen.position.set(-0.34, 1.196, 0.645);
+        clusterScreen.rotation.set(0.30, Math.PI, 0);
         dashGroup.add(clusterScreen);
 
         for (const vx of [-0.56, -0.21, 0.21, 0.56]) {
@@ -1889,35 +1931,61 @@ function createOriginalJeep(engine){
         ], 0.014, mats.matteBlack, 16);
         dashGroup.add(passGrab);
 
-        // Unified Properly Raked RHD Steering Assembly
+        // Unified Properly Raked RHD Steering Assembly (V61: 380 mm leather rim, JL-style 3-spoke with switch pods, airbag hub)
         const steeringAssembly = new THREE.Group();
-        steeringAssembly.position.set(-0.34, 1.055, 0.375);
+        steeringAssembly.position.set(-0.34, 0.995, 0.44);
         steeringAssembly.rotation.x = 0.36;
 
-        const steerCol = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.052, 0.26, 18), mats.matteBlack);
+        const steerCol = new THREE.Mesh(new THREE.CylinderGeometry(0.040, 0.052, 0.20, 18), dashLower);
         steerCol.rotation.x = Math.PI / 2;
-        steerCol.position.set(0, 0, 0.135);
+        steerCol.position.set(0, 0, 0.115);
         steeringAssembly.add(steerCol);
+        const colShroud = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.10, 0.12), dashLower);
+        colShroud.position.set(0, -0.03, 0.16);
+        steeringAssembly.add(colShroud);
 
-        const steerRim = new THREE.Mesh(new THREE.TorusGeometry(0.168, 0.0175, 14, 36), mats.charcoalSeat);
+        const steerRim = new THREE.Mesh(new THREE.TorusGeometry(0.188, 0.021, 18, 64), wheelLeather);
+        steerRim.castShadow = true;
         steeringAssembly.add(steerRim);
+        // Red stitching seam on the driver-facing side of the rim.
+        const rimStitch = new THREE.Mesh(new THREE.TorusGeometry(0.188, 0.0018, 6, 64), mats.accentRed);
+        rimStitch.position.z = -0.0195;
+        steeringAssembly.add(rimStitch);
 
-        const topMarker = new THREE.Mesh(new THREE.TorusGeometry(0.168, 0.0182, 10, 12, 0.18), mats.accentRed);
-        topMarker.rotation.z = Math.PI / 2 - 0.09;
-        steeringAssembly.add(topMarker);
+        // Spokes: two horizontal spokes slightly below centre carrying switch pods, plus a lower spoke.
+        const spokeShape = new THREE.Shape();
+        spokeShape.moveTo(0.05, -0.030); spokeShape.lineTo(0.172, -0.022); spokeShape.lineTo(0.172, 0.020); spokeShape.lineTo(0.05, 0.034); spokeShape.closePath();
+        const spokeGeo = new THREE.ExtrudeGeometry(spokeShape, { depth: 0.018, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2 });
+        for (const side of [-1, 1]) {
+          const spoke = new THREE.Mesh(spokeGeo, wheelLeather);
+          spoke.scale.x = side;
+          spoke.position.set(0, -0.022, -0.012);
+          steeringAssembly.add(spoke);
+          const trim = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.006, 0.004), mats.machinedSilver);
+          trim.position.set(side * 0.11, -0.050, -0.016);
+          steeringAssembly.add(trim);
+          for (let b = 0; b < 3; b++) {
+            const btn = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.014, 0.006), mats.glossBlack);
+            btn.position.set(side * (0.082 + b * 0.024), -0.020, -0.017);
+            steeringAssembly.add(btn);
+          }
+        }
+        const lowerSpoke = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.13, 0.018), wheelLeather);
+        lowerSpoke.position.set(0, -0.115, -0.006);
+        steeringAssembly.add(lowerSpoke);
+        const lowerTrim = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.05, 0.004), mats.machinedSilver);
+        lowerTrim.position.set(0, -0.10, -0.016);
+        steeringAssembly.add(lowerTrim);
 
-        const hornPad = new THREE.Mesh(new THREE.CylinderGeometry(0.054, 0.058, 0.032, 22), mats.matteBlack);
-        hornPad.rotation.x = Math.PI / 2;
-        hornPad.position.set(0, 0, 0.008);
+        // Airbag hub: rounded-rectangle pad with a Jeep script badge.
+        const hubGeo = new THREE.ExtrudeGeometry(createRoundedRectShape(0.13, 0.108, 0.032), { depth: 0.034, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.007, bevelSegments: 3 });
+        const hornPad = new THREE.Mesh(hubGeo, wheelLeather);
+        hornPad.position.set(0, -0.004, -0.026);
         steeringAssembly.add(hornPad);
-
-        const steerSpokeH = new THREE.Mesh(new THREE.BoxGeometry(0.315, 0.026, 0.016), mats.machinedSilver);
-        steerSpokeH.position.set(0, -0.010, 0.006);
-        steeringAssembly.add(steerSpokeH);
-
-        const steerSpokeV = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.155, 0.016), mats.machinedSilver);
-        steerSpokeV.position.set(0, -0.088, 0.006);
-        steeringAssembly.add(steerSpokeV);
+        const hubBadge = new THREE.Mesh(new THREE.PlaneGeometry(0.075, 0.026), new THREE.MeshStandardMaterial({ map: createTextTexture('Jeep', { width: 256, height: 96, color: '#c9ced6', font: 'italic 800 70px Arial, sans-serif' }), transparent: true, roughness: 0.35, metalness: 0.6 }));
+        hubBadge.rotation.y = Math.PI;
+        hubBadge.position.set(0, -0.004, -0.0365);
+        steeringAssembly.add(hubBadge);
 
         for (const side of [-1, 1]) {
           const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.0065, 0.008, 0.125, 10), mats.matteBlack);
@@ -2246,7 +2314,7 @@ function createOriginalJeep(engine){
   // The first four direct children are the four original road wheels. The spare stays on its rear gate.
   const wheelAssemblies=root.children.slice(0,4);
   if(wheelAssemblies.length!==4||wheelAssemblies.some(w=>Math.abs(Math.abs(w.position.x)-.8)>.001||Math.abs(Math.abs(w.position.z)-1.505)>.001))throw new Error('Jeep road wheel mapping failed');
-  let steeringWheel=null;root.traverse(o=>{if(o.isGroup&&Math.abs(o.position.x+.34)<.00001&&Math.abs(o.position.y-1.055)<.00001&&Math.abs(o.position.z-.375)<.00001)steeringWheel=o;});
+  let steeringWheel=null;root.traverse(o=>{if(o.isGroup&&Math.abs(o.position.x+.34)<.00001&&Math.abs(o.position.y-.995)<.00001&&Math.abs(o.position.z-.44)<.00001)steeringWheel=o;});
   function toggleLights(){lightsOn=!lightsOn;const mult=lightsOn?1:0;for(const [key,value] of Object.entries({headlightMat:1.5,drlMat:1.3,fogMat:1.2,amberMat:.85,taillightMat:1.25,brakeLightMat:1.35,reverseLightMat:1.15}))refs[key].emissiveIntensity=value*mult;$('btn-lights').textContent=lightsOn?'LEDs on':'LEDs off';}
   function toggleGate(){tailgateOpen=!tailgateOpen;targetTailgateAngle=tailgateOpen?1.72:0;$('btn-jeep-gate').textContent=tailgateOpen?'Gate: Open':'Gate: Closed';}
   function toggleRoof(){roofClosed=!roofClosed;refs.roofPanelLeft.visible=refs.roofPanelRight.visible=roofClosed;$('btn-jeep-roof').textContent=roofClosed?'Roof: Hardtop':'Roof: Open';}
@@ -2391,9 +2459,9 @@ const wakePool=Array.from({length:mobile?24:40},()=>{let g=new THREE.RingGeometr
 function wakeUpdate(dt){wakeTime+=dt;if(wakeTime>.12&&Math.abs(speed)>.35){wakeTime=0;for(const w of contacts){if(!w.contact||waterDepth(w.wx,w.wz)<.10)continue;let a=wakePool[wakeIndex++%wakePool.length];a.age=0;a.m.visible=true;a.m.position.set(w.wx,(forestCreek(w.wx,w.wz)>.15?creekLevel:waterLevel)+.013,w.wz);a.m.rotation.y=yaw;}}for(const a of wakePool){if(!a.m.visible)continue;a.age+=dt;let k=a.age/1.1;if(k>=1){a.m.visible=false;continue}let r=.25+k*.72;a.m.scale.set(r,1,r*1.35);a.m.material.opacity=.20*(1-k);if(waterDepth(a.m.position.x,a.m.position.z)<.06)a.m.visible=false;}}
 function effects(dt,t){waterClock.value=t;wakeUpdate(dt);sprayMat.uniforms.pixelScale.value=renderer.domElement.height/(2*Math.tan(camera.fov*Math.PI/360));for(let i=0;i<pn;i++){let p=particles[i];if(p.life>0){p.life-=dt;let dust=p.kind===0,age=1-p.life/p.maxLife;p.vy+=dt*(dust?.07:-9.81);let drag=Math.exp(-dt*(dust?1.5:.5));p.vx*=drag;p.vz*=drag;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;let floor=ground(p.x,p.z);if(p.kind===2)floor+=waterDepth(p.x,p.z);if(!dust&&p.y<floor)p.life=0;if(dust)p.y=Math.max(floor+.12,p.y);ps[i]=p.size*(dust?1+age*3.2:1);particleAlpha[i]=p.life>0?(dust?.40*Math.min(1,age*8):.84)*Math.pow(Math.max(0,1-age),dust?1.5:.65):0;}else particleAlpha[i]=0;pp.set(p.life>0?[p.x,p.y,p.z]:[0,-1000,0],i*3);}for(const k of ['position','diameter','opacity'])pg.attributes[k].needsUpdate=true;wnormal.offset.set(t*.022%1,t*.012%1);}
 const beacon=new THREE.Group();scene.add(beacon);let ring=new THREE.Mesh(new THREE.TorusGeometry(3.2,.09,8,64),new THREE.MeshBasicMaterial({color:0x80d5df,transparent:true,opacity:.8}));ring.rotation.x=-Math.PI/2;beacon.add(ring);let pole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,3,8),new THREE.MeshBasicMaterial({color:0x84d8e4,transparent:true,opacity:.55}));pole.position.y=1.5;beacon.add(pole);function updateMarker(){beacon.visible=!freeDrive&&checkpoint<marks.length;if(beacon.visible){let m=marks[checkpoint];beacon.position.set(m.x,ground(m.x,m.z)+.12,m.z)}}updateMarker();
-function cameraUpdate(dt,alpha){let p=prev.pos.clone().lerp(pos,alpha),head=lerp(prev.yaw,yaw,alpha);car.position.copy(p);car.rotation.y=head;body.rotation.set(lerp(prev.pitch,pitch,alpha),0,lerp(prev.roll,roll,alpha));if(!activeGuest)animateRunningGear(alpha);let f=V(Math.sin(head),0,Math.cos(head)),snap=!camReady;camReady=true;camHeading=snap?head:camHeading+Math.atan2(Math.sin(head-camHeading),Math.cos(head-camHeading))*(1-Math.exp(-dt*lerp(8,3.5,smooth(4,25,Math.abs(speed)))));camY=snap?p.y:lerp(camY,p.y,1-Math.exp(-dt*4));let base=p.clone(),want,target=base.clone().add(V(0,.65,0));if(mode===2){let model=activeGuest?activeGuest.root:originalModel;model.updateWorldMatrix(true,false);let eye=model.localToWorld(activeGuest?V(-.43,1.66,.35):V(-.34,1.47,.13)),dir=V(Math.sin(lookYaw)*Math.cos(lookPitch),Math.sin(lookPitch),Math.cos(lookYaw)*Math.cos(lookPitch)).applyQuaternion(model.getWorldQuaternion(new THREE.Quaternion()));camera.position.copy(eye);camera.lookAt(eye.clone().addScaledVector(dir,10));camera.fov=66;}else{camera.fov=mode===3?52:(innerWidth<innerHeight?70:58);if(mode===3){want=base.clone().add(V(0,45,15));}else if(mode===1){want=base.clone().add(V(Math.sin(head+orbitAngle)*Math.cos(orbitElev)*orbitDist,Math.sin(orbitElev)*orbitDist,Math.cos(head+orbitAngle)*Math.cos(orbitElev)*orbitDist));}else{want=base.clone().add(V(-Math.sin(camHeading)*(innerWidth<innerHeight?7.2:6.5),innerWidth<innerHeight?3.2:2.8,-Math.cos(camHeading)*(innerWidth<innerHeight?7.2:6.5)));target.addScaledVector(f,innerWidth<innerHeight?1.0:1.6)}for(let j=1;j<=12;j++){let t=j/12,x=lerp(target.x,want.x,t),z=lerp(target.z,want.z,t);if(lerp(target.y,want.y,t)<ground(x,z)+.65){want.lerp(target,1-t*.85);break;}}let a=snap||mode===3?1:1-Math.exp(-dt*9);camera.position.lerp(want,a);camera.position.y=Math.max(camera.position.y,ground(camera.position.x,camera.position.z)+.65);camTarget.lerp(target,snap?1:1-Math.exp(-dt*9));camera.lookAt(camTarget)}if(camera.userData.lastFov!==camera.fov){camera.userData.lastFov=camera.fov;camera.updateProjectionMatrix()}const shadowStep=64/2048, sx=Math.round(p.x/shadowStep)*shadowStep, sz=Math.round(p.z/shadowStep)*shadowStep, sy=Math.round(p.y/shadowStep)*shadowStep;sun.position.set(sx-36,sy+65,sz+30);sun.target.position.set(sx,sy,sz);sky.position.copy(p);if(winching&&winchTarget){cable.visible=true;let a=cableGeo.attributes.position;a.setXYZ(0,p.x+f.x*2,p.y+.1,p.z+f.z*2);a.setXYZ(1,winchTarget.x,winchTarget.y,winchTarget.z);a.needsUpdate=true}else cable.visible=false;}
+function cameraUpdate(dt,alpha){let p=prev.pos.clone().lerp(pos,alpha),head=lerp(prev.yaw,yaw,alpha);car.position.copy(p);car.rotation.y=head;body.rotation.set(lerp(prev.pitch,pitch,alpha),0,lerp(prev.roll,roll,alpha));if(!activeGuest)animateRunningGear(alpha);let f=V(Math.sin(head),0,Math.cos(head)),snap=!camReady;camReady=true;camHeading=snap?head:camHeading+Math.atan2(Math.sin(head-camHeading),Math.cos(head-camHeading))*(1-Math.exp(-dt*lerp(8,3.5,smooth(4,25,Math.abs(speed)))));camY=snap?p.y:lerp(camY,p.y,1-Math.exp(-dt*4));let base=p.clone(),want,target=base.clone().add(V(0,.65,0));if(mode===2){let model=activeGuest?activeGuest.root:originalModel;model.updateWorldMatrix(true,false);let eye=model.localToWorld(activeGuest?V(-.45,1.62,.08):V(-.34,1.45,.05)),dir=V(Math.sin(lookYaw)*Math.cos(lookPitch),Math.sin(lookPitch),Math.cos(lookYaw)*Math.cos(lookPitch)).applyQuaternion(model.getWorldQuaternion(new THREE.Quaternion()));camera.position.copy(eye);camera.lookAt(eye.clone().addScaledVector(dir,10));camera.fov=66;}else{camera.fov=mode===3?52:(innerWidth<innerHeight?70:58);if(mode===3){want=base.clone().add(V(0,45,15));}else if(mode===1){want=base.clone().add(V(Math.sin(head+orbitAngle)*Math.cos(orbitElev)*orbitDist,Math.sin(orbitElev)*orbitDist,Math.cos(head+orbitAngle)*Math.cos(orbitElev)*orbitDist));}else{want=base.clone().add(V(-Math.sin(camHeading)*(innerWidth<innerHeight?7.2:6.5),innerWidth<innerHeight?3.2:2.8,-Math.cos(camHeading)*(innerWidth<innerHeight?7.2:6.5)));target.addScaledVector(f,innerWidth<innerHeight?1.0:1.6)}for(let j=1;j<=12;j++){let t=j/12,x=lerp(target.x,want.x,t),z=lerp(target.z,want.z,t);if(lerp(target.y,want.y,t)<ground(x,z)+.65){want.lerp(target,1-t*.85);break;}}let a=snap||mode===3?1:1-Math.exp(-dt*9);camera.position.lerp(want,a);camera.position.y=Math.max(camera.position.y,ground(camera.position.x,camera.position.z)+.65);camTarget.lerp(target,snap?1:1-Math.exp(-dt*9));camera.lookAt(camTarget)}if(camera.userData.lastFov!==camera.fov){camera.userData.lastFov=camera.fov;camera.updateProjectionMatrix()}const shadowStep=64/2048, sx=Math.round(p.x/shadowStep)*shadowStep, sz=Math.round(p.z/shadowStep)*shadowStep, sy=Math.round(p.y/shadowStep)*shadowStep;sun.position.set(sx-36,sy+65,sz+30);sun.target.position.set(sx,sy,sz);sky.position.copy(p);if(winching&&winchTarget){cable.visible=true;let a=cableGeo.attributes.position;a.setXYZ(0,p.x+f.x*2,p.y+.1,p.z+f.z*2);a.setXYZ(1,winchTarget.x,winchTarget.y,winchTarget.z);a.needsUpdate=true}else cable.visible=false;}
 const map=$('map'),mc=map.getContext('2d'),mapBase=document.createElement('canvas');mapBase.width=mapBase.height=180;const mb=mapBase.getContext('2d');let im=mb.createImageData(180,180);for(let j=0;j<180;j++)for(let i=0;i<180;i++){let x=i*SIZE/180-HALF,z=j*SIZE/180-HALF,h=ground(x,z),sf=surface(x,z),col=sf==='Asphalt'?[85,85,87]:sf==='Timber'?[137,99,63]:sf==='Water'?[83,124,133]:sf==='Rock'?[134,131,119]:sf==='Deep mud'?[58,43,32]:sf==='Wet mud'?[92,72,50]:sf==='Dirt trail'?[142,117,86]:[83,95,57],shade=clamp(.77+(ground(x-1,z-1)-h)*.15+h*.006,.48,1.3);im.data.set([...col.map(v=>Math.min(255,v*shade)),255],(j*180+i)*4)}mb.putImageData(im,0,0);let mp=(x,z)=>[(x+HALF)*180/SIZE,(z+HALF)*180/SIZE];mb.strokeStyle='#a69b77';mb.lineWidth=1.8;mb.beginPath();for(let i=0;i<route.length;i++){let p=mp(route[i].x,route[i].z);i?mb.lineTo(...p):mb.moveTo(...p)}mb.closePath();mb.stroke();const tach=$('tach').getContext('2d');function drawTach(){tach.clearRect(0,0,240,38);const w=240,h=38,f=clamp(rpm/6500,0,1);tach.lineCap='round';tach.lineWidth=8;tach.strokeStyle='rgba(225,230,231,.32)';tach.beginPath();tach.moveTo(7,30);tach.quadraticCurveTo(120,-12,233,30);tach.stroke();tach.save();tach.beginPath();tach.rect(0,0,Math.max(9,240*f),h);tach.clip();const g=tach.createLinearGradient(0,0,w,0);g.addColorStop(0,'#e8b35c');g.addColorStop(.65,'#ff704c');g.addColorStop(1,'#ff4343');tach.strokeStyle=g;tach.beginPath();tach.moveTo(7,30);tach.quadraticCurveTo(120,-12,233,30);tach.stroke();tach.restore();tach.fillStyle='#f6f6f6';tach.font='bold 10px system-ui';tach.textAlign='center';tach.fillText(Math.round(rpm)+' RPM',120,37)}
-function drawDisplay(d,isNav){if(!d)return;let c=d.c,w=d.w,h=d.h;c.fillStyle='#080d12';c.fillRect(0,0,w,h);c.textAlign='center';c.fillStyle='#a4c7d2';c.font='bold 20px sans-serif';c.fillText(isNav?'OFF ROAD PAGES':'RUBICON  •  4WD',w/2,28);c.strokeStyle='#2c4d57';c.beginPath();c.moveTo(18,43);c.lineTo(w-18,43);c.stroke();c.fillStyle='#f0f3ed';if(isNav){c.font='bold 34px sans-serif';c.fillText(surface(pos.x,pos.z).toUpperCase(),w/2,88);c.font='24px sans-serif';c.fillText(`Pitch ${Math.round(-pitch*180/Math.PI)}°   Roll ${Math.round(roll*180/Math.PI)}°`,w/2,133);c.fillText(`Water ${Math.round(waterDepth(pos.x,pos.z)*100)} cm`,w/2,177)}else{c.font='bold 76px sans-serif';c.fillText(Math.round(Math.abs(speed)*3.6),w/2,132);c.font='20px sans-serif';c.fillText('KM/H',w/2,163);c.font='bold 34px sans-serif';c.fillText(speed<-.15?'R':Math.abs(speed)<.15?'N':'D'+gear,w-83,120);c.font='bold 27px sans-serif';c.fillText(rpm|0,88,120);c.font='15px sans-serif';c.fillText('RPM',88,147);c.fillStyle='#b9d9c8';c.fillText(low?'4L':'4H',w/2,202)}d.t.needsUpdate=true}
+function drawDisplay(d,isNav){if(!d)return;let c=d.c,w=d.w,h=d.h;c.fillStyle='#080d12';c.fillRect(0,0,w,h);c.textAlign='center';c.fillStyle='#a4c7d2';c.font='bold 20px sans-serif';c.fillText(isNav?'OFF ROAD PAGES':'RUBICON  •  4WD',w/2,28);c.strokeStyle='#2c4d57';c.beginPath();c.moveTo(18,43);c.lineTo(w-18,43);c.stroke();c.fillStyle='#f0f3ed';if(isNav){c.font='bold 34px sans-serif';c.fillText(surface(pos.x,pos.z).toUpperCase(),w/2,88);c.font='24px sans-serif';c.fillText(`Pitch ${Math.round(-pitch*180/Math.PI)}°   Roll ${Math.round(roll*180/Math.PI)}°`,w/2,133);c.fillText(`Water ${Math.round(waterDepth(pos.x,pos.z)*100)} cm`,w/2,177)}else{c.font='bold 78px sans-serif';c.fillText(Math.round(Math.abs(speed)*3.6),w/2,118);c.font='18px sans-serif';c.fillText('KM/H',w/2,142);c.font='bold 40px sans-serif';c.fillText(speed<-.15?'R':Math.abs(speed)<.15?'N':'D'+gear,w-90,100);c.font='bold 30px sans-serif';c.fillText(rpm|0,90,100);c.font='15px sans-serif';c.fillText('RPM',90,124);c.fillStyle='#b9d9c8';c.font='bold 18px sans-serif';c.fillText(low?'4L':'4H',w-90,124);c.fillStyle='#e7b75f';c.fillRect(30,58,Math.min(1,(rpm-850)/5650)*120,6);c.strokeStyle='#2c4d57';c.strokeRect(30,58,120,6)}d.t.needsUpdate=true}
 function hud(){let km=Math.round(Math.abs(speed)*3.6);$('speed').textContent=km;$('gear').textContent=speed<-.15?'R':Math.abs(speed)<.15?'N':'D'+gear;$('surface').textContent=surface(pos.x,pos.z)+(waterDepth(pos.x,pos.z)>.03?' · '+Math.round(waterDepth(pos.x,pos.z)*100)+' cm':'');$('status').textContent=freeDrive?'Explore freely':`Checkpoint ${checkpoint} / ${marks.length}`;$('mission').textContent=freeDrive?'Free exploration':checkpoint>=marks.length?'Expedition complete':'Reach '+marks[checkpoint].name;$('low').textContent=low?'4L ON':'4L OFF';$('low').classList.toggle('active',low);$('winch').classList.toggle('active',winching);$('nav').hidden=freeDrive||checkpoint>=marks.length;mc.drawImage(mapBase,0,0);if(!freeDrive&&checkpoint<marks.length){let m=marks[checkpoint],p=mp(m.x,m.z);mc.fillStyle='#95e0df';mc.beginPath();mc.arc(...p,4,0,TAU);mc.fill();let dx=m.x-pos.x,dz=m.z-pos.z,ang=Math.atan2(dx,dz)-yaw;$('arrow').style.transform=`rotate(${-ang}rad)`;$('distance').textContent=Math.round(Math.hypot(dx,dz))+' m';}let p=mp(pos.x,pos.z);mc.save();mc.translate(...p);mc.rotate(-yaw+Math.PI);mc.fillStyle='#f16e55';mc.beginPath();mc.moveTo(0,-6);mc.lineTo(-4,4);mc.lineTo(4,4);mc.closePath();mc.fill();mc.restore();drawTach();drawDisplay(instrument,false);drawDisplay(infotain,true)}
 function switchCamera(){mode=(mode+1)%4;camReady=false;$('camera').textContent=['Chase','Orbit','Driver','Overview'][mode];$('hud').classList.toggle('driver',mode===2)}function toggleLow(){low=!low}function pause(){paused=!paused;releaseInputs();$('pause').textContent=paused?'Resume':'Pause';$('toast').textContent=paused?'PAUSED':'';messageTime=paused?1e6:0}$('camera').onclick=switchCamera;$('reset').onclick=()=>{releaseInputs();reset();toast('Recovered')};$('pause').onclick=pause;$('low').onclick=toggleLow;$('winch').onclick=toggleWinch;$('btn-lights').onclick=jeep.toggleLights;$('btn-jeep-gate').onclick=jeep.toggleGate;$('btn-jeep-roof').onclick=jeep.toggleRoof;$('opts').onclick=()=>$('settings').hidden=!$('settings').hidden;$('free').onclick=()=>{freeDrive=!freeDrive;$('free').textContent=freeDrive?'Resume expedition':'Free drive';updateMarker()};$('clean').onclick=()=>{dirty=0;terrainDirt[vehicleIndex]=0;dirtUniform.value=0};function testArea(x,z,a){releaseInputs();freeDrive=true;$('free').textContent='Resume expedition';updateMarker();reset(V(x,0,z),a);$('settings').hidden=true;toast('Free drive');} $('dense-forest-test').onclick=()=>testArea(denseForestX(75),75,0);$('mud-test').onclick=()=>testArea(-12,-82,Math.PI/2);$('forest-creek-test').onclick=()=>testArea(creekCenter(-42),-42,0);$('water-test').onclick=()=>testArea(riverX(-26)-10,-26,Math.PI/2);$('bridge-test').onclick=()=>testArea(bridgeX-bridgeHalf-5,bridgeZ,Math.PI/2);$('road-test').onclick=()=>testArea(-78,-44,0);$('lake-test').onclick=()=>testArea(riverX(112)-riverWidth(112)-5,112,Math.PI/2);$('quality').value='medium';function applyQuality(){let q=$('quality').value;let ratio=q==='low'?1:q==='medium'?(mobile?1.25:1.65):(mobile?1.6:2.25);renderer.setPixelRatio(Math.min(devicePixelRatio,ratio));renderer.shadowMap.enabled=q!=='low';if(grassMesh)grassMesh.count=q==='low'?Math.floor(grassItems.length*.65):grassItems.length;} $('quality').onchange=applyQuality;applyQuality();
 
@@ -8023,7 +8091,7 @@ function rolloverTick(dt){
 }
 const resetBase=reset;reset=function(...a){overturned=false;tipTime=0;shiftWait=0;recoverOverlay.hidden=true;releaseInputs();return resetBase(...a)};
 const beamGroup=new THREE.Group();body.add(beamGroup);const htBeams=[];for(const x of [-.65,.65]){let l=new THREE.SpotLight(0xfff1d5,0,55,.34,.55,1.4);let t=new THREE.Object3D();beamGroup.add(l,t);l.target=t;htBeams.push([l,t,x]);}let beamMode=0,dayHour=14;const lightControl=document.createElement('button');lightControl.textContent='Headlights off';lightControl.onclick=()=>{beamMode=(beamMode+1)%3;lightControl.textContent=['Headlights off','Low beam','High beam'][beamMode]};$('settings').appendChild(lightControl);const dayControl=document.createElement('label');dayControl.innerHTML='<input type="checkbox" id="autoDay"> Automatic day/night';$('settings').appendChild(dayControl);function lightingTick(dt){if($('autoDay').checked){dayHour=(dayHour+dt/30)%24;let daylight=Math.max(0,Math.sin((dayHour-6)*Math.PI/12));sun.intensity=.12+2.78*daylight;renderer.toneMappingExposure=.48+.52*daylight;}for(const [l,t,x] of htBeams){let z=vehicleIndex?2.65:1.95;l.position.set(x,.25,z);t.position.set(x,beamMode===2?.1:-.8,z+25);l.intensity=garageOpen?0:beamMode===2?65:beamMode===1?35:0;l.angle=beamMode===2?.27:.4;}}
-const cockpitRead=document.createElement('div');cockpitRead.style.cssText='position:fixed;bottom:24%;left:42%;color:white;background:#111b;padding:6px;border-radius:6px;pointer-events:none;z-index:5';document.body.appendChild(cockpitRead);const wiperMeshes=[];originalModel.traverse(o=>{if(o.userData.htWiper)wiperMeshes.push(o)});function cockpitTick(){cockpitRead.hidden=garageOpen||mode!==2;cockpitRead.textContent=Math.round(rpm)+' RPM · '+Math.round(Math.abs(speed)*3.6)+' km/h';for(const w of wiperMeshes)w.rotation.z=.14+(weather.value==='rain'?(.5-.5*Math.cos(elapsed*4))*1.1:0);}
+const cockpitRead=document.createElement('div');cockpitRead.style.cssText='position:fixed;bottom:24%;left:42%;color:white;background:#111b;padding:6px;border-radius:6px;pointer-events:none;z-index:5';document.body.appendChild(cockpitRead);const wiperMeshes=[];originalModel.traverse(o=>{if(o.userData.htWiper)wiperMeshes.push(o)});function cockpitTick(){if(activeGuest&&!activeGuest._glass){activeGuest._glass=[];activeGuest.root.traverse(o=>{const m=o.material;if(m&&!Array.isArray(m)&&m.transparent&&(m.opacity===.52||m.opacity===.66)&&!activeGuest._glass.includes(m)){m.userData.baseOpacity=m.opacity;activeGuest._glass.push(m)}})}if(activeGuest)for(const m of activeGuest._glass)m.opacity=mode===2?m.userData.baseOpacity*.35:m.userData.baseOpacity;cockpitRead.hidden=true;cockpitRead.textContent=Math.round(rpm)+' RPM · '+Math.round(Math.abs(speed)*3.6)+' km/h';for(const w of wiperMeshes)w.rotation.z=.14+(weather.value==='rain'?(.5-.5*Math.cos(elapsed*4))*1.1:0);}
 const foamGeo=new THREE.BufferGeometry(),foamArr=new Float32Array(120*3);foamGeo.setAttribute('position',new THREE.BufferAttribute(foamArr,3));const foam=new THREE.Points(foamGeo,new THREE.PointsMaterial({color:0xe3f1ed,size:.11,transparent:true,opacity:.55,depthWrite:false}));foam.frustumCulled=false;scene.add(foam);function riverTick(){for(let i=0;i<120;i++){let z=((i*2.3+elapsed*.8)%276)-138,x=riverX(z)+Math.sin(i*17)*riverWidth(z)*.75;foamArr[i*3]=x;foamArr[i*3+1]=waterDepth(x,z)>.08?waterLevel+.025:-100;foamArr[i*3+2]=z;}foamGeo.attributes.position.needsUpdate=true;}
 // Lightweight rescue SUVs: distinct body panels, windows, bumpers, lamps and tyre assemblies.
 function buildTrafficSUV(color){const g=new THREE.Group();const paint=new THREE.MeshStandardMaterial({color,roughness:.53,metalness:.2}),trim=new THREE.MeshStandardMaterial({color:0x202426,roughness:.82}),glass=new THREE.MeshStandardMaterial({color:0x233844,roughness:.23,metalness:.32}),rubber=new THREE.MeshStandardMaterial({color:0x151719,roughness:.95}),alloy=new THREE.MeshStandardMaterial({color:0x9aa2a5,metalness:.7,roughness:.35}),white=new THREE.MeshStandardMaterial({color:0xe9e9d8,emissive:0x77775b,emissiveIntensity:.3}),red=new THREE.MeshStandardMaterial({color:0x951b18,emissive:0xa0150a,emissiveIntensity:.35});
