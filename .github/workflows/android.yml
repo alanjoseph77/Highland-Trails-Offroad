@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/android.yml']
+    paths: ['.github/workflows/android.yml', 'src/game.html', 'app/**', 'scripts/**', 'package.json', 'app.json']
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,6 +24,6 @@ jobs:
       - run: cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: Highland-Trails-V19-APK
+          name: Highland-Trails-V22-APK
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
