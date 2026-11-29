@@ -16,7 +16,11 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
+      - name: Verify preinstalled Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          test -d "$ANDROID_HOME"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --version
       - run: npm install
       - run: npx expo install expo-router expo-status-bar expo-gl expo-asset react-native-safe-area-context react-native-screens expo-linking expo-constants
       - run: npx expo install --fix
