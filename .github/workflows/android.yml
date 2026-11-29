@@ -1,0 +1,38 @@
+name: Android APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'src/game.html'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - name: Install dependencies
+        run: |
+          test -f src/game.html
+          npm install --ignore-scripts
+          npx expo install expo-router expo-status-bar expo-navigation-bar react-native-webview react-native-safe-area-context react-native-screens expo-linking expo-constants
+          npx expo install --fix
+          npm run prepare:game
+      - name: Generate Android project
+        run: npx expo prebuild --platform android --no-install
+      - name: Build standalone APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Highland-Trails-APK
+          path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
