@@ -1,9 +1,1 @@
-import React,{useRef,useEffect,useState} from 'react';
-import {View,Text,Pressable,StyleSheet,AppState,BackHandler} from 'react-native';
-import {WebView} from 'react-native-webview';
-import * as NavigationBar from 'expo-navigation-bar';
-import html from '../src/game.generated';
-export default function Game(){const ref=useRef(null);const [error,setError]=useState('');const [key,setKey]=useState(0);
-useEffect(()=>{const hide=()=>NavigationBar.setVisibilityAsync('hidden').catch(()=>{});hide();const sub=AppState.addEventListener('change',s=>{ref.current?.injectJavaScript(`window.dispatchEvent(new Event('${s==='active'?'native-resume':'native-suspend'}'));true;`);if(s==='active')hide();});const back=BackHandler.addEventListener('hardwareBackPress',()=>{ref.current?.injectJavaScript("document.getElementById('opts')?.click();true;");return true;});return()=>{sub.remove();back.remove();};},[]);
-return <View style={styles.root}><WebView key={key} ref={ref} source={{html}} originWhitelist={['*']} javaScriptEnabled domStorageEnabled scrollEnabled={false} overScrollMode="never" androidLayerType="hardware" allowsInlineMediaPlayback onMessage={()=>{}} onError={e=>setError(e.nativeEvent.description)} onRenderProcessGone={()=>setError('Graphics process stopped. Restart the game.')} style={styles.game}/>{!!error&&<View style={styles.overlay}><Text style={styles.text}>{error}</Text><Pressable onPress={()=>{setError('');setKey(k=>k+1)}} style={styles.button}><Text style={styles.text}>Restart game</Text></Pressable></View>}</View>}
-const styles=StyleSheet.create({root:{flex:1,backgroundColor:'#101914'},game:{flex:1,backgroundColor:'#101914'},overlay:{...StyleSheet.absoluteFillObject,backgroundColor:'#101914',alignItems:'center',justifyContent:'center',gap:16},text:{color:'white',fontSize:16},button:{padding:14,backgroundColor:'#45634b',borderRadius:8}});
+export {default} from '../src/NativeGame';
