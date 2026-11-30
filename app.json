@@ -19,6 +19,7 @@
     "androidNavigationBar": {
       "visible": "immersive"
     },
+    "icon": "./assets/highland-trails-icon.png",
     "splash": {
       "resizeMode": "contain",
       "backgroundColor": "#101e26"

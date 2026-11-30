@@ -7,13 +7,20 @@ const GameViewport = forwardRef(function GameViewport({html, onReady, onError, s
   const srcDoc = useMemo(() => html.replace('</head>', `${bridge}</head>`), [html]);
 
   useEffect(() => {
+    const unlock = () => frame.current?.contentWindow?.__htUnlockMusic?.();
     const receive = event => {
       if (event.source !== frame.current?.contentWindow || event.data?.source !== 'highland-trails') return;
       if (event.data.type === 'ready') onReady();
       if (event.data.type === 'error') onError();
     };
     window.addEventListener('message', receive);
-    return () => window.removeEventListener('message', receive);
+    window.addEventListener('pointerdown', unlock, {capture: true, passive: true});
+    window.addEventListener('keydown', unlock, {capture: true, passive: true});
+    return () => {
+      window.removeEventListener('message', receive);
+      window.removeEventListener('pointerdown', unlock, {capture: true});
+      window.removeEventListener('keydown', unlock, {capture: true});
+    };
   }, [onReady, onError]);
 
   useImperativeHandle(ref, () => ({

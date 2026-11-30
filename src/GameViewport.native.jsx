@@ -14,7 +14,7 @@ const GameViewport = forwardRef(function GameViewport({html, onReady, onError, s
     onError(details ? `WebView error: ${details}` : 'Unable to load the game.');
   };
 
-  return <WebView ref={webView} source={{html}} originWhitelist={['*']} javaScriptEnabled domStorageEnabled scrollEnabled={false} overScrollMode="never" androidLayerType="hardware" style={style} onError={reportError} onRenderProcessGone={() => onError('The graphics process stopped. Restart the game to try again.')} onMessage={event => {
+  return <WebView ref={webView} source={{html}} originWhitelist={['*']} javaScriptEnabled domStorageEnabled mediaPlaybackRequiresUserGesture={false} scrollEnabled={false} overScrollMode="never" androidLayerType="hardware" style={style} onError={reportError} onRenderProcessGone={() => onError('The graphics process stopped. Restart the game to try again.')} onMessage={event => {
     if (event.nativeEvent.data === 'HT_READY') onReady();
     if (event.nativeEvent.data === 'HT_ERROR') onError('The 3D scene could not initialize.');
   }} injectedJavaScriptBeforeContentLoaded={bridge}/>;
