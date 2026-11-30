@@ -4,6 +4,14 @@
     "slug": "highland-trails",
     "scheme": "highlandtrails",
     "version": "1.1.0",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/97ac54b0-1fcd-4700-ba73-c02819c08d7e"
+    },
     "orientation": "landscape",
     "userInterfaceStyle": "dark",
     "android": {
@@ -33,6 +41,7 @@
       "eas": {
         "projectId": "97ac54b0-1fcd-4700-ba73-c02819c08d7e"
       }
-    }
+    },
+    "ios": {}
   }
 }

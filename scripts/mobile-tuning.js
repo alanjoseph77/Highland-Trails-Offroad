@@ -84,7 +84,7 @@ window.addEventListener('load', () => {
     game.scene.fog.density = setting === 'low' ? .0027 : .0033;
     renderer.toneMappingExposure = 1.14;
     game.scene.traverse(object => {
-      if (!object.isInstancedMesh) return;
+      if (!object.isInstancedMesh || object.userData.htKeepAll) return;
       if (object.userData.htMobileBaseCount === undefined) object.userData.htMobileBaseCount = object.count;
       const qualityDetail = setting === 'low' ? .62 : setting === 'medium' ? .82 : 1;
       object.count = Math.max(1, Math.floor(object.userData.htMobileBaseCount * qualityDetail * detail));
