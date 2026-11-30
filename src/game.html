@@ -121,7 +121,31 @@ const links=[[0,10],[10,11],[11,1],[1,9],[9,3],[9,8],[8,7],[7,6],[8,5],[5,4],[2,
 const branches=links.map(([a,b])=>{let p=junctions[a],q=junctions[b],dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz);return new THREE.CatmullRomCurve3([V(...[p[0],0,p[1]]),V(p[0]+dx*.33+dz*.09,0,p[1]+dz*.33-dx*.09),V(p[0]+dx*.67-dz*.08,0,p[1]+dz*.67+dx*.08),V(q[0],0,q[1])]).getPoints(Math.ceil(l/2));});
 const branchD=new Float32Array(481*481).fill(1e6);for(const path of branches)for(const p of path){let ix=Math.round((p.x+HALF)/2),iz=Math.round((p.z+HALF)/2);for(let j=Math.max(0,iz-12);j<=Math.min(480,iz+12);j++)for(let i=Math.max(0,ix-12);i<=Math.min(480,ix+12);i++){let k=j*481+i;branchD[k]=Math.min(branchD[k],Math.hypot(i*2-HALF-p.x,j*2-HALF-p.z));}}
 // Fast nearest-track cache for generation and terrain queries.
-const gridN=481,gridD=new Float32Array(gridN*gridN),gridS=new Float32Array(gridN*gridN),gridK=new Uint16Array(gridN*gridN);for(let j=0;j<gridN;j++)for(let i=0;i<gridN;i++){let x=i*2-HALF,z=j*2-HALF,best=1e9,sgn=0;for(let k=0;k<route.length;k+=2){let p=route[k],d=(p.x-x)**2+(p.z-z)**2;if(d<best){best=d;gridK[j*gridN+i]=k;let n=route[(k+2)%route.length];sgn=Math.sign((x-p.x)*(n.z-p.z)-(z-p.z)*(n.x-p.x))}}gridD[j*gridN+i]=Math.sqrt(best);gridS[j*gridN+i]=sgn*Math.sqrt(best)}
+const gridN=481,gridD=new Float32Array(gridN*gridN),gridS=new Float32Array(gridN*gridN),gridK=new Uint16Array(gridN*gridN);
+{
+ const CN=24,CS=SIZE/CN,cells=Array.from({length:CN*CN},()=>[]),rp=[];
+ for(let k=0;k<route.length;k+=2){
+  const p=route[k],n=route[(k+2)%route.length],id=rp.length;
+  rp.push(k,p.x,p.z,n.x-p.x,n.z-p.z);
+  const cx=clamp(Math.floor((p.x+HALF)/CS),0,CN-1),cz=clamp(Math.floor((p.z+HALF)/CS),0,CN-1);
+  cells[cz*CN+cx].push(id);
+ }
+ for(let j=0;j<gridN;j++)for(let i=0;i<gridN;i++){
+  const x=i*2-HALF,z=j*2-HALF,cx0=clamp(Math.floor((x+HALF)/CS),0,CN-1),cz0=clamp(Math.floor((z+HALF)/CS),0,CN-1);
+  let best=1e9,bestK=0,bestId=0;
+  for(let r=0;r<CN;r++){
+   if(r>1&&((r-1)*CS)**2>=best)break;
+   const j0=Math.max(0,cz0-r),j1=Math.min(CN-1,cz0+r),i0=Math.max(0,cx0-r),i1=Math.min(CN-1,cx0+r);
+   for(let cz=j0;cz<=j1;cz++)for(let cx=i0;cx<=i1;cx++){
+    if(r>0&&cz>j0&&cz<j1&&cx>i0&&cx<i1)continue;
+    const list=cells[cz*CN+cx];
+    for(let m=0;m<list.length;m++){const id=list[m],dx=rp[id+1]-x,dz=rp[id+2]-z,d=dx*dx+dz*dz;if(d<best){best=d;bestK=rp[id];bestId=id;}}
+   }
+  }
+  const idx=j*gridN+i,dist=Math.sqrt(best),sgn=Math.sign((x-rp[bestId+1])*rp[bestId+4]-(z-rp[bestId+2])*rp[bestId+3]);
+  gridK[idx]=bestK;gridD[idx]=dist;gridS[idx]=sgn*dist;
+ }
+}
 function sampleGrid(a,x,z){let u=clamp((x+HALF)/2,0,gridN-1.001),v=clamp((z+HALF)/2,0,gridN-1.001),i=Math.floor(u),j=Math.floor(v),k=j*gridN+i;return lerp(lerp(a[k],a[k+1],u-i),lerp(a[k+gridN],a[k+gridN+1],u-i),v-j)}
 const trailDist=(x,z)=>Math.min(sampleGrid(gridD,x,z),sampleGrid(branchD,x,z));
 function trailSide(x,z){if(sampleGrid(branchD,x,z)<10&&sampleGrid(branchD,x,z)<sampleGrid(gridD,x,z)){let best=Infinity,side=0;for(const path of branches)for(let i=1;i<path.length;i++){let a=path[i-1],b=path[i],dx=b.x-a.x,dz=b.z-a.z,t=clamp(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1),0,1),px=x-a.x-dx*t,pz=z-a.z-dz*t,d=px*px+pz*pz;if(d<best){best=d;side=Math.sign(px*dz-pz*dx)*Math.sqrt(d)}}return side}const i=clamp(Math.round((x+HALF)/2),0,gridN-1),j=clamp(Math.round((z+HALF)/2),0,gridN-1),k=gridK[j*gridN+i];let best=Infinity,side=0;for(let q=-5;q<=5;q++){let a=route[(k+q+route.length)%route.length],b=route[(k+q+1+route.length)%route.length],dx=b.x-a.x,dz=b.z-a.z,t=clamp(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1),0,1),px=x-a.x-dx*t,pz=z-a.z-dz*t,d=px*px+pz*pz;if(d<best){best=d;side=Math.sign(px*dz-pz*dx)*Math.sqrt(d)}}return side;}
@@ -134,7 +158,7 @@ const mesas=[[-118,56,27,41,25],[-122,-51,25,29,32],[117,-67,25,42,29],[116,69,3
 function mesa(x,z){let h=0;for(const [cx,cz,rx,rz,ht] of mesas){let d=Math.hypot((x-cx)/rx,(z-cz)/rz)+.19*(fb(x*.13,z*.13)-.5);let q=1-smooth(.15,1.35,d);let raw=ht*.72*q;let ledge=raw-1.1*Math.sin(raw*1.5+fb(x*.12,z*.12)*2)*smooth(0,5,raw);h=Math.max(h,Math.max(0,ledge+q*(fb(x*.4,z*.4)-.5)*2.5))}return h}
 const rockFields=[{x:3,z:16,r:15},{x:27,z:42,r:12},{x:-63,z:-39,r:12}];const crawl=[];for(const f of rockFields){for(let i=0;i<38;i++){let a=range(0,TAU),d=Math.sqrt(rand())*f.r,x=f.x+Math.cos(a)*d,z=f.z+Math.sin(a)*d;let r=range(.75,2.0);crawl.push({x,z,rx:r,rz:r*range(.7,1.35),h:range(.18,.68),angle:range(0,TAU)})}}
 const rockGrid=new Map();for(const r of crawl){for(let i=Math.floor((r.x-3)/5);i<=Math.floor((r.x+3)/5);i++)for(let j=Math.floor((r.z-3)/5);j<=Math.floor((r.z+3)/5);j++){let k=i+','+j;if(!rockGrid.has(k))rockGrid.set(k,[]);rockGrid.get(k).push(r)}}
-function crawlHeight(x,z){let h=0;for(const r of rockGrid.get(Math.floor(x/5)+','+Math.floor(z/5))||[]){let a=x-r.x,b=z-r.z,c=Math.cos(r.angle),s=Math.sin(r.angle),q=((a*c+b*s)/r.rx)**2+((b*c-a*s)/r.rz)**2;if(q<1)h=Math.max(h,r.h*Math.pow(1-q,.62))}return h}
+function crawlHeight(x,z){if(x<-82||x>46||z<-58||z>61)return 0;let h=0;for(const r of rockGrid.get(Math.floor(x/5)+','+Math.floor(z/5))||[]){let a=x-r.x,b=z-r.z,c=Math.cos(r.angle),s=Math.sin(r.angle),q=((a*c+b*s)/r.rx)**2+((b*c-a*s)/r.rz)**2;if(q<1)h=Math.max(h,r.h*Math.pow(1-q,.62))}return h}
 const creekCenter=z=>-410+(z+25)*.10+1.4*Math.sin((z+25)*.055);
 function forestCreek(x,z){return (1-smooth(3.1,7.5,Math.abs(x-creekCenter(z))))*smooth(-65,-40,z)*(1-smooth(48,78,z));}
 const creekLevel=.35;
