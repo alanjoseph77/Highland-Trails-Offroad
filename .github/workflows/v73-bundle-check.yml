@@ -1,0 +1,37 @@
+name: V73 offline bundle verification
+on:
+  push:
+    branches: [v73-performance-fixes]
+    paths:
+      - src/game.html
+      - scripts/bundle-game.cjs
+      - scripts/mobile-tuning.js
+      - scripts/check-game.cjs
+      - package.json
+      - .github/workflows/v73-bundle-check.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: v73-offline-bundle
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/v73-performance-fixes'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm run prepare:game
+      - run: npm run check:game
+      - name: Commit synchronized generated game on the fix branch
+        run: |
+          if git diff --quiet -- src/game.generated.js; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/game.generated.js
+          git commit -m "Regenerate V73 offline game bundle"
+          git push origin HEAD:refs/heads/v73-performance-fixes
