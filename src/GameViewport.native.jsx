@@ -1,0 +1,18 @@
+import React, {forwardRef, useImperativeHandle, useRef} from 'react';
+import {WebView} from 'react-native-webview';
+
+const bridge = `(function(){window.addEventListener('error',function(){if(!document.getElementById('loading')?.hidden)window.ReactNativeWebView.postMessage('HT_ERROR')});var t=setInterval(function(){var el=document.getElementById('loading');if(el&&el.hidden){clearInterval(t);window.ReactNativeWebView.postMessage('HT_READY')}},250)})();true;`;
+
+const GameViewport = forwardRef(function GameViewport({html, onReady, onError, style}, ref) {
+  const webView = useRef(null);
+  useImperativeHandle(ref, () => ({
+    injectJavaScript: script => webView.current?.injectJavaScript(script),
+  }));
+
+  return <WebView ref={webView} source={{html}} originWhitelist={['*']} javaScriptEnabled domStorageEnabled scrollEnabled={false} overScrollMode="never" androidLayerType="hardware" style={style} onError={onError} onRenderProcessGone={onError} onMessage={event => {
+    if (event.nativeEvent.data === 'HT_READY') onReady();
+    if (event.nativeEvent.data === 'HT_ERROR') onError();
+  }} injectedJavaScriptBeforeContentLoaded={bridge}/>;
+});
+
+export default GameViewport;

@@ -1,0 +1,32 @@
+import React, {forwardRef, useEffect, useImperativeHandle, useMemo, useRef} from 'react';
+
+const bridge = `<script>(function(){var send=function(type){window.parent.postMessage({source:'highland-trails',type:type},'*')};window.addEventListener('error',function(){send('error')});var t=setInterval(function(){var el=document.getElementById('loading');if(el&&el.hidden){clearInterval(t);send('ready')}},250)})();</script>`;
+
+const GameViewport = forwardRef(function GameViewport({html, onReady, onError, style}, ref) {
+  const frame = useRef(null);
+  const srcDoc = useMemo(() => html.replace('</head>', `${bridge}</head>`), [html]);
+
+  useEffect(() => {
+    const receive = event => {
+      if (event.source !== frame.current?.contentWindow || event.data?.source !== 'highland-trails') return;
+      if (event.data.type === 'ready') onReady();
+      if (event.data.type === 'error') onError();
+    };
+    window.addEventListener('message', receive);
+    return () => window.removeEventListener('message', receive);
+  }, [onReady, onError]);
+
+  useImperativeHandle(ref, () => ({
+    injectJavaScript: script => {
+      try {
+        frame.current?.contentWindow?.eval(script);
+      } catch {
+        onError();
+      }
+    },
+  }));
+
+  return <iframe ref={frame} title="Highland Trails game" srcDoc={srcDoc} onError={onError} style={{...style, border: 0, display: 'block', height: '100%', width: '100%'}}/>;
+});
+
+export default GameViewport;

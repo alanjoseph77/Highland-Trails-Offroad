@@ -1,6 +1,7 @@
 const fs = require('fs'), path = require('path');
 const three = fs.readFileSync(path.join(path.dirname(require.resolve('three')), 'three.module.js'), 'utf8');
 let html = fs.readFileSync('src/game.html', 'utf8');
+const mobileTuning = fs.readFileSync(path.join(__dirname, 'mobile-tuning.js'), 'utf8');
 const moduleSource = Buffer.from(three).toString('base64');
 const staticImport = /import\s+\*\s+as\s+THREE\s+from\s+['"][^'"]+['"];?/;
 const dynamicLoader = /^let THREE;for\(const url of \[.*?\]\)\{try\{THREE=await import\(url\);break\}catch\(e\)\{.*?\}\}if\(!THREE\)\{.*?throw new Error\('Three\.js unavailable'\)\}[ \t]*$/m;
@@ -9,5 +10,7 @@ const matches = [staticImport, dynamicLoader].filter(pattern => pattern.test(htm
 if (matches.length !== 1) throw Error('Expected exactly one supported Three.js loader; found ' + matches.length);
 html = html.replace(matches[0], () => replacement);
 if (dynamicLoader.test(html) || !html.includes(replacement)) throw Error('Three.js offline bundling failed');
+if (!html.includes('</body>')) throw Error('Game HTML is missing a closing body tag');
+html = html.replace('</body>', `<script>${mobileTuning}</script></body>`);
 fs.writeFileSync('src/game.generated.js', 'export default ' + JSON.stringify(html) + ';\n');
 console.log('Three.js bundled locally; generated offline game HTML.');
