@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {ActivityIndicator, AppState, BackHandler, ImageBackground, Pressable, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, AppState, BackHandler, Image, Pressable, StyleSheet, Text, View} from 'react-native';
 import html from '../src/game.generated';
 import GameViewport from '../src/GameViewport';
 
@@ -61,20 +61,21 @@ export default function Game() {
 
   return <View style={styles.root} onTouchStart={() => game.current?.injectJavaScript('window.__htUnlockMusic&&window.__htUnlockMusic();true;')} onResponderRelease={() => game.current?.injectJavaScript('window.__htUnlockMusic&&window.__htUnlockMusic();true;')}>
     <GameViewport key={key} ref={game} html={html} style={styles.root} onReady={() => setReady(true)} onError={message => setError(message)}/>
-    {(!ready || error || menu) && <ImageBackground source={loadingBackground} resizeMode="cover" style={styles.overlay} imageStyle={styles.overlayImage}>
+    {(!ready || error || menu) && <View style={styles.overlay}>
+      <Image source={loadingBackground} resizeMode="cover" style={styles.overlayImage}/>
       <View style={styles.overlayShade}>
         <Text style={styles.brand}>HIGHLAND TRAILS</Text>
         <Text style={styles.subtitle}>OFF-ROAD EXPEDITION</Text>
         {content}
       </View>
-    </ImageBackground>}
+    </View>}
   </View>;
 }
 
 const styles = StyleSheet.create({
   root: {flex: 1, backgroundColor: '#101e26'},
-  overlay: {...StyleSheet.absoluteFillObject, width: '100%', height: '100%'},
-  overlayImage: {width: '100%', height: '100%', opacity: 1},
+  overlay: {...StyleSheet.absoluteFillObject, backgroundColor: '#061218'},
+  overlayImage: {...StyleSheet.absoluteFillObject, width: '100%', height: '100%'},
   overlayShade: {...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 28, backgroundColor: 'rgba(6, 18, 24, 0.52)'},
   brand: {fontSize: 32, fontWeight: '900', letterSpacing: 4, color: '#fff2d9', textAlign: 'center', textShadowColor: 'rgba(0,0,0,.85)', textShadowOffset: {width: 0, height: 2}, textShadowRadius: 8},
   subtitle: {color: '#f0be72', letterSpacing: 5, fontSize: 12, textAlign: 'center', textShadowColor: 'rgba(0,0,0,.85)', textShadowOffset: {width: 0, height: 2}, textShadowRadius: 8},

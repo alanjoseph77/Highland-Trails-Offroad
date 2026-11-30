@@ -4,6 +4,26 @@ window.addEventListener('load', () => {
     .find(button => button.textContent.trim() === 'Attach rescue tow')
     ?.remove();
 
+  // Keep the showroom readable at every screen size. The original layout showed
+  // the workshop permanently and stretched the vehicle controls across the car.
+  const garageStyle = document.createElement('style');
+  garageStyle.textContent = '#garage{padding:18px!important;background:linear-gradient(90deg,rgba(7,17,19,.94),rgba(7,17,19,.12) 54%,rgba(7,17,19,.68)),linear-gradient(0deg,rgba(7,17,19,.92),transparent 46%)!important}#garage>div:first-child{position:absolute;top:18px;left:18px;max-width:300px;padding:10px 12px;border:1px solid #f0be7266;border-radius:12px;background:#0a1517cf;box-shadow:0 8px 24px #0008}#garage h1{font-size:clamp(21px,3vw,32px)!important;line-height:1.05}#garage .spec{color:#dbe5dc!important;font-size:12px!important;line-height:1.35!important}#garage#garage .choices{position:absolute!important;left:50%!important;right:auto!important;bottom:18px!important;transform:translateX(-50%)!important;width:min(640px,calc(100vw - 32px))!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:9px!important;border:1px solid #ffffff42!important;border-radius:14px!important;background:#0a1517ec!important;box-shadow:0 10px 28px #0009!important}#garage .cars{display:flex!important;gap:8px!important;flex:none!important}#garage .choices button{min-height:44px!important;padding:8px 14px!important;font-size:12px!important;font-weight:800;letter-spacing:.4px;white-space:nowrap!important}#garage .cars button{background:#223733!important;border-color:#a9c3b588!important}#garage .cars button.selected{background:#755b35!important;border-color:#f0be72!important;color:#fff8e8!important}#garage .start{background:#e0ad61!important;color:#142019!important;box-shadow:inset 0 1px #fff8d0aa!important}#customPanel{top:18px!important;right:18px!important;bottom:88px!important;width:min(310px,calc(100vw - 36px))!important;max-width:none!important;padding:14px!important;border-radius:14px!important;background:#0b1719f5!important;box-shadow:0 10px 30px #000a!important;transform:translateX(calc(100% + 28px));transition:transform .22s ease;z-index:12}#customPanel.garage-panel-open{transform:translateX(0)}#garageCustomize{display:inline-flex!important;align-items:center;justify-content:center;position:absolute;top:18px;right:18px;z-index:13;min-height:42px;padding:8px 12px;border:1px solid #f0be7288;border-radius:10px;background:#0b1719e8;color:#fff4dc;font-weight:800;letter-spacing:.7px}@media(orientation:portrait){#garage#garage .choices{width:calc(100vw - 24px)!important;bottom:10px!important}#garage .choices button{min-height:40px!important;padding:7px 10px!important}#customPanel{top:64px!important;right:12px!important;bottom:76px!important;width:calc(100vw - 24px)!important}}';
+  document.head.appendChild(garageStyle);
+
+  const garage = document.getElementById('garage');
+  const customPanel = document.getElementById('customPanel');
+  if (garage && customPanel && !document.getElementById('garageCustomize')) {
+    const customize = document.createElement('button');
+    customize.id = 'garageCustomize';
+    customize.type = 'button';
+    customize.textContent = 'CUSTOMIZE';
+    customize.onclick = () => {
+      const open = customPanel.classList.toggle('garage-panel-open');
+      customize.textContent = open ? 'CLOSE' : 'CUSTOMIZE';
+    };
+    garage.appendChild(customize);
+  }
+
   const isMobileTouch = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && Math.min(window.innerWidth, window.innerHeight) <= 900);
   if (!isMobileTouch) return;
 
@@ -21,20 +41,6 @@ window.addEventListener('load', () => {
   document.head.appendChild(style);
   document.body.appendChild(overlay);
   const busyText = overlay.querySelector('#mobileBusyText');
-
-  const garage = document.getElementById('garage');
-  const customPanel = document.getElementById('customPanel');
-  if (garage && customPanel) {
-    const customize = document.createElement('button');
-    customize.id = 'garageCustomize';
-    customize.type = 'button';
-    customize.textContent = 'CUSTOMIZE';
-    customize.onclick = () => {
-      const open = customPanel.classList.toggle('garage-panel-open');
-      customize.textContent = open ? 'CLOSE' : 'CUSTOMIZE';
-    };
-    garage.appendChild(customize);
-  }
 
   function runAfterPaint(label, task) {
     busyText.textContent = label;

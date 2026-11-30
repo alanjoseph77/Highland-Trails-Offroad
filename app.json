@@ -16,7 +16,7 @@
     "userInterfaceStyle": "dark",
     "android": {
       "package": "com.highlandtrails.offroad",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "foregroundImage": "./assets/highland-trails-icon.png",
         "backgroundColor": "#101e26"
