@@ -9,7 +9,8 @@
     "prepare:game": "node scripts/bundle-game.cjs",
     "prestart": "npm run prepare:game",
     "preandroid": "npm run prepare:game",
-    "eas-build-post-install": "npm run prepare:game"
+    "eas-build-post-install": "npm run prepare:game",
+    "check:game": "node scripts/check-game.cjs"
   },
   "dependencies": {
     "expo": "~54.0.0",

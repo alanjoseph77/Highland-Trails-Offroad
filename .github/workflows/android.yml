@@ -1,9 +1,6 @@
 name: Android APK
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/android.yml', 'src/game.html', 'app/**', 'scripts/**', 'package.json', 'app.json', 'assets/**']
 jobs:
   build:
     runs-on: ubuntu-latest
