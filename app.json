@@ -8,7 +8,11 @@
     "userInterfaceStyle": "dark",
     "android": {
       "package": "com.highlandtrails.offroad",
-      "versionCode": 2
+      "versionCode": 2,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/highland-trails-icon.png",
+        "backgroundColor": "#101e26"
+      }
     },
     "plugins": [
       "expo-router"
@@ -23,6 +27,12 @@
     "splash": {
       "resizeMode": "contain",
       "backgroundColor": "#101e26"
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "97ac54b0-1fcd-4700-ba73-c02819c08d7e"
+      }
     }
   }
 }
