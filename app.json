@@ -8,11 +8,7 @@
     "userInterfaceStyle": "dark",
     "android": {
       "package": "com.highlandtrails.offroad",
-      "versionCode": 2,
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive.png",
-        "backgroundColor": "#101e26"
-      }
+      "versionCode": 2
     },
     "plugins": [
       "expo-router"
@@ -23,9 +19,7 @@
     "androidNavigationBar": {
       "visible": "immersive"
     },
-    "icon": "./assets/icon.png",
     "splash": {
-      "image": "./assets/icon.png",
       "resizeMode": "contain",
       "backgroundColor": "#101e26"
     }

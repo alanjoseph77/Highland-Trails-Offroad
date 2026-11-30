@@ -58,10 +58,7 @@ window.addEventListener('load', () => {
 
   const renderer = game.renderer;
   const quality = document.getElementById('quality');
-  let detail = .72;
-  let slowFrames = 0;
-  let fastFrames = 0;
-  let lastFrame = performance.now();
+  const detail = .72;
 
   function setMobileQuality() {
     const setting = quality?.value || 'medium';
@@ -82,36 +79,4 @@ window.addEventListener('load', () => {
   quality.onchange = setMobileQuality;
   setMobileQuality();
 
-  // On phones with enough memory, build the second vehicle while the launch card
-  // is already visible. Subsequent garage switches then use the cached model.
-  if ((navigator.deviceMemory || 0) >= 4) {
-    setTimeout(() => runAfterPaint('Preparing garage vehicles…', () => {
-      game.selectVehicle(1);
-      game.selectVehicle(0);
-    }), 0);
-  }
-
-  const render = renderer.render.bind(renderer);
-  renderer.render = (scene, camera) => {
-    const now = performance.now();
-    const delta = now - lastFrame;
-    lastFrame = now;
-    if (delta > 34) {
-      slowFrames++;
-      fastFrames = 0;
-    } else if (delta < 22) {
-      fastFrames++;
-      slowFrames = Math.max(0, slowFrames - 1);
-    }
-    if (slowFrames > 20 && detail > .48) {
-      detail = Math.max(.48, detail - .12);
-      slowFrames = 0;
-      setMobileQuality();
-    } else if (fastFrames > 150 && detail < .72) {
-      detail = Math.min(.72, detail + .08);
-      fastFrames = 0;
-      setMobileQuality();
-    }
-    return render(scene, camera);
-  };
 });
