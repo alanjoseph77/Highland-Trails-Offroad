@@ -1,0 +1,12 @@
+# Dependencies (installed by npm / EAS)
+node_modules/
+
+# Expo / build output
+.expo/
+dist/
+web-build/
+
+# Logs and OS files
+*.log
+npm-debug.log*
+.DS_Store
