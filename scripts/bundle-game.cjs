@@ -2,6 +2,7 @@ const fs = require('fs'), path = require('path');
 const three = fs.readFileSync(path.join(path.dirname(require.resolve('three')), 'three.module.js'), 'utf8');
 let html = fs.readFileSync('src/game.html', 'utf8');
 const mobileTuning = fs.readFileSync(path.join(__dirname, 'mobile-tuning.js'), 'utf8');
+const missionsEntry = fs.readFileSync(path.join(__dirname, 'missions-entry.js'), 'utf8');
 const b64 = f => 'data:audio/mp3;base64,' + fs.readFileSync(path.join(__dirname, '..', 'sounds', f)).toString('base64');
 const soundAssets = {
   music: b64('alex-morgan-car-car-music-545487.mp3'),
@@ -22,6 +23,11 @@ html = html.replace(matches[0], () => replacement);
 if (dynamicLoader.test(html) || !html.includes(replacement)) throw Error('Three.js offline bundling failed');
 if (!html.includes('</body>')) throw Error('Game HTML is missing a closing body tag');
 html = html.replace('</head>', `<script>window.__HT_SOUNDS=${JSON.stringify(soundAssets)};</script></head>`);
-html = html.replace('</body>', `<script>${mobileTuning}</script></body>`);
+html = html.replace('</body>', () => `<script>${mobileTuning}</script><script>${missionsEntry}</script></body>`);
 fs.writeFileSync('src/game.generated.js', 'export default ' + JSON.stringify(html) + ';\n');
-console.log('Three.js bundled locally; generated offline game HTML.');
+// Missions run on top of the same offline game build (the app applies each mission at runtime), so
+// only the mission's own page is packaged here (~55 KB) instead of a second copy of the game.
+const mission01 = fs.readFileSync(path.join(__dirname, '..', 'missions', 'mission-1', 'Mission01_Mud_Quarry_V7_Force_Balance.html'), 'utf8');
+if (!mission01.includes('window.__HT_GAME_SRC')) throw Error('Mission 01 page is missing in-app mode');
+fs.writeFileSync('src/missions.generated.js', 'export const mission01 = ' + JSON.stringify(mission01) + ';\n');
+console.log('Three.js bundled locally; generated offline game HTML and mission pages.');
