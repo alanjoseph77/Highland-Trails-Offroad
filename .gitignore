@@ -10,3 +10,4 @@ web-build/
 *.log
 npm-debug.log*
 .DS_Store
+.tmp-chrome-*

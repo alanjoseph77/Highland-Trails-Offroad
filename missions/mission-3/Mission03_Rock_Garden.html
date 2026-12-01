@@ -1,0 +1,346 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Highland Trails | Mission 03 Rock Garden Crawl</title><style>
+*{box-sizing:border-box}body{margin:0;background:#101a16;color:#e7eee6;font:15px system-ui;min-height:100dvh;display:grid;place-items:center}main{width:min(94vw,580px);padding:30px 22px;border:1px solid #455344;border-radius:15px;background:linear-gradient(140deg,#262825,#151817)}small{color:#c9aa73;letter-spacing:2px;font-weight:bold}h1{font-size:clamp(26px,6vw,42px);margin:8px 0}p{line-height:1.55;color:#c0cfc0}button,a.file{font:inherit;border:1px solid #7f896f;border-radius:8px;padding:12px 16px;color:#e7eee6;background:#2f332e;cursor:pointer;text-decoration:none;display:inline-block}button.primary{background:#c4a675;color:#142019;font-weight:800;width:100%;border:0;font-size:17px}button:disabled{opacity:.45;cursor:default}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#status{font-size:13px;min-height:35px}#download{display:none}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#101a16;display:none}#back{display:none;position:fixed;top:3px;left:calc(50% - 120px);transform:translateX(-50%);z-index:10;font-size:10px;padding:4px 7px;opacity:.8}input{display:none}</style><main><small>HIGHLAND TRAILS / MISSION 03 · TECHNICAL BOULDER GORGE</small><h1>Mission 03<br>Rock Garden Crawl</h1><p>Thread your 4×4 through a steep granite boulder canyon: cross-axle flex pits, narrow rock squeeze gates, and terraced cliff steps. Engage 4L low range, air down your tyres, lock both differentials, and place your tyres on the high granite ribs.</p><button id="launch" class="primary">Load vehicles &amp; enter Rock Garden</button><div class="actions"><button id="pick">Use local game.html</button><a class="file" href="https://raw.githubusercontent.com/alanjoseph77/Highland-Trails-Offroad/main/src/game.html" target="_blank" rel="noopener">Original source</a><button id="download">Save generated HTML</button></div><input type="file" id="file" accept=".html,text/html"><p id="status">Internet and WebGL required. Landscape orientation recommended.</p></main><iframe id="game" title="Mission 03 Rock Garden Crawl" allow="fullscreen; autoplay" allowfullscreen></iframe><button id="back">Exit mission</button><script>
+function createRockPhysics3(){
+ const C=(x,a,b)=>Math.max(a,Math.min(b,x));
+ const S=(a,b,x)=>{const t=C((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+ function rockGrip(psi,low,grade){
+  // Lower tyre pressure (14-20 PSI) conforms over granite ribs; high pressure (>32 PSI) hops.
+  const airBonus=1+0.19*S(34,15,psi);
+  const crawlCtrl=low?1.08:1-0.14*S(0.14,0.34,Math.abs(grade));
+  return C(airBonus*crawlCtrl,0.74,1.28);
+ }
+ function crawlDriveScale(drive,speed,low,grade){
+  const sp=Math.abs(speed);
+  if(low){
+   // Crisp low-range torque boost below 9 km/h with smooth engine braking off-throttle.
+   const boost=1+0.38*(1-S(1.8,5.0,sp));
+   return drive*boost;
+  }
+  // High-range loses pulling leverage on steep rock steps.
+  const highBog=1-0.28*S(0.16,0.36,Math.max(0,grade))*(1-S(2.5,6.5,sp));
+  return drive*highBog;
+ }
+ function crossAxlePenalty(loadedCount,total,rearLock,frontLock,low){
+  const frac=loadedCount/Math.max(1,total);
+  if(frac>=0.95)return 1;
+  if(rearLock&&frontLock)return C(0.84+0.16*frac,0.78,1);
+  if(rearLock)return C(0.56+0.44*frac,0.48,1)*(low?1.06:0.94);
+  return C(0.24+0.76*frac,0.18,1)*(low?0.95:0.82);
+ }
+ return {rockGrip,crawlDriveScale,crossAxlePenalty};
+}
+function installRockGarden(){
+ const rp=createRockPhysics3();
+ // Technical rock-crawling canyon winding North from gravel trailhead to Granite Summit.
+ const way03=[[-10,124],[-8,96],[12,66],[20,32],[-4,4],[-22,-28],[-12,-58],[14,-84],[4,-108],[0,-130]];
+ const curve03=new THREE.CatmullRomCurve3(way03.map(([x,z])=>V(x,0,z)),false,'catmullrom',.5),p03=curve03.getPoints(220);
+ const cx03=new Float32Array(301);
+ for(let j=0;j<=300;j++){let z=j-150,best=1e9;for(let i=0;i<p03.length;i++){let d=Math.abs(p03[i].z-z);if(d<best){best=d;cx03[j]=p03[i].x}}}
+ function center03(z){let t=clamp(z+150,0,299.999),j=Math.floor(t);return lerp(cx03[j],cx03[j+1],t-j)}
+ function near03(x,z){return Math.abs(x-center03(z))}
+ // Smooth heightfield crawl slabs & cross-axle moguls placed intentionally along key technical zones.
+ const slabs03=[];
+ let sSeed=31091;const sr03=()=>((sSeed=(Math.imul(sSeed,1664525)+1013904223)>>>0)/4294967296),srng=(a,b)=>lerp(a,b,sr03());
+ // Stage 1: Offset granite steps (z = 92..68)
+ for(let i=0;i<16;i++){
+  const z=lerp(94,69,i/15),fc=center03(z),side=(i%2===0?-1:1)*srng(0.8,2.7);
+  slabs03.push({x:fc+side,z,rx:srng(1.4,2.2),rz:srng(1.2,1.9),h:srng(0.24,0.44),ang:srng(0,TAU)});
+ }
+ // Stage 2: Cross-Axle Flex Garden (z = 42..6) — deep staggered alternating humps!
+ for(let i=0;i<18;i++){
+  const z=lerp(42,6,i/17),fc=center03(z),side=(i%2===0?-1:1)*1.55;
+  slabs03.push({x:fc+side,z,rx:1.55,rz:1.65,h:0.46,ang:srng(-0.3,0.3)});
+ }
+ // Stage 3 & 4: Tight squeeze rocks & staircase ribs (z = -24..-106)
+ for(let i=0;i<26;i++){
+  const z=lerp(-24,-105,i/25),fc=center03(z),side=(i%3-1)*srng(1.0,2.4);
+  slabs03.push({x:fc+side,z,rx:srng(1.1,2.0),rz:srng(1.1,1.8),h:srng(0.22,0.46),ang:srng(0,TAU)});
+ }
+ const slabGrid03=new Map();
+ for(const s of slabs03){
+  for(let ix=Math.floor((s.x-3.5)/6);ix<=Math.floor((s.x+3.5)/6);ix++)
+   for(let iz=Math.floor((s.z-3.5)/6);iz<=Math.floor((s.z+3.5)/6);iz++){
+    const k=ix+','+iz;if(!slabGrid03.has(k))slabGrid03.set(k,[]);slabGrid03.get(k).push(s);
+   }
+ }
+ function crawlHeight03(x,z){
+  if(Math.abs(x)>45||z>105||z<-116)return 0;
+  const list=slabGrid03.get(Math.floor(x/6)+','+Math.floor(z/6));
+  if(!list)return 0;
+  let h=0;
+  for(const r of list){
+   const a=x-r.x,b=z-r.z,c=Math.cos(r.ang),sn=Math.sin(r.ang);
+   const q=((a*c+b*sn)/r.rx)**2+((b*c-a*sn)/r.rz)**2;
+   if(q<1)h=Math.max(h,r.h*Math.pow(1-q,.58));
+  }
+  return h;
+ }
+ function h03(x,z){
+  const d=near03(x,z);
+  const canyonWall=smooth(11,48,d);
+  const outerCliff=smooth(38,76,Math.abs(x));
+  const noiseBig=fb(x*.026+7,z*.026+19),noiseMid=fb(x*.13+5,z*.13-3),rough=fb(x*.42,z*.42);
+  // Progressive uphill canyon floor from z = 124 (+1.2m) to z = -130 (+9.2m).
+  const climb=smooth(116,-122,z)*7.8;
+  // Stepped granite ledges on Stage 4 Staircase (z = -62 .. -106).
+  const stairZone=smooth(-58,-66,z)*(1-smooth(-105,-112,z));
+  const steps=Math.floor((-z-56)/9)*0.34*smooth(.25,.95,((-z-56)%9)/9);
+  const trailNoise=0.22*(noiseMid-.5)+0.08*(rough-.5);
+  const canyonHeight=canyonWall*(4.2+9.5*noiseBig+2.2*(noiseMid-.5))+outerCliff*(8+15*noiseBig);
+  // Subtle drainage dips & cross-axle ruts in Flex Garden (z = 42..6).
+  const flexDip=smooth(4,10,z)*(1-smooth(38,44,z))*(1-smooth(5,10,d))*0.24*Math.sin((x-center03(z))*1.4+z*.55);
+  const ch=crawlHeight03(x,z);
+  let h=1.2+climb+stairZone*steps*0.45+trailNoise+canyonHeight-flexDip+ch*(1-canyonWall*.6);
+  // Flatten staging pad (z > 114) and Summit pad (z < -120).
+  const flatStart=smooth(112,122,z),flatEnd=smooth(-118,-128,z);
+  if(flatStart>0)h=lerp(h,1.25+.08*(noiseMid-.5)+canyonHeight*.8,flatStart*(1-canyonWall*.4));
+  if(flatEnd>0)h=lerp(h,9.25+.08*(noiseMid-.5)+canyonHeight*.8,flatEnd*(1-canyonWall*.4));
+  return h;
+ }
+ const keep=new Set([sky,sun,sun.target,car,beacon,tracks,spray,cable,rain,towLine,contactShadow,...wakePool.map(a=>a.m),...bowPool]);
+ for(const o of [...scene.children])if(!keep.has(o)&&!o.isLight)scene.remove(o);
+ spatialBatches.length=0;solid.length=0;collisionGrid.clear();traffic.length=0;target=null;career.active=null;
+ if($('garageMissionBtn'))$('garageMissionBtn').style.display='none';
+ if(typeof missionsModal!=='undefined')missionsModal.style.display='none';
+ applyMissionSetup=()=>{};
+ if(typeof reportProgress==='function')reportProgress(92,'Sculpting granite rock garden…');
+ const landscape=new THREE.Group();landscape.name='Mission03 Rock Garden';scene.add(landscape);
+ const nx03=mobile?220:380,nz03=mobile?260:460,sx03=240/nx03,szStep03=300/nz03,sz03=nx03+1,hs03=new Float32Array(sz03*(nz03+1));
+ const geo03=new THREE.PlaneGeometry(240,300,nx03,nz03);geo03.rotateX(-Math.PI/2);
+ const a03=geo03.attributes.position,colors03=new Float32Array(a03.count*3),wet03=new Float32Array(a03.count),rock03=new Float32Array(a03.count);
+ const gravelCol=new THREE.Color(0x9a8f7a),graniteCol=new THREE.Color(0xbab7ad),darkCliffCol=new THREE.Color(0x6d6a62),mossCol=new THREE.Color(0x5a6845),col03=new THREE.Color();
+ for(let i=0;i<a03.count;i++){
+  const x=a03.getX(i),z=a03.getZ(i),h=h03(x,z),d=near03(x,z),ch=crawlHeight03(x,z);
+  hs03[i]=h;a03.setY(i,h);
+  const canyon=smooth(9,32,d),slab=clamp(ch*2.6+smooth(5.5,11,d)*.5,0,1);
+  const moss=canyon*smooth(.45,.75,fb(x*.07,z*.07));
+  col03.copy(gravelCol).lerp(graniteCol,slab*.88).lerp(darkCliffCol,canyon*.78).lerp(mossCol,moss*.55);
+  col03.multiplyScalar(.76+.44*fb(x*.35,z*.35));
+  colors03.set([col03.r,col03.g,col03.b],i*3);
+  wet03[i]=0;rock03[i]=clamp(slab*.7+canyon*.9,0,1);
+ }
+ geo03.setAttribute('color',new THREE.BufferAttribute(colors03,3));
+ geo03.setAttribute('wetness',new THREE.BufferAttribute(wet03,1));
+ geo03.setAttribute('rockness',new THREE.BufferAttribute(rock03,1));
+ geo03.computeVertexNormals();
+ const mat03=new THREE.MeshStandardMaterial({vertexColors:true,map:rockTex,bumpMap:mobile?null:rockTex,bumpScale:.09,roughness:.92,metalness:.03});
+ const groundMesh03=new THREE.Mesh(geo03,mat03);groundMesh03.receiveShadow=true;landscape.add(groundMesh03);
+ function field03(a,x,z){
+  const u=clamp((x+120)/sx03,0,nx03-.0001),v=clamp((z+150)/szStep03,0,nz03-.0001),i=Math.floor(u),j=Math.floor(v),s=u-i,t=v-j,k=j*sz03+i;
+  return s+t<=1?a[k]+(a[k+1]-a[k])*s+(a[k+sz03]-a[k])*t:a[k+sz03+1]+(a[k+sz03]-a[k+sz03+1])*(1-s)+(a[k+1]-a[k+sz03+1])*(1-t);
+ }
+ ground=(x,z)=>field03(hs03,x,z);terrainGround=ground;waterDepth=()=>0;forestCreek=()=>0;mudMask=()=>0;mesa=()=>0;
+ surface=(x,z)=>(crawlHeight03(x,z)>.06||near03(x,z)>7||z<-58)?'Rock':'Dirt trail';
+ // Distant canyon peaks.
+ const horizon=new THREE.PlaneGeometry(900,900,mobile?44:80,mobile?44:80);horizon.rotateX(-Math.PI/2);
+ const hp=horizon.attributes.position,hc=new Float32Array(hp.count*3),hc0=new THREE.Color(0x4a4d47),hc1=new THREE.Color(0x706e63),c0=new THREE.Color();
+ for(let i=0;i<hp.count;i++){let x=hp.getX(i),z=hp.getZ(i),r=Math.max(Math.abs(x)/118,Math.abs(z)/148),f=smooth(1,2.2,r),h=-6+f*(14+56*fb(x*.012+5,z*.012+17));hp.setY(i,h);c0.copy(hc0).lerp(hc1,fb(x*.03,z*.03));hc.set([c0.r,c0.g,c0.b],i*3)}
+ horizon.setAttribute('color',new THREE.BufferAttribute(hc,3));horizon.computeVertexNormals();
+ landscape.add(new THREE.Mesh(horizon,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1})));
+ // Seeded granite squeeze boulders, canyon cliff rocks & sparse alpine pines.
+ let ms=33017;const rr03=()=>((ms=(Math.imul(ms,1664525)+1013904223)>>>0)/4294967296),r03=(a,b)=>lerp(a,b,rr03());
+ function obstacle(x,z,r){const o={x,z,r};solid.push(o);const k=Math.floor(x/8)+','+Math.floor(z/8);if(!collisionGrid.has(k))collisionGrid.set(k,[]);collisionGrid.get(k).push(o)}
+ const trees03=[],pines03=[];
+ function addTree(x,z,h,pine=true){const a={x,y:ground(x,z)-.08,z,sx:h,sy:h,sz:h,rot:r03(0,TAU),color:new THREE.Color().setRGB(r03(.76,.98),r03(.85,1),r03(.72,.92))};(pine?pines03:trees03).push(a);obstacle(x,z,h*.04+.14)}
+ for(let i=0;i<(mobile?85:160);i++){const x=r03(-114,114),z=r03(-144,144);if(near03(x,z)<13||solid.some(o=>Math.hypot(x-o.x,z-o.z)<7))continue;addTree(x,z,r03(6.5,12.5),rr03()<.68)}
+ const assets03=quarryTreeAssets;
+ function batch03(g,m,items,tint=false){if(!items.length)return;const mesh=new THREE.InstancedMesh(g,m,items.length),o=new THREE.Object3D();items.forEach((a,i)=>{o.position.set(a.x,a.y,a.z);o.scale.set(a.sx,a.sy,a.sz);o.rotation.set(0,a.rot,0);o.updateMatrix();mesh.setMatrixAt(i,o.matrix);if(tint)mesh.setColorAt(i,a.color)});mesh.receiveShadow=true;mesh.castShadow=!mobile;landscape.add(mesh)}
+ batch03(assets03.leaf.bark,assets03.trunkMat,trees03);batch03(assets03.leaf.leaves,assets03.leafMat,trees03,true);
+ batch03(assets03.pine.bark,assets03.trunkMat,pines03);batch03(assets03.pine.leaves,assets03.needleMat,pines03,true);
+ // Checkpoint list for tight canyon validation.
+ marks=[
+  {x:12,z:66,name:'Granite Shelf Entry'},
+  {x:-4,z:4,name:'Cross-Axle Flex Garden'},
+  {x:-12,z:-58,name:'Boulder Squeeze Gate'},
+  {x:4,z:-108,name:'Staircase Overlook'},
+  {x:0,z:-130,name:'Granite Summit Pad'}
+ ];
+ const clearMark=p=>marks.some(m=>Math.hypot(p.x-m.x,p.z-m.z)<7.5)||Math.hypot(p.x+10,p.z-124)<8;
+ // Granite boulders framing tight 4m crawl gates + canyon walls (keeping centerline clear!).
+ const rockItems03=[];
+ const boulderGeo03=new THREE.IcosahedronGeometry(1,mobile?1:2);
+ {
+  const gp=boulderGeo03.attributes.position;
+  for(let i=0;i<gp.count;i++){const x=gp.getX(i),y=gp.getY(i),z=gp.getZ(i),a=.90+.28*(fb(x*2.7+11,z*2.7+y*3)-.5);gp.setXYZ(i,x*a,y*a,z*a);}
+  boulderGeo03.computeVertexNormals();
+ }
+ const rockMat03=new THREE.MeshStandardMaterial({color:0x9b978d,map:rockTex,bumpMap:mobile?null:rockTex,bumpScale:.08,roughness:.94});
+ // Intentional paired Squeeze Gate boulders along z = 82, 54, 18, -14, -36, -46, -74, -96 (~4.4m gap!).
+ for(const [gz,off] of [[82,2.8],[54,2.6],[18,2.9],[-14,2.5],[-36,2.35],[-46,2.5],[-74,2.6],[-96,2.8]]){
+  const gc=center03(gz);
+  for(const side of [-1,1]){
+   const bx=gc+side*(off+0.8),s=r03(1.15,1.65);
+   if(clearMark({x:bx,z:gz}))continue;
+   rockItems03.push({x:bx,y:ground(bx,gz)+s*.35,z:gz,sx:s*1.15,sy:s*.82,sz:s*1.05,rot:r03(0,TAU)});
+   obstacle(bx,gz,s*.82);
+  }
+ }
+ // Canyon flank boulders.
+ for(let i=0;i<(mobile?160:280);i++){
+  const z=r03(-135,130),fc=center03(z),side=rr03()<.5?-1:1,off=r03(5.2,32),x=fc+side*off;
+  if(clearMark({x,z}))continue;
+  const s=off<8?r03(.7,1.4):r03(1.1,2.9);
+  rockItems03.push({x,y:ground(x,z)+s*.3,z,sx:s*r03(.85,1.35),sy:s*r03(.55,.95),sz:s*r03(.85,1.35),rot:r03(0,TAU)});
+  if(s>.85)obstacle(x,z,s*.78);
+ }
+ batch03(boulderGeo03,rockMat03,rockItems03);
+ // Spotter cairn posts & red-gold gate flags marking the technical crawl corridor.
+ const poleMat=new THREE.MeshStandardMaterial({color:0x6e5a45,roughness:.9}),flagMat=new THREE.MeshStandardMaterial({color:0xe0a038,emissive:0x522e00,roughness:.5});
+ for(const z of [104,76,48,24,0,-20,-42,-68,-92,-114]){
+  const fc=center03(z);
+  for(const side of [-1,1]){
+   const px=fc+side*4.6,y=ground(px,z);
+   const p=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,1.5,6),poleMat);p.position.set(px,y+.75,z);landscape.add(p);
+   const fl=new THREE.Mesh(new THREE.BoxGeometry(.34,.18,.04),flagMat);fl.position.set(px-side*.16,y+1.36,z);landscape.add(fl);
+  }
+ }
+ // Summit rock monument posts.
+ for(const side of [-1,1]){
+  const px=side*5.0,pz=-130,y=ground(px,pz);
+  const p=new THREE.Mesh(new THREE.CylinderGeometry(.15,.22,2.6,8),poleMat);p.position.set(px,y+1.3,pz);landscape.add(p);obstacle(px,pz,.34);
+ }
+ window.HighlandTrails.marks=marks;
+ checkpoint=0;freeDrive=false;target=null;$('free').textContent='Free drive';
+ lastSafe.set(-10,0,124);lastSafeYaw=Math.PI;
+ // Rebuild canyon minimap.
+ function drawRockMap03(){
+  const im=mb.createImageData(180,180);
+  for(let j=0;j<180;j++)for(let i=0;i<180;i++){
+   const x=i*240/180-120,z=j*300/180-150,d=near03(x,z),ch=crawlHeight03(x,z);
+   const col=ch>.08?[185,178,162]:d<6.5?[148,135,112]:d<15?[104,100,90]:[72,82,60];
+   im.data.set([col[0],col[1],col[2],255],(j*180+i)*4);
+  }
+  mb.putImageData(im,0,0);
+  mb.strokeStyle='#f0be72';mb.lineWidth=1.8;mb.beginPath();
+  for(let k=0;k<way03.length;k++){const px=(way03[k][0]+120)*180/240,py=(way03[k][1]+150)*180/300;k?mb.lineTo(px,py):mb.moveTo(px,py);}
+  mb.stroke();
+ }
+ mp=(x,z)=>[(x+120)*180/240,(z+150)*180/300];
+ drawRockMap03();
+ const rockSim=rockV3={gripMult:1,axleScale:1,loadedWheels:4,tiltDeg:0,highCenter:false,completed:false,spotter:'Engage 4L & R/F Lock before the rocks',driveAdjust(drive,speed,grade){
+  return rp.crawlDriveScale(drive,speed,low,grade)*rockSim.axleScale;
+ },grip(grade){
+  return rp.rockGrip(setup.psi,low,grade);
+ }};
+ let mission03Start=performance.now();
+ completeActiveMission=()=>{
+  rockSim.completed=true;
+  updateMarker();hud();updateUi03();
+  showMissionComplete({
+   title:'Mission 03 · Rock Garden Crawl',
+   stats:`5 / 5 rock gates cleared · Time ${formatMissionTime(performance.now()-mission03Start)} · Peak Tilt ${Math.round(rockSim.maxTilt||0)}°`,
+   onReplay:()=>{restartMission03();if(paused)pause();hud();}
+  });
+ };
+ // Mission 03 HUD toolbar & rock-crawl telemetry card.
+ const bar03=document.createElement('div');
+ bar03.style.cssText='position:absolute;right:10px;top:54px;display:flex;gap:4px;pointer-events:auto;z-index:4;flex-wrap:wrap;justify-content:flex-end;max-width:calc(52vw - 40px)';
+ $('hud').appendChild(bar03);
+ const mkBtn=(lbl,fn)=>{const b=document.createElement('button');b.textContent=lbl;b.style.cssText='font-size:10px;padding:6px 8px;min-height:28px;background:#172521cf';b.onclick=fn;bar03.appendChild(b);return b};
+ function lockToggle(front){
+  if(front&&vehicleIndex!==0){toast('Front lock is Rubicon only');return}
+  if(Math.abs(speed)>3){toast('Slow below 11 km/h to switch locks');return}
+  const k=front?'front':'rear';setup[k]=!setup[k];$(k+'Lock').checked=setup[k];
+  toast((front?'Front':'Rear')+(setup[k]?' locked':' unlocked'));
+ }
+ const lowBtn=mkBtn('4L OFF',()=>{low=!low;toast(low?'4L Low Range ON':'4H High Range');});
+ const rBtn=mkBtn('R LOCK',()=>lockToggle(false));
+ const fBtn=mkBtn('F LOCK',()=>lockToggle(true));
+ const psiBtn=mkBtn('28 PSI',()=>{setup.psi=setup.psi>21?18:28;$('psi').value=setup.psi;$('psiVal').textContent=setup.psi+' PSI';toast('Tyre pressure: '+setup.psi+' PSI');});
+ const rstBtn=mkBtn('RESET ROCKS',()=>restartMission03());
+ const panel03=document.createElement('div');
+ panel03.style.cssText='position:absolute;left:8px;top:170px;max-width:196px;background:#141816d9;color:#f2efe4;font:10px/1.35 system-ui;padding:7px 9px;border:1px solid #d4b06855;border-radius:7px;pointer-events:none;white-space:pre-line';
+ $('hud').appendChild(panel03);
+ function updateUi03(){
+  const hudEl=$('hud'),tb=document.querySelector('#hud .toolbar'),ob=($('status')&&$('status').parentElement)||$('mission');
+  if(tb&&hudEl){const b=tb.getBoundingClientRect(),h=hudEl.getBoundingClientRect();if(b.height>0)bar03.style.top=Math.round(b.bottom-h.top+6)+'px';}
+  if(ob&&hudEl){
+   const r=ob.getBoundingClientRect(),h=hudEl.getBoundingClientRect(),tall=innerHeight>innerWidth*1.1;
+   if(tall){const t=bar03.getBoundingClientRect();panel03.style.left='auto';panel03.style.right='10px';panel03.style.top=Math.round(t.bottom-h.top+6)+'px';}
+   else if(r.height>0){panel03.style.right='auto';panel03.style.top=Math.round(r.top-h.top)+'px';panel03.style.left=Math.round(r.right-h.left+8)+'px';}
+  }
+  lowBtn.textContent='4L '+(low?'ON':'OFF');lowBtn.style.background=low?'#3f6948':'#172521cf';
+  rBtn.textContent='R LOCK '+(setup.rear?'ON':'OFF');rBtn.style.background=setup.rear?'#3f6948':'#172521cf';
+  fBtn.textContent='F LOCK '+(setup.front&&vehicleIndex===0?'ON':'OFF');fBtn.disabled=vehicleIndex!==0;fBtn.style.background=setup.front&&vehicleIndex===0?'#3f6948':'#172521cf';
+  psiBtn.textContent=setup.psi+' PSI';psiBtn.style.background=setup.psi<=20?'#596134':'#172521cf';
+  const pitchDeg=Math.round(Math.abs(pitch)*180/Math.PI),rollDeg=Math.round(Math.abs(roll)*180/Math.PI);
+  panel03.style.borderColor=rollDeg>=24?'#e85a47':rockSim.loadedWheels<contacts.length?'#f0be72':'#d4b06855';
+  panel03.textContent=`ROCK TELEMETRY · ${rockSim.loadedWheels}/${contacts.length} wheels gripped\nPitch ${pitchDeg}° · Roll ${rollDeg}° · ${setup.psi} PSI\n${rockSim.spotter}`;
+ }
+ function restartMission03(){
+  if($('missionCompleteModal'))$('missionCompleteModal').style.display='none';
+  mission03Start=performance.now();rockSim.completed=false;rockSim.maxTilt=0;
+  checkpoint=0;freeDrive=false;target=null;$('free').textContent='Free drive';
+  lastSafe.set(-10,0,124);lastSafeYaw=Math.PI;
+  reset(lastSafe,lastSafeYaw);updateMarker();drawRockMap03();hud();updateUi03();
+  toast('Mission 03 · Engage 4L & lockers for the rocks!');
+ }
+ const prevStart03=startDrive;
+ startDrive=function(){
+  condition[vehicleIndex].fuel=100;condition[vehicleIndex].damage=0;
+  mission03Start=performance.now();rockSim.completed=false;rockSim.maxTilt=0;
+  checkpoint=0;freeDrive=false;target=null;$('free').textContent='Free drive';
+  lastSafe.set(-10,0,124);lastSafeYaw=Math.PI;
+  prevStart03(false);
+  $('autoDay').checked=false;weather.value='clear';weather.onchange();
+  scene.fog.color.set(0xb5c2ca);scene.fog.density=.0025;sun.intensity=2.8;renderer.toneMappingExposure=1.02;
+  reset(lastSafe,lastSafeYaw);updateMarker();drawRockMap03();hud();updateUi03();
+  toast('Mission 03 · Rock Garden Crawl');
+ };
+ $('garageStart').onclick=()=>startDrive();
+ $('garageStart').textContent='Crawl Rock Garden';
+ resumeBtn.hidden=true;careerTick=()=>{};expeditionTick=()=>{};saveExpedition=()=>{};
+ let hudClock03=0;
+ const oldStep03=stepPhysics;
+ stepPhysics=function(dt){
+  let gripped=0;
+  for(const w of contacts)if(w.contact&&(w.tyreSuspWeight??1)>.45)gripped++;
+  rockSim.loadedWheels=gripped;
+  rockSim.axleScale=rp.crossAxlePenalty(gripped,contacts.length,setup.rear,setup.front&&vehicleIndex===0,low);
+  const tiltDeg=Math.max(Math.abs(pitch),Math.abs(roll))*180/Math.PI;
+  rockSim.tiltDeg=tiltDeg;rockSim.maxTilt=Math.max(rockSim.maxTilt||0,tiltDeg);
+  const chUnder=crawlHeight03(pos.x,pos.z);
+  rockSim.spotter=tiltDeg>=23?'HIGH TILT! Turn slightly downhill':gripped<contacts.length&&(!setup.rear||(!setup.front&&vehicleIndex===0))?'CROSS-AXLED! Lock Rear + Front diffs':chUnder>.22&&!low?'STEEP ROCKS! Switch 4L ON + Air Down':'HOLD STEADY CRAWL LINE';
+  oldStep03(dt);
+  hudClock03+=dt;
+  if(hudClock03>=.18){hudClock03=0;updateUi03();}
+ };
+ reset(lastSafe,lastSafeYaw);
+ beacon.position.set(marks[0].x,ground(marks[0].x,marks[0].z)+.12,marks[0].z);
+ updateMarker();drawRockMap03();updateUi03();
+ window.HighlandTrails.rockV3={get state(){return {loadedWheels:rockSim.loadedWheels,tiltDeg:rockSim.tiltDeg,axleScale:rockSim.axleScale,checkpoint,completed:rockSim.completed,crawlH:crawlHeight03(pos.x,pos.z)}}};
+ document.title='Highland Trails — Mission 03 Rock Garden Crawl';
+ window.HighlandTrails.ground=ground;window.HighlandTrails.surface=surface;window.HighlandTrails.waterDepth=waterDepth;
+}
+const status=document.getElementById('status'),launch=document.getElementById('launch'),frame=document.getElementById('game'),back=document.getElementById('back'),download=document.getElementById('download');let built='',blobURL='';
+function makeTest03(s){
+ const anchor='trafficTick(0);hud();cameraUpdate(.016,1);';
+ const treeAnchor='const PN=pineTree(true),PF=pineTree(false);';
+ const moduleAnchor='<scr'+'ipt type="module">';
+ if(!s.includes(anchor)||!s.includes('window.HighlandTrails=')||!s.includes(treeAnchor)||!s.includes(moduleAnchor))throw Error('Select compatible src/game.html source.');
+ s=s.replace(moduleAnchor,moduleAnchor+'\nlet quarryTreeAssets,rockV3=null;\n');
+ const snd='https://raw.githubusercontent.com/alanjoseph77/Highland-Trails-Offroad/main/sounds/',sf=n=>snd+encodeURIComponent(n);
+ const soundMap={music:sf('alex-morgan-car-car-music-545487.mp3'),start:sf('-car-engine-start-44357.mp3'),rev:sf('engine-start-and-rev-28544.mp3'),gravel:sf('freesound_community-gravel-road-6747.mp3'),mud:sf('freesound_community-squelch-106250.mp3'),brake:sf('universfield-car-braking-153305.mp3'),water:sf('universfield-water-splash-199583.mp3')};
+ s=s.replace(moduleAnchor,'<scr'+'ipt>window.__HT_IN_MISSION=true;window.__HT_SOUNDS=window.__HT_SOUNDS||'+JSON.stringify(soundMap)+';</scr'+'ipt>'+moduleAnchor);
+ s=s.replace(treeAnchor,treeAnchor+'\nquarryTreeAssets={leaf:LN[0],pine:PN,trunkMat,leafMat,needleMat};\n');
+ const patch=(from,to)=>{let count=s.split(from).length-1;if(count!==1)throw Error('Rock03 engine mismatch: '+from.slice(0,70));s=s.replace(from,to)};
+ patch('let grade=-Math.tan(s.pitch),cross=Math.tan(s.roll),','if(rockV3)drive=rockV3.driveAdjust(drive,v,-Math.tan(s.pitch));let grade=-Math.tan(s.pitch),cross=Math.tan(s.roll),');
+ patch('const tcShare=.7;','const tcShare=rockV3?0.35:.7;');
+ patch('const tyreMu=clamp((grip[w.stepSurface]||.55)*tractionMultiplier,.10,1.35);','const tyreMu=clamp((grip[w.stepSurface]||.55)*tractionMultiplier*(rockV3&&w.stepSurface===\'Rock\'?rockV3.grip(s.pitch):1),.10,1.35);');
+ return s.replace(/(localStorage\.(?:getItem|setItem|removeItem)\(\s*)(["'])ht-/g,'$1$2ht-rock03-').replace(anchor,createRockPhysics3.toString()+'\n('+installRockGarden.toString()+')();'+anchor);
+}
+function runSource(s){built=makeTest03(s);if(blobURL)URL.revokeObjectURL(blobURL);blobURL=URL.createObjectURL(new Blob([built],{type:'text/html'}));frame.src=blobURL;frame.style.display='block';back.style.display='block';download.style.display='inline-block';status.textContent='Mission 03 generated from source.';launch.disabled=false;}
+launch.onclick=async()=>{launch.disabled=true;status.textContent='Loading engine and vehicles…';try{const res=await fetch('https://raw.githubusercontent.com/alanjoseph77/Highland-Trails-Offroad/main/src/game.html',{cache:'no-store'});if(!res.ok)throw Error('GitHub returned '+res.status);runSource(await res.text())}catch(e){status.textContent=e.message+' — use the local game.html option.';launch.disabled=false}};
+document.getElementById('pick').onclick=()=>document.getElementById('file').click();document.getElementById('file').onchange=async e=>{try{if(e.target.files[0])runSource(await e.target.files[0].text())}catch(err){status.textContent=err.message}};back.onclick=()=>{frame.src='about:blank';frame.style.display='none';back.style.display='none'};download.onclick=()=>{if(!built)return;let a=document.createElement('a');a.href=blobURL;a.download='Highland_Trails_Rock_Garden.html';a.click()};
+
+// In-app mode: receives offline game HTML via window.__HT_GAME_SRC.
+(function(){
+ const post=t=>{try{if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(t);else if(window.parent!==window){if(t.startsWith('HT_PROG:')){const parts=t.split(':');window.parent.postMessage({source:'highland-trails',type:'progress',pct:Number(parts[1])||0,label:parts.slice(2).join(':')},'*');}else window.parent.postMessage({source:'highland-trails',type:t==='HT_READY'?'ready':t==='HT_EXIT_MISSION'?'exitMission':'error'},'*');}}catch(e){}};
+ if(typeof window.__HT_GAME_SRC!=='string')return;
+ const card=document.querySelector('main');card.style.display='none';
+ back.textContent='Exit mission';back.onclick=()=>post('HT_EXIT_MISSION');
+ window.addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data?.source==='highland-trails'&&e.data.type==='progress')post('HT_PROG:'+e.data.pct+':'+e.data.label);});
+ try{runSource(window.__HT_GAME_SRC);window.__HT_GAME_SRC=null;}catch(e){card.style.display='';status.textContent=e.message;post('HT_ERROR');return}
+ const t=setInterval(()=>{try{const el=frame.contentDocument&&frame.contentDocument.getElementById('loading');if(el&&el.hidden){clearInterval(t);post('HT_READY')}}catch(e){}},250);
+})();
+</script></html>
