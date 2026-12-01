@@ -44,7 +44,7 @@ const injected = new Function(toolSrc + '\nreturn createSoilModel7.toString()+"\
 const injectExpr = "createSoilModel7.toString()+'\\n('+installMudBasin.toString()+')();'";
 if (!makeTestSrc.includes(injectExpr)) throw Error('Mission 01: injection expression changed');
 const exitButton = '<style>#htExitMission{position:fixed;top:3px;left:calc(50% - 120px);transform:translateX(-50%);z-index:30;font:10px system-ui;padding:4px 7px;opacity:.8;border-radius:6px;border:1px solid #ffffff40;background:#172521cf;color:#f1e6cd}</style>' +
-  '<button id="htExitMission" onclick="window.ReactNativeWebView?window.ReactNativeWebView.postMessage(\'HT_EXIT_MISSION\'):parent.postMessage({source:\'highland-trails\',type:\'exitMission\'},\'*\')">Exit mission</button>';
+  '<button id="htExitMission" onclick="window.ReactNativeWebView?window.ReactNativeWebView.postMessage(\'HT_EXIT_MISSION\'):parent!==window?parent.postMessage({source:\'highland-trails\',type:\'exitMission\'},\'*\'):location.href=\'./\'">Exit mission</button>';
 const builder = 'const INJECT_01 = ' + JSON.stringify(injected) + ';\n' +
   'const EXIT_01 = ' + JSON.stringify(exitButton) + ';\n' +
   makeTestSrc.replace(injectExpr, 'INJECT_01') + '\n' +
