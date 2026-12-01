@@ -6,7 +6,7 @@ import MissionsScreen from '../src/MissionsScreen';
 import {missionById} from '../src/missions';
 import useOtaUpdate from '../src/useOtaUpdate';
 
-const loadingBackground = require('../assets/loading-highlands.png');
+const loadingBackground = require('../assets/loading-highlands.jpg');
 // Missions run the game inside a frame with id "game"; target that document when it exists.
 const target = "var F=document.getElementById('game'),D=(F&&F.contentDocument)||document,W=(F&&F.contentWindow)||window;";
 const release = target + "D.querySelectorAll('[data-key]').forEach(b=>b.dispatchEvent(new W.PointerEvent('pointercancel',{bubbles:true})));";
