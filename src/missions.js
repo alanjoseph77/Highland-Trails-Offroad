@@ -1,4 +1,4 @@
-import {buildMission01} from './missions.generated';
+import {buildMission01, buildMission02} from './missions.generated';
 
 // Mission catalogue shown on the Missions screen. Playable missions provide `build(gameHtml)`, which patches the
 // app's own offline game build into one mission page (the patches add ~50 KB, not a second copy of the game).
@@ -13,7 +13,16 @@ export const missions = [
     loading: 'Preparing Mission 01 · Mud Quarry…',
     build: gameHtml => buildMission01(gameHtml),
   },
-  {id: 'mission02', number: '02', title: 'River Crossing', blurb: 'Ford the flooded river before the water rises. Find the shallow line and keep the engine dry.', tags: ['Water', 'Depth'], difficulty: 'Medium'},
+  {
+    id: 'mission02',
+    number: '02',
+    title: 'River Crossing',
+    blurb: 'Ford the flooded river before the water rises. Find the shallow line and keep the engine dry.',
+    tags: ['Water', 'Depth'],
+    difficulty: 'Medium',
+    loading: 'Preparing Mission 02 · River Crossing…',
+    build: gameHtml => buildMission02(gameHtml),
+  },
   {id: 'mission03', number: '03', title: 'Rock Garden Crawl', blurb: 'Thread the Rubicon through tight boulders with low range, lockers and careful wheel placement.', tags: ['Rocks', '4L'], difficulty: 'Hard'},
   {id: 'mission04', number: '04', title: 'Night Rescue', blurb: 'Find a stranded SUV deep in the dark forest and winch it back to the trail.', tags: ['Night', 'Winch'], difficulty: 'Hard'},
   {id: 'mission05', number: '05', title: 'Monsoon Ghat Climb', blurb: 'Climb a slippery hill road in heavy rain without sliding back down the bends.', tags: ['Rain', 'Hill'], difficulty: 'Expert'},

@@ -1,6 +1,7 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {ActivityIndicator, AppState, BackHandler, Image, Pressable, StyleSheet, Text, View} from 'react-native';
 import html from '../src/game.generated';
+import sounds from '../src/sounds.generated';
 import GameViewport from '../src/GameViewport';
 import MissionsScreen from '../src/MissionsScreen';
 import {missionById} from '../src/missions';
@@ -57,6 +58,27 @@ export default function Game() {
     const timeout = setTimeout(() => setError('The game is taking too long to initialize. Retry or restart the app.'), 90000);
     return () => clearTimeout(timeout);
   }, [ready, error, key]);
+
+  useEffect(() => {
+    if (!ready) return;
+    let cancelled = false;
+    const entries = Object.entries(sounds);
+    const chunkSize = 200000;
+    const queue = [];
+    for (const [name, dataUrl] of entries) {
+      for (let i = 0; i < dataUrl.length; i += chunkSize) {
+        const chunk = dataUrl.slice(i, i + chunkSize);
+        const done = i + chunkSize >= dataUrl.length;
+        queue.push(`window.__htSoundChunk&&window.__htSoundChunk(${JSON.stringify(name)},${JSON.stringify(chunk)},${done});true;`);
+      }
+    }
+    let idx = 0;
+    const timer = setInterval(() => {
+      if (cancelled || idx >= queue.length) { clearInterval(timer); return; }
+      game.current?.injectJavaScript(queue[idx++]);
+    }, 60);
+    return () => { cancelled = true; clearInterval(timer); };
+  }, [ready, key]);
 
   const reload = () => {
     setReady(false);
