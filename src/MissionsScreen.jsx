@@ -2,7 +2,7 @@ import React from 'react';
 import {Image, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {missions} from './missions';
 
-const background = require('../assets/loading-highlands.png');
+const background = require('../assets/loading-highlands.jpg');
 
 export default function MissionsScreen({onPlay, onBack}) {
   return <View style={styles.root}>

@@ -23,6 +23,16 @@ html = html.replace(matches[0], () => replacement);
 if (dynamicLoader.test(html) || !html.includes(replacement)) throw Error('Three.js offline bundling failed');
 if (!html.includes('</body>')) throw Error('Game HTML is missing a closing body tag');
 html = html.replace('</body>', () => `<script>${mobileTuning}</script><script>${missionsEntry}</script></body>`);
+// Hermes stores a string literal as UTF-16 (2 bytes per char) if it has even one non-ASCII character, so the
+// 4.7 MB game would take ~9.3 MB in the app bundle and in memory. Escape the few symbols (·, °, —, ▶ …) so it
+// stays 1 byte per char: \uXXXX inside scripts, CSS escapes inside styles, &#x..; in markup.
+const asciiHtml = page => page.split(/(<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>)/i).map(part => {
+  if (/^<script/i.test(part)) return part.replace(/[^\x00-\x7f]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+  if (/^<style/i.test(part)) return part.replace(/[^\x00-\x7f]/gu, c => '\\' + c.codePointAt(0).toString(16) + ' ');
+  return part.replace(/[^\x00-\x7f]/gu, c => '&#x' + c.codePointAt(0).toString(16) + ';');
+}).join('');
+html = asciiHtml(html);
+if (/[^\x00-\x7f]/.test(html)) throw Error('Game HTML still has non-ASCII characters');
 fs.writeFileSync('src/game.generated.js', 'export default ' + JSON.stringify(html) + ';\n');
 fs.writeFileSync('src/sounds.generated.js', 'export default ' + JSON.stringify(soundAssets) + ';\n');
 // Missions run on top of the same offline game build (the app applies each mission at runtime), so
