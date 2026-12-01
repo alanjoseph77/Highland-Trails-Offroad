@@ -4,6 +4,7 @@ import html from '../src/game.generated';
 import GameViewport from '../src/GameViewport';
 import MissionsScreen from '../src/MissionsScreen';
 import {missionById} from '../src/missions';
+import useOtaUpdate from '../src/useOtaUpdate';
 
 const loadingBackground = require('../assets/loading-highlands.png');
 // Missions run the game inside a frame with id "game"; target that document when it exists.
@@ -21,6 +22,7 @@ export default function Game() {
   const [key, setKey] = useState(0);
   const [screen, setScreen] = useState('game'); // 'game' | 'missions'
   const [playing, setPlaying] = useState(null); // mission id while a mission is running
+  const {updateReady, restart} = useOtaUpdate(ready);
   const screenRef = useRef(screen);
   screenRef.current = screen;
 
@@ -97,6 +99,7 @@ export default function Game() {
         <Pressable style={styles.button} onPress={openMissions}><Text style={styles.buttonText}>MISSIONS</Text></Pressable>
         <Pressable style={styles.button} onPress={reload}><Text style={styles.buttonText}>RESTART / GARAGE</Text></Pressable>
       </>}
+    {updateReady && <Pressable style={[styles.button, styles.updateButton]} onPress={restart}><Text style={styles.buttonText}>INSTALL UPDATE & RESTART</Text></Pressable>}
     <Pressable style={styles.button} onPress={() => BackHandler.exitApp()}><Text style={styles.buttonText}>EXIT GAME</Text></Pressable>
   </> : <>
     <ActivityIndicator color="#f0be72" size="large"/>
@@ -114,6 +117,9 @@ export default function Game() {
         {content}
       </View>
     </View>}
+    {updateReady && ready && !error && !menu && screen === 'game' && <Pressable style={styles.updateBanner} onPress={restart}>
+      <Text style={styles.updateText}>New update ready · TAP TO RESTART</Text>
+    </Pressable>}
     {screen === 'missions' && ready && !error && !menu && <MissionsScreen onPlay={playMission} onBack={() => {
       setScreen('game');
       resume();
@@ -132,4 +138,7 @@ const styles = StyleSheet.create({
   hint: {color: '#e1e8df', fontSize: 12, textAlign: 'center'},
   button: {backgroundColor: 'rgba(40, 66, 57, .94)', borderColor: '#f0be72', borderWidth: 1, borderRadius: 8, padding: 12, minWidth: 220, alignItems: 'center'},
   buttonText: {color: '#fff', fontSize: 14, fontWeight: '700'},
+  updateButton: {backgroundColor: 'rgba(122, 84, 24, .95)'},
+  updateBanner: {position: 'absolute', bottom: 10, alignSelf: 'center', backgroundColor: 'rgba(23, 37, 33, .92)', borderColor: '#f0be72', borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 6},
+  updateText: {color: '#f0be72', fontSize: 12, fontWeight: '700', letterSpacing: 1},
 });
