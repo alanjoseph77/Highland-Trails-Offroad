@@ -232,11 +232,12 @@ function installRockGarden(){
    onReplay:()=>{restartMission03();if(paused)pause();hud();}
   });
  };
- // Mission 03 HUD toolbar & rock-crawl telemetry card.
+ // Mission 03 collapsible 4x4 controls & clean inline telemetry.
  const bar03=document.createElement('div');
- bar03.style.cssText='position:absolute;right:10px;top:54px;display:flex;gap:4px;pointer-events:auto;z-index:4;flex-wrap:wrap;justify-content:flex-end;max-width:calc(52vw - 40px)';
+ bar03.style.cssText='position:absolute;right:14px;top:54px;display:none;gap:4px;pointer-events:auto;z-index:4;flex-wrap:wrap;justify-content:flex-end;max-width:min(320px,62vw)';
  $('hud').appendChild(bar03);
- const mkBtn=(lbl,fn)=>{const b=document.createElement('button');b.textContent=lbl;b.style.cssText='font-size:10px;padding:6px 8px;min-height:28px;background:#172521cf';b.onclick=fn;bar03.appendChild(b);return b};
+ const gearBtn03=document.createElement('button');gearBtn03.textContent='4×4 ▾';gearBtn03.onclick=()=>{const open=bar03.style.display==='none';bar03.style.display=open?'flex':'none';gearBtn03.textContent=open?'4×4 ▴':'4×4 ▾';updateUi03();};document.querySelector('.toolbar').appendChild(gearBtn03);
+ const mkBtn=(lbl,fn)=>{const b=document.createElement('button');b.textContent=lbl;b.style.cssText='font-size:10px;padding:6px 8px;min-height:28px;background:#172521e6';b.onclick=fn;bar03.appendChild(b);return b};
  function lockToggle(front){
   if(front&&vehicleIndex!==0){toast('Front lock is Rubicon only');return}
   if(Math.abs(speed)>3){toast('Slow below 11 km/h to switch locks');return}
@@ -248,24 +249,19 @@ function installRockGarden(){
  const fBtn=mkBtn('F LOCK',()=>lockToggle(true));
  const psiBtn=mkBtn('28 PSI',()=>{setup.psi=setup.psi>21?18:28;$('psi').value=setup.psi;$('psiVal').textContent=setup.psi+' PSI';toast('Tyre pressure: '+setup.psi+' PSI');});
  const rstBtn=mkBtn('RESET ROCKS',()=>restartMission03());
- const panel03=document.createElement('div');
- panel03.style.cssText='position:absolute;left:8px;top:170px;max-width:196px;background:#141816d9;color:#f2efe4;font:10px/1.35 system-ui;padding:7px 9px;border:1px solid #d4b06855;border-radius:7px;pointer-events:none;white-space:pre-line';
- $('hud').appendChild(panel03);
  function updateUi03(){
-  const hudEl=$('hud'),tb=document.querySelector('#hud .toolbar'),ob=($('status')&&$('status').parentElement)||$('mission');
+  const hudEl=$('hud'),tb=document.querySelector('#hud .toolbar');
   if(tb&&hudEl){const b=tb.getBoundingClientRect(),h=hudEl.getBoundingClientRect();if(b.height>0)bar03.style.top=Math.round(b.bottom-h.top+6)+'px';}
-  if(ob&&hudEl){
-   const r=ob.getBoundingClientRect(),h=hudEl.getBoundingClientRect(),tall=innerHeight>innerWidth*1.1;
-   if(tall){const t=bar03.getBoundingClientRect();panel03.style.left='auto';panel03.style.right='10px';panel03.style.top=Math.round(t.bottom-h.top+6)+'px';}
-   else if(r.height>0){panel03.style.right='auto';panel03.style.top=Math.round(r.top-h.top)+'px';panel03.style.left=Math.round(r.right-h.left+8)+'px';}
-  }
-  lowBtn.textContent='4L '+(low?'ON':'OFF');lowBtn.style.background=low?'#3f6948':'#172521cf';
-  rBtn.textContent='R LOCK '+(setup.rear?'ON':'OFF');rBtn.style.background=setup.rear?'#3f6948':'#172521cf';
-  fBtn.textContent='F LOCK '+(setup.front&&vehicleIndex===0?'ON':'OFF');fBtn.disabled=vehicleIndex!==0;fBtn.style.background=setup.front&&vehicleIndex===0?'#3f6948':'#172521cf';
-  psiBtn.textContent=setup.psi+' PSI';psiBtn.style.background=setup.psi<=20?'#596134':'#172521cf';
+  lowBtn.textContent='4L '+(low?'ON':'OFF');lowBtn.style.background=low?'#3f6948':'#172521e6';
+  rBtn.textContent='R LOCK '+(setup.rear?'ON':'OFF');rBtn.style.background=setup.rear?'#3f6948':'#172521e6';
+  fBtn.textContent='F LOCK '+(setup.front&&vehicleIndex===0?'ON':'OFF');fBtn.disabled=vehicleIndex!==0;fBtn.style.background=setup.front&&vehicleIndex===0?'#3f6948':'#172521e6';
+  psiBtn.textContent=setup.psi+' PSI';psiBtn.style.background=setup.psi<=20?'#596134':'#172521e6';
   const pitchDeg=Math.round(Math.abs(pitch)*180/Math.PI),rollDeg=Math.round(Math.abs(roll)*180/Math.PI);
-  panel03.style.borderColor=rollDeg>=24?'#e85a47':rockSim.loadedWheels<contacts.length?'#f0be72':'#d4b06855';
-  panel03.textContent=`ROCK TELEMETRY · ${rockSim.loadedWheels}/${contacts.length} wheels gripped\nPitch ${pitchDeg}° · Roll ${rollDeg}° · ${setup.psi} PSI\n${rockSim.spotter}`;
+  const meta=$('missionMeta');
+  if(meta){
+   meta.style.color=rollDeg>=24?'#ff9884':rockSim.loadedWheels<contacts.length?'#f5cb86':'#dbe7de';
+   meta.textContent=`Grip ${rockSim.loadedWheels}/${contacts.length} · Tilt ${Math.max(pitchDeg,rollDeg)}° · ${setup.psi} PSI`;
+  }
  }
  function restartMission03(){
   if($('missionCompleteModal'))$('missionCompleteModal').style.display='none';

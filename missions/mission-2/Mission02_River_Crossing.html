@@ -239,11 +239,12 @@ function installRiverCrossing(){
    onReplay:()=>{restartMission02();if(paused)pause();hud();}
   });
  };
- // Mission 02 HUD toolbar & river telemetry card.
+ // Mission 02 collapsible 4x4 bar & compact inline river telemetry.
  const bar02=document.createElement('div');
- bar02.style.cssText='position:absolute;right:10px;top:54px;display:flex;gap:4px;pointer-events:auto;z-index:4;flex-wrap:wrap;justify-content:flex-end;max-width:calc(52vw - 40px)';
+ bar02.style.cssText='position:absolute;right:14px;top:54px;display:none;gap:4px;pointer-events:auto;z-index:4;flex-wrap:wrap;justify-content:flex-end;max-width:min(300px,60vw)';
  $('hud').appendChild(bar02);
- const mkBtn=(lbl,fn)=>{const b=document.createElement('button');b.textContent=lbl;b.style.cssText='font-size:10px;padding:6px 8px;min-height:28px;background:#172521cf';b.onclick=fn;bar02.appendChild(b);return b};
+ const gearBtn02=document.createElement('button');gearBtn02.textContent='4×4 ▾';gearBtn02.onclick=()=>{const open=bar02.style.display==='none';bar02.style.display=open?'flex':'none';gearBtn02.textContent=open?'4×4 ▴':'4×4 ▾';updateUi02();};document.querySelector('.toolbar').appendChild(gearBtn02);
+ const mkBtn=(lbl,fn)=>{const b=document.createElement('button');b.textContent=lbl;b.style.cssText='font-size:10px;padding:6px 8px;min-height:28px;background:#172521e6';b.onclick=fn;bar02.appendChild(b);return b};
  function lockToggle(front){
   if(front&&vehicleIndex!==0){toast('Front lock is Rubicon only');return}
   if(Math.abs(speed)>3){toast('Slow below 11 km/h to switch locks');return}
@@ -253,25 +254,20 @@ function installRiverCrossing(){
  const rBtn=mkBtn('R LOCK',()=>lockToggle(false));
  const fBtn=mkBtn('F LOCK',()=>lockToggle(true));
  const rstBtn=mkBtn('RESET FLOOD',()=>restartMission02());
- const panel02=document.createElement('div');
- panel02.style.cssText='position:absolute;left:8px;top:170px;max-width:190px;background:#0e1b1dd9;color:#e8f2ee;font:10px/1.35 system-ui;padding:7px 9px;border:1px solid #76b6ba55;border-radius:7px;pointer-events:none;white-space:pre-line';
- $('hud').appendChild(panel02);
  function updateUi02(){
-  const hudEl=$('hud'),tb=document.querySelector('#hud .toolbar'),ob=($('status')&&$('status').parentElement)||$('mission');
+  const hudEl=$('hud'),tb=document.querySelector('#hud .toolbar');
   if(tb&&hudEl){const b=tb.getBoundingClientRect(),h=hudEl.getBoundingClientRect();if(b.height>0)bar02.style.top=Math.round(b.bottom-h.top+6)+'px';}
-  if(ob&&hudEl){
-   const r=ob.getBoundingClientRect(),h=hudEl.getBoundingClientRect(),tall=innerHeight>innerWidth*1.1;
-   if(tall){const t=bar02.getBoundingClientRect();panel02.style.left='auto';panel02.style.right='10px';panel02.style.top=Math.round(t.bottom-h.top+6)+'px';}
-   else if(r.height>0){panel02.style.right='auto';panel02.style.top=Math.round(r.top-h.top)+'px';panel02.style.left=Math.round(r.right-h.left+8)+'px';}
-  }
-  rBtn.textContent='R LOCK '+(setup.rear?'ON':'OFF');rBtn.style.background=setup.rear?'#3f6948':'#172521cf';
-  fBtn.textContent='F LOCK '+(setup.front&&vehicleIndex===0?'ON':'OFF');fBtn.disabled=vehicleIndex!==0;fBtn.style.background=setup.front&&vehicleIndex===0?'#3f6948':'#172521cf';
+  rBtn.textContent='R LOCK '+(setup.rear?'ON':'OFF');rBtn.style.background=setup.rear?'#3f6948':'#172521e6';
+  fBtn.textContent='F LOCK '+(setup.front&&vehicleIndex===0?'ON':'OFF');fBtn.disabled=vehicleIndex!==0;fBtn.style.background=setup.front&&vehicleIndex===0?'#3f6948':'#172521e6';
   const cm=Math.round(riverSim.curDepth*100),limCm=Math.round(riverSim.limit*100),riseCm=Math.round(riverSim.floodRise*100);
   const remSec=Math.max(0,Math.ceil((floodMax-riverSim.floodRise)/floodRate));
   const mm=Math.floor(remSec/60),ss=String(remSec%60).padStart(2,'0');
-  const statusLine=riverSim.stalled?'ENGINE HYDROLOCKED — tap Recover':riverSim.completed?'HIGH BANK REACHED!':riverSim.ratio>.82?'DANGER: INTAKE AT LIMIT':riverSim.curDepth>.18?'HOLD STEADY BOW WAVE':'SHALLOW LINE / DRY';
-  panel02.style.borderColor=riverSim.stalled||riverSim.ratio>.9?'#e85a47':'#76b6ba66';
-  panel02.textContent=`${statusLine}\nDepth ${cm} / ${limCm} cm · Intake ${Math.round(riverSim.ingress*100)}%\nFlood +${riseCm} cm (${remSec>0?mm+':'+ss+' to peak':'PEAK'})\n${riverSim.hint}`;
+  const statusLine=riverSim.stalled?'HYDROLOCKED — tap R':riverSim.completed?'HIGH BANK!':riverSim.ratio>.82?'DANGER: INTAKE NEAR LIMIT':riverSim.curDepth>.18?'Steady bow wave':'';
+  const meta=$('missionMeta');
+  if(meta){
+   meta.style.color=riverSim.stalled||riverSim.ratio>.88?'#ff9884':'#cde3e1';
+   meta.textContent=`Depth ${cm}/${limCm} cm · Flood +${riseCm} cm (${remSec>0?mm+':'+ss:'PEAK'})${statusLine?'\n'+statusLine:''}`;
+  }
  }
  let mission02Start=performance.now();
  function restartMission02(){

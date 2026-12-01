@@ -1,4 +1,4 @@
-import {buildMission01, buildMission02, buildMission03} from './missions.generated';
+import {buildMission01, buildMission02, buildMission03, buildMission04} from './missions.generated';
 
 // Mission catalogue shown on the Missions screen. Playable missions provide `build(gameHtml)`, which patches the
 // app's own offline game build into one mission page (the patches add ~50 KB, not a second copy of the game).
@@ -33,7 +33,16 @@ export const missions = [
     loading: 'Preparing Mission 03 · Rock Garden Crawl…',
     build: gameHtml => buildMission03(gameHtml),
   },
-  {id: 'mission04', number: '04', title: 'Night Rescue', blurb: 'Find a stranded SUV deep in the dark forest and winch it back to the trail.', tags: ['Night', 'Winch'], difficulty: 'Hard'},
+  {
+    id: 'mission04',
+    number: '04',
+    title: 'Night Rescue',
+    blurb: 'Find a stranded SUV deep in the dark forest and winch it back to the trail.',
+    tags: ['Night', 'Winch'],
+    difficulty: 'Hard',
+    loading: 'Preparing Mission 04 · Night Rescue…',
+    build: gameHtml => buildMission04(gameHtml),
+  },
   {id: 'mission05', number: '05', title: 'Monsoon Ghat Climb', blurb: 'Climb a slippery hill road in heavy rain without sliding back down the bends.', tags: ['Rain', 'Hill'], difficulty: 'Expert'},
 ];
 
