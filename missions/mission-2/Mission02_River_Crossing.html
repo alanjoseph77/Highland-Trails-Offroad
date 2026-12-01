@@ -75,7 +75,8 @@ function installRiverCrossing(){
  if(typeof missionsModal!=='undefined')missionsModal.style.display='none';
  applyMissionSetup=()=>{};
  const landscape=new THREE.Group();landscape.name='Mission02 River Crossing';scene.add(landscape);
- const nx02=mobile?260:380,nz02=mobile?320:460,sx02=240/nx02,szStep02=300/nz02,sz02=nx02+1,hs02=new Float32Array(sz02*(nz02+1));
+ if(typeof reportProgress==='function')reportProgress(92,'Generating flood river valley…');
+ const nx02=mobile?200:380,nz02=mobile?240:460,sx02=240/nx02,szStep02=300/nz02,sz02=nx02+1,hs02=new Float32Array(sz02*(nz02+1));
  const geo02=new THREE.PlaneGeometry(240,300,nx02,nz02);geo02.rotateX(-Math.PI/2);
  const a02=geo02.attributes.position,colors02=new Float32Array(a02.count*3),wet02=new Float32Array(a02.count),rock02=new Float32Array(a02.count);
  const cobble02=new THREE.Color(0xb6aa92),silt02=new THREE.Color(0x5a5042),bank02=new THREE.Color(0x888173),grass02=new THREE.Color(0x556845),col02=new THREE.Color();
@@ -95,7 +96,7 @@ function installRiverCrossing(){
  geo02.setAttribute('wetness',new THREE.BufferAttribute(wet02,1));
  geo02.setAttribute('rockness',new THREE.BufferAttribute(rock02,1));
  geo02.computeVertexNormals();
- const groundMesh02=new THREE.Mesh(geo02,new THREE.MeshStandardMaterial({vertexColors:true,map:rockTex,bumpMap:rockTex,bumpScale:.07,roughness:.88,metalness:.02}));
+ const groundMesh02=new THREE.Mesh(geo02,new THREE.MeshStandardMaterial({vertexColors:true,map:rockTex,bumpMap:mobile?null:rockTex,bumpScale:.07,roughness:.88,metalness:.02}));
  groundMesh02.receiveShadow=true;landscape.add(groundMesh02);
  function field02(a,x,z){
   const u=clamp((x+120)/sx02,0,nx02-.0001),v=clamp((z+150)/szStep02,0,nz02-.0001),i=Math.floor(u),j=Math.floor(v),s=u-i,t=v-j,k=j*sz02+i;
@@ -121,7 +122,7 @@ function installRiverCrossing(){
   return near02(x,z)<8.5?'Dirt trail':'Rock';
  };
  // Dynamic floodwater surface shader: clips cleanly at zero depth with shoreline foam & depth color gradient.
- const wnX=96,wnZ=112,wGeo02=new THREE.PlaneGeometry(156,226,wnX,wnZ);wGeo02.rotateX(-Math.PI/2);
+ const wnX=mobile?64:96,wnZ=mobile?76:112,wGeo02=new THREE.PlaneGeometry(156,226,wnX,wnZ);wGeo02.rotateX(-Math.PI/2);
  const wPos=wGeo02.attributes.position,wBed=new Float32Array(wPos.count);
  for(let i=0;i<wPos.count;i++)wBed[i]=ground(wPos.getX(i),wPos.getZ(i));
  wGeo02.setAttribute('bedY',new THREE.BufferAttribute(wBed,1));
@@ -149,7 +150,7 @@ function installRiverCrossing(){
  wMat02.customProgramCacheKey=()=>'river-flood-v2';
  const waterMesh02=new THREE.Mesh(wGeo02,wMat02);waterMesh02.renderOrder=3;waterMesh02.position.y=floodBase;landscape.add(waterMesh02);
  // Distant mountain ring for horizon depth.
- const horizon=new THREE.PlaneGeometry(900,900,80,80);horizon.rotateX(-Math.PI/2);
+ const horizon=new THREE.PlaneGeometry(900,900,mobile?44:80,mobile?44:80);horizon.rotateX(-Math.PI/2);
  const hp=horizon.attributes.position,hc=new Float32Array(hp.count*3),hc0=new THREE.Color(0x3b4d46),hc1=new THREE.Color(0x61735f),c0=new THREE.Color();
  for(let i=0;i<hp.count;i++){let x=hp.getX(i),z=hp.getZ(i),r=Math.max(Math.abs(x)/118,Math.abs(z)/148),f=smooth(1,2.2,r),h=-10+f*(10+52*fb(x*.013+12,z*.013+18));hp.setY(i,h);c0.copy(hc0).lerp(hc1,fb(x*.03,z*.03));hc.set([c0.r,c0.g,c0.b],i*3)}
  horizon.setAttribute('color',new THREE.BufferAttribute(hc,3));horizon.computeVertexNormals();
@@ -165,7 +166,7 @@ function installRiverCrossing(){
  batch02(assets02.leaf.trunkGeo,assets02.trunkMat,trees02);batch02(assets02.leaf.crownGeo,assets02.leafMat,trees02,true);
  batch02(assets02.pine.trunkGeo,assets02.trunkMat,pines02);batch02(assets02.pine.crownGeo,assets02.needleMat,pines02,true);
  // Scattered river rocks along banks & mid-channel eddies (keeping the shallow ford ribbon clear).
- const rockMat02=new THREE.MeshStandardMaterial({color:0x7e796e,map:rockTex,bumpMap:rockTex,bumpScale:.08,roughness:.92});
+ const rockMat02=new THREE.MeshStandardMaterial({color:0x7e796e,map:rockTex,bumpMap:mobile?null:rockTex,bumpScale:.08,roughness:.92});
  const rockItems02=[];
  for(let i=0;i<(mobile?85:150);i++){
   const x=r02(-46,46),z=r02(-102,102),d=near02(x,z);
@@ -231,10 +232,12 @@ function installRiverCrossing(){
  };
  completeActiveMission=()=>{
   riverSim.completed=true;
-  career.cash+=400;career.done++;
-  if(!career.missionsDone.includes(1))career.missionsDone.push(1);
-  saveCareer();careerUI();
-  toast('RIVER CROSSING COMPLETE · +400 cr');
+  updateMarker();hud();updateUi02();
+  showMissionComplete({
+   title:'Mission 02 · River Crossing',
+   stats:`5 / 5 fords cleared · Time ${formatMissionTime(performance.now()-mission02Start)} · Flood +${Math.round(riverSim.floodRise*100)} cm`,
+   onReplay:()=>{restartMission02();if(paused)pause();hud();}
+  });
  };
  // Mission 02 HUD toolbar & river telemetry card.
  const bar02=document.createElement('div');
@@ -270,18 +273,22 @@ function installRiverCrossing(){
   panel02.style.borderColor=riverSim.stalled||riverSim.ratio>.9?'#e85a47':'#76b6ba66';
   panel02.textContent=`${statusLine}\nDepth ${cm} / ${limCm} cm · Intake ${Math.round(riverSim.ingress*100)}%\nFlood +${riseCm} cm (${remSec>0?mm+':'+ss+' to peak':'PEAK'})\n${riverSim.hint}`;
  }
+ let mission02Start=performance.now();
  function restartMission02(){
+  if($('missionCompleteModal'))$('missionCompleteModal').style.display='none';
+  mission02Start=performance.now();
   riverSim.floodLevel=floodBase;riverSim.floodRise=0;riverSim.elapsedCross=0;riverSim.started=false;
   riverSim.completed=false;riverSim.stalled=false;riverSim.ingress=0;
   waterMesh02.position.y=floodBase;uFlood02.value=floodBase;
   checkpoint=0;freeDrive=false;target=null;$('free').textContent='Free drive';
   lastSafe.set(-16,0,118);lastSafeYaw=Math.PI;
-  reset(lastSafe,lastSafeYaw);updateMarker();drawRiverMap02();updateUi02();
+  reset(lastSafe,lastSafeYaw);updateMarker();drawRiverMap02();hud();updateUi02();
   toast('River Crossing reset · find the shallow line');
  }
  const prevStart02=startDrive;
  startDrive=function(){
   condition[vehicleIndex].fuel=100;condition[vehicleIndex].damage=0;
+  mission02Start=performance.now();
   riverSim.floodLevel=floodBase;riverSim.floodRise=0;riverSim.elapsedCross=0;riverSim.started=false;
   riverSim.completed=false;riverSim.stalled=false;riverSim.ingress=0;
   waterMesh02.position.y=floodBase;uFlood02.value=floodBase;
@@ -289,10 +296,12 @@ function installRiverCrossing(){
   lastSafe.set(-16,0,118);lastSafeYaw=Math.PI;
   prevStart02(false);
   weather.value='rain';weather.onchange();beamMode=1;lightControl.textContent='Low beam';
-  reset(lastSafe,lastSafeYaw);updateMarker();drawRiverMap02();updateUi02();
+  reset(lastSafe,lastSafeYaw);updateMarker();drawRiverMap02();hud();updateUi02();
   toast('Mission 02 · Ford before floodwater rises!');
  };
  $('garageStart').onclick=()=>startDrive();
+ resumeBtn.hidden=true;careerTick=()=>{};expeditionTick=()=>{};saveExpedition=()=>{};
+ reset(lastSafe,lastSafeYaw);
  const prevReset02=reset;
  reset=function(...args){
   riverSim.stalled=false;riverSim.ingress=0;
@@ -361,10 +370,11 @@ document.getElementById('pick').onclick=()=>document.getElementById('file').clic
 
 // In-app mode: receives offline game HTML via window.__HT_GAME_SRC.
 (function(){
- const post=t=>{try{if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(t);else if(window.parent!==window)window.parent.postMessage({source:'highland-trails',type:t==='HT_READY'?'ready':t==='HT_EXIT_MISSION'?'exitMission':'error'},'*')}catch(e){}};
+ const post=t=>{try{if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(t);else if(window.parent!==window){if(t.startsWith('HT_PROG:')){const parts=t.split(':');window.parent.postMessage({source:'highland-trails',type:'progress',pct:Number(parts[1])||0,label:parts.slice(2).join(':')},'*');}else window.parent.postMessage({source:'highland-trails',type:t==='HT_READY'?'ready':t==='HT_EXIT_MISSION'?'exitMission':'error'},'*');}}catch(e){}};
  if(typeof window.__HT_GAME_SRC!=='string')return;
  const card=document.querySelector('main');card.style.display='none';
  back.textContent='Exit mission';back.onclick=()=>post('HT_EXIT_MISSION');
+ window.addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data?.source==='highland-trails'&&e.data.type==='progress')post('HT_PROG:'+e.data.pct+':'+e.data.label);});
  try{runSource(window.__HT_GAME_SRC);window.__HT_GAME_SRC=null;}catch(e){card.style.display='';status.textContent=e.message;post('HT_ERROR');return}
  const t=setInterval(()=>{try{const el=frame.contentDocument&&frame.contentDocument.getElementById('loading');if(el&&el.hidden){clearInterval(t);post('HT_READY')}}catch(e){}},250);
 })();

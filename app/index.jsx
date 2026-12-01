@@ -1,5 +1,5 @@
-import React, {useEffect, useMemo, useRef, useState} from 'react';
-import {ActivityIndicator, AppState, BackHandler, Image, Pressable, StyleSheet, Text, View} from 'react-native';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {AppState, BackHandler, Image, Pressable, StyleSheet, Text, View} from 'react-native';
 import html from '../src/game.generated';
 import sounds from '../src/sounds.generated';
 import GameViewport from '../src/GameViewport';
@@ -18,6 +18,8 @@ const unlockScript = target + 'W.__htUnlockMusic&&W.__htUnlockMusic();true;';
 export default function Game() {
   const game = useRef(null);
   const [ready, setReady] = useState(false);
+  const [progress, setProgress] = useState(6);
+  const [progressLabel, setProgressLabel] = useState('');
   const [error, setError] = useState('');
   const [menu, setMenu] = useState(false);
   const [key, setKey] = useState(0);
@@ -56,8 +58,21 @@ export default function Game() {
   useEffect(() => {
     if (ready || error) return;
     const timeout = setTimeout(() => setError('The game is taking too long to initialize. Retry or restart the app.'), 90000);
-    return () => clearTimeout(timeout);
+    const tick = setInterval(() => {
+      setProgress(p => (p < 92 ? p + (p < 40 ? 2 : p < 75 ? 1 : 0.4) : p));
+    }, 350);
+    return () => { clearTimeout(timeout); clearInterval(tick); };
   }, [ready, error, key]);
+
+  const handleProgress = useCallback((pct, label) => {
+    setProgress(prev => Math.max(prev, Math.min(99, pct || 0)));
+    if (label) setProgressLabel(label);
+  }, []);
+
+  const handleReady = useCallback(() => {
+    setProgress(100);
+    setReady(true);
+  }, []);
 
   useEffect(() => {
     if (!ready) return;
@@ -82,6 +97,8 @@ export default function Game() {
 
   const reload = () => {
     setReady(false);
+    setProgress(6);
+    setProgressLabel('');
     setError('');
     setMenu(false);
     setKey(value => value + 1);
@@ -124,13 +141,14 @@ export default function Game() {
     {updateReady && <Pressable style={[styles.button, styles.updateButton]} onPress={restart}><Text style={styles.buttonText}>INSTALL UPDATE & RESTART</Text></Pressable>}
     <Pressable style={styles.button} onPress={() => BackHandler.exitApp()}><Text style={styles.buttonText}>EXIT GAME</Text></Pressable>
   </> : <>
-    <ActivityIndicator color="#f0be72" size="large"/>
-    <Text style={styles.text}>{mission ? mission.loading : 'Preparing vehicles and terrain…'}</Text>
-    <Text style={styles.hint}>{mission ? 'Loading the mission on your offline game build' : 'Loading the Highland Trails expedition'}</Text>
+    <Text style={styles.pct}>{Math.min(100, Math.round(progress))}%</Text>
+    <View style={styles.barTrack}><View style={[styles.barFill, {width: `${Math.min(100, Math.round(progress))}%`}]}/></View>
+    <Text style={styles.text}>{progressLabel || (mission ? mission.loading : 'Preparing vehicles and terrain…')}</Text>
+    <Text style={styles.hint}>{mission ? 'Loading mission scene' : 'Loading Highland Trails expedition'}</Text>
   </>;
 
   return <View style={styles.root} onTouchStart={() => game.current?.injectJavaScript(unlockScript)} onResponderRelease={() => game.current?.injectJavaScript(unlockScript)}>
-    <GameViewport key={key} ref={game} html={viewHtml} style={styles.root} onReady={() => setReady(true)} onError={message => setError(message)} onMessage={onGameMessage}/>
+    <GameViewport key={key} ref={game} html={viewHtml} style={styles.root} onReady={handleReady} onProgress={handleProgress} onError={message => setError(message)} onMessage={onGameMessage}/>
     {(!ready || error || menu) && <View style={styles.overlay}>
       <Image source={loadingBackground} resizeMode="cover" style={styles.overlayImage}/>
       <View style={styles.overlayShade}>
@@ -157,6 +175,9 @@ const styles = StyleSheet.create({
   brand: {fontSize: 32, fontWeight: '900', letterSpacing: 4, color: '#fff2d9', textAlign: 'center', textShadowColor: 'rgba(0,0,0,.85)', textShadowOffset: {width: 0, height: 2}, textShadowRadius: 8},
   subtitle: {color: '#f0be72', letterSpacing: 5, fontSize: 12, textAlign: 'center', textShadowColor: 'rgba(0,0,0,.85)', textShadowOffset: {width: 0, height: 2}, textShadowRadius: 8},
   text: {color: '#fff', fontSize: 14, textAlign: 'center', maxWidth: 360, textShadowColor: 'rgba(0,0,0,.85)', textShadowOffset: {width: 0, height: 1}, textShadowRadius: 5},
+  pct: {color: '#f0be72', fontSize: 30, fontWeight: '900', letterSpacing: 1, fontVariant: ['tabular-nums'], textShadowColor: 'rgba(0,0,0,.9)', textShadowOffset: {width: 0, height: 2}, textShadowRadius: 6},
+  barTrack: {width: 240, height: 8, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.2)', overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(240,190,114,0.45)'},
+  barFill: {height: '100%', backgroundColor: '#f0be72', borderRadius: 999},
   hint: {color: '#e1e8df', fontSize: 12, textAlign: 'center'},
   button: {backgroundColor: 'rgba(40, 66, 57, .94)', borderColor: '#f0be72', borderWidth: 1, borderRadius: 8, padding: 12, minWidth: 220, alignItems: 'center'},
   buttonText: {color: '#fff', fontSize: 14, fontWeight: '700'},

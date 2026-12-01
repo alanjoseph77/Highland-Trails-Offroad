@@ -49,7 +49,8 @@ function installMudBasin(){
  for(const o of [...scene.children])if(!keep.has(o)&&!o.isLight)scene.remove(o);
  spatialBatches.length=0;solid.length=0;collisionGrid.clear();traffic.length=0;target=null;career.active=null;
  const landscape=new THREE.Group();landscape.name='Mission01 Mud Quarry';scene.add(landscape);
- const nx01=mobile?400:480,nz01=mobile?500:600,sx01=240/nx01,szStep01=300/nz01,sz01=nx01+1,hs01=new Float32Array(sz01*(nz01+1));
+ if(typeof reportProgress==='function')reportProgress(92,'Sculpting Mud Quarry…');
+ const nx01=mobile?220:480,nz01=mobile?260:600,sx01=240/nx01,szStep01=300/nz01,sz01=nx01+1,hs01=new Float32Array(sz01*(nz01+1));
  const geo01=new THREE.PlaneGeometry(240,300,nx01,nz01);geo01.rotateX(-Math.PI/2);const a01=geo01.attributes.position,colors01=new Float32Array(a01.count*3),wet01=new Float32Array(a01.count),rock01=new Float32Array(a01.count);
  const soil01=new THREE.Color(0x9b9384),mud01=new THREE.Color(0x5f5446),bank01=new THREE.Color(0xc0b39b),rockColor01=new THREE.Color(0x827d70),green01=new THREE.Color(0x687353),col01=new THREE.Color();
  for(let i=0;i<a01.count;i++){let x=a01.getX(i),z=a01.getZ(i),d=near01(x,z),m=softness7(x,z),n=fb(x*.48,z*.48),h=h01(x,z,d),bank=smooth(width01(z)-3,width01(z)+10,d),rock=bank*(.45+.55*fb(x*.19+9,z*.19)),green=smooth(width01(z)+18,width01(z)+38,d)*smooth(.53,.8,fb(x*.065,z*.065));
@@ -57,7 +58,7 @@ function installMudBasin(){
  geo01.setAttribute('color',new THREE.BufferAttribute(colors01,3));geo01.setAttribute('wetness',new THREE.BufferAttribute(wet01,1));geo01.setAttribute('rockness',new THREE.BufferAttribute(rock01,1));geo01.computeVertexNormals();
  // High-frequency seamless mud texture: warped mineral patches, grain and tread-aligned streaks.
  function mudTile01(){
-  const c=document.createElement('canvas'),n=512;c.width=c.height=n;const ct=c.getContext('2d'),im=ct.createImageData(n,n),wrap=(v,p)=>((v%p)+p)%p;
+  const c=document.createElement('canvas'),n=mobile?256:512;c.width=c.height=n;const ct=c.getContext('2d'),im=ct.createImageData(n,n),wrap=(v,p)=>((v%p)+p)%p;
   function pn(x,y,k){let u=x/n*k,v=y/n*k,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j;a=a*a*(3-2*a);b=b*b*(3-2*b);return lerp(lerp(hash(wrap(i,k)+97,wrap(j,k)+31),hash(wrap(i+1,k)+97,wrap(j,k)+31),a),lerp(hash(wrap(i,k)+97,wrap(j+1,k)+31),hash(wrap(i+1,k)+97,wrap(j+1,k)+31),a),b)}
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){
    let wx=(pn(x,y,7)-.5)*65,wy=(pn(x+157,y-93,7)-.5)*65,X=x+wx,Y=y+wy;
@@ -66,12 +67,11 @@ function installMudBasin(){
    let v=clamp(186+72*(low-.5)+55*(medium-.5)+26*(fine-.5)+12*(grit-.5)+25*clod-36*wet-17*channel,72,244),k=(y*n+x)*4;
    im.data[k]=v;im.data[k+1]=v*(.975-.015*wet);im.data[k+2]=v*(.93-.015*wet);im.data[k+3]=255;
   }
-  ct.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(240/4.6,300/4.6);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;
+  ct.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(240/4.6,300/4.6);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(mobile?2:8,renderer.capabilities.getMaxAnisotropy());return t;
  }
- const tx01=mudTile01(),mat01=new THREE.MeshStandardMaterial({vertexColors:true,map:tx01,bumpMap:tx01,bumpScale:.11,roughness:.92,metalness:0});
+ const tx01=mudTile01(),mat01=new THREE.MeshStandardMaterial({vertexColors:true,map:tx01,bumpMap:mobile?null:tx01,bumpScale:.11,roughness:.92,metalness:0});
  mat01.onBeforeCompile=sh=>{sh.uniforms.quarryRock={value:rockTex};sh.uniforms.quarryMud={value:tx01};sh.vertexShader='attribute float wetness; attribute float rockness; varying float qWet; varying float qRock; varying vec3 qPos;\n'+sh.vertexShader;sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nqWet=wetness;qRock=rockness;qPos=position;');sh.fragmentShader='uniform sampler2D quarryRock; uniform sampler2D quarryMud; varying float qWet; varying float qRock; varying vec3 qPos;\n'+sh.fragmentShader;sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
- vec3 w=abs(normalize(cross(dFdx(qPos),dFdy(qPos))));w=pow(w,vec3(4.));w/=max(.001,w.x+w.y+w.z);
- vec3 stone=texture2D(quarryRock,qPos.yz*.38).rgb*w.x+texture2D(quarryRock,qPos.xz*.38).rgb*w.y+texture2D(quarryRock,qPos.xy*.38).rgb*w.z;
+ ${mobile?'vec3 stone=texture2D(quarryRock,qPos.xz*.38).rgb;':'vec3 w=abs(normalize(cross(dFdx(qPos),dFdy(qPos))));w=pow(w,vec3(4.));w/=max(.001,w.x+w.y+w.z);\n vec3 stone=texture2D(quarryRock,qPos.yz*.38).rgb*w.x+texture2D(quarryRock,qPos.xz*.38).rgb*w.y+texture2D(quarryRock,qPos.xy*.38).rgb*w.z;'}
  float band=.80+.20*sin(qPos.y*2.9+sin(qPos.z*.48)*1.9+sin(qPos.x*.65));
  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*(.65+stone*1.15)*band,qRock*.88);
  float macro=texture2D(quarryMud,qPos.xz*.037+vec2(.29,.71)).r;
@@ -88,7 +88,7 @@ function installMudBasin(){
  const waterMat01=new THREE.MeshStandardMaterial({color:0x726e5f,roughness:.2,metalness:.30,transparent:true,opacity:.83,side:THREE.DoubleSide,depthWrite:false,normalMap:wnormal,normalScale:new THREE.Vector2(.19,.19)});
  for(let p of pools01){let v=[p.x,p.level,p.z],idx=[],uv=[.5,.5],n=80;for(let i=0;i<=n;i++){let a=i/n*TAU,dx=Math.cos(a),dz=Math.sin(a),r=1.13;for(let k=0;k<7;k++){let q=pondShape01(p.x+dx*p.rx*r,p.z+dz*p.rz*r,p);r=clamp(r+(1.13-q)*.75,.84,1.24)}v.push(p.x+dx*p.rx*r,p.level,p.z+dz*p.rz*r);uv.push(.5+dx*r*.5,.5+dz*r*.5);if(i<n)idx.push(0,i+2,i+1)}let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();let o=new THREE.Mesh(g,waterMat01);o.renderOrder=2;landscape.add(o)}
  // Open landscape and distant ridges extend beyond the playable terrain without changing collisions.
- const horizon=new THREE.PlaneGeometry(1000,1000,100,100);horizon.rotateX(-Math.PI/2);let hp=horizon.attributes.position,hc=new Float32Array(hp.count*3),hc0=new THREE.Color(0x424f46),hc1=new THREE.Color(0x6a7761),c0=new THREE.Color();for(let i=0;i<hp.count;i++){let x=hp.getX(i),z=hp.getZ(i),r=Math.max(Math.abs(x)/120,Math.abs(z)/150),f=smooth(1,2.4,r),h=-8+f*(9+58*fb(x*.012+18,z*.012+22)+18*fb(x*.035,z*.035));hp.setY(i,h);c0.copy(hc0).lerp(hc1,fb(x*.03,z*.03));hc.set([c0.r,c0.g,c0.b],i*3)}horizon.setAttribute('color',new THREE.BufferAttribute(hc,3));horizon.computeVertexNormals();landscape.add(new THREE.Mesh(horizon,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1})));
+ const horizon=new THREE.PlaneGeometry(1000,1000,mobile?48:100,mobile?48:100);horizon.rotateX(-Math.PI/2);let hp=horizon.attributes.position,hc=new Float32Array(hp.count*3),hc0=new THREE.Color(0x424f46),hc1=new THREE.Color(0x6a7761),c0=new THREE.Color();for(let i=0;i<hp.count;i++){let x=hp.getX(i),z=hp.getZ(i),r=Math.max(Math.abs(x)/120,Math.abs(z)/150),f=smooth(1,2.4,r),h=-8+f*(9+58*fb(x*.012+18,z*.012+22)+18*fb(x*.035,z*.035));hp.setY(i,h);c0.copy(hc0).lerp(hc1,fb(x*.03,z*.03));hc.set([c0.r,c0.g,c0.b],i*3)}horizon.setAttribute('color',new THREE.BufferAttribute(hc,3));horizon.computeVertexNormals();landscape.add(new THREE.Mesh(horizon,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1})));
  let ms=14077;function rr01(){ms=(Math.imul(ms,1664525)+1013904223)>>>0;return ms/4294967296}const r01=(a,b)=>lerp(a,b,rr01());
  function obstacle(x,z,r){let o={x,z,r};solid.push(o);let k=Math.floor(x/8)+','+Math.floor(z/8);if(!collisionGrid.has(k))collisionGrid.set(k,[]);collisionGrid.get(k).push(o)}
  const trees01=[],pines01=[],rocks=[];function tree01(x,z,h,pine=false){let a={x,y:ground(x,z)-.08,z,sx:h,sy:h,sz:h,rot:r01(0,TAU),color:new THREE.Color().setRGB(r01(.78,1),r01(.88,1),r01(.73,.96))};(pine?pines01:trees01).push(a);obstacle(x,z,h*.043+.14)}
@@ -111,7 +111,19 @@ function installMudBasin(){
  const wakeOriginal01=wakeUpdate;wakeUpdate=function(dt){wakeOriginal01(dt);for(const a of wakePool){if(a.m.visible){let x=a.m.position.x,z=a.m.position.z,p=pond01(x,z);if(p)a.m.position.y=p.level+.013;else a.m.visible=false}}};
  const oldStep01=stepPhysics;stepPhysics=function(dt){oldStep01(dt);let xx=clamp(pos.x,-116,116),zz=clamp(pos.z,-146,146);if(xx!==pos.x||zz!==pos.z){pos.x=xx;pos.z=zz;velocity.set(0,0,0);speed=0}};
  mp=(x,z)=>[(x+120)*180/240,(z+150)*180/300];const mapIm=mb.createImageData(180,180);for(let j=0;j<180;j++)for(let i=0;i<180;i++){let x=i*240/180-120,z=j*300/180-150,s=surface(x,z),c=s==='Water'?[82,121,115]:s==='Deep mud'?[77,48,34]:s==='Wet mud'?[110,79,55]:s==='Grass'?[60,83,48]:s==='Rock'?[143,139,124]:[155,130,91];mapIm.data.set([...c,255],(j*180+i)*4)}mb.putImageData(mapIm,0,0);mb.strokeStyle='#debe83';mb.lineWidth=1.4;mb.beginPath();p01.forEach((p,i)=>i?mb.lineTo(...mp(p.x,p.z)):mb.moveTo(...mp(p.x,p.z)));mb.stroke();
- const begin01=()=>{if(tow){tow=null;towLine.visible=false;}stranded.stuck=true;stranded.parked=true;rescue.position.set(-24,ground(-24,-83),-83);rescue.rotation.y=2.6;towBtn.textContent='Attach rescue tow';checkpoint=0;freeDrive=false;target=null;lastSafe.set(-18,0,126);lastSafeYaw=Math.atan2(-5,-21);reset(lastSafe,lastSafeYaw);updateMarker();$('free').textContent='Free drive';};
+ if($('garageMissionBtn'))$('garageMissionBtn').style.display='none';
+ if(typeof missionsModal!=='undefined')missionsModal.style.display='none';
+ applyMissionSetup=()=>{};
+ let mission01Start=performance.now();
+ completeActiveMission=()=>{
+  updateMarker();hud();
+  showMissionComplete({
+   title:'Mission 01 · Mud Quarry',
+   stats:`5 / 5 checkpoints cleared · Time ${formatMissionTime(performance.now()-mission01Start)}`,
+   onReplay:()=>{begin01();if(paused)pause();hud();toast('MISSION 01 · MUD QUARRY')}
+  });
+ };
+ const begin01=()=>{mission01Start=performance.now();if($('missionCompleteModal'))$('missionCompleteModal').style.display='none';if(tow){tow=null;towLine.visible=false;}stranded.stuck=true;stranded.parked=true;rescue.position.set(-24,ground(-24,-83),-83);rescue.rotation.y=2.6;towBtn.textContent='Attach rescue tow';checkpoint=0;freeDrive=false;target=null;lastSafe.set(-18,0,126);lastSafeYaw=Math.atan2(-5,-21);reset(lastSafe,lastSafeYaw);updateMarker();hud();$('free').textContent='Free drive';};
  const start01=startDrive;startDrive=function(){begin01();start01();toast('MISSION 01 · MUD QUARRY')};$('garageStart').onclick=startDrive;$('garageStart').textContent='Drive Mud Quarry';resumeBtn.hidden=true;
  const restart01=document.createElement('button');restart01.textContent='Restart mission';restart01.onclick=()=>{begin01();if(paused)pause();toast('Mission restarted')};$('settings').appendChild(restart01);
  // A rescue tow is optional during map testing; original winch and towing force are retained.
@@ -123,7 +135,7 @@ function installMudBasin(){
  const hide01=['dense-forest-test','mud-test','forest-creek-test','water-test','bridge-test','road-test','lake-test','careerStart'];hide01.forEach(id=>{if($(id))$(id).hidden=true});mapBtn.hidden=true;menuBtn.hidden=true;map.onclick=()=>{};map.style.pointerEvents='none';
  worldTick=function(dt){if(rain.visible&&!paused){for(let i=0;i<rainN;i++){let x=pos.x+(hash(i,31)-.5)*50,z=pos.z+(hash(i,22)-.5)*50,y=pos.y+((hash(i,7)*25-performance.now()*.018)%25+25)%25;rainP.set([x,y,z,x+.12,y-.85,z+.08],i*6)}rainG.attributes.position.needsUpdate=true}};
  careerTick=()=>{};expeditionTick=()=>{};saveExpedition=()=>{};
- $('autoDay').checked=false;weather.value='clear';weather.onchange();scene.fog.color.set(0xb2c4dc);scene.fog.density=.0022;sun.intensity=2.65;renderer.toneMappingExposure=1.03;renderer.shadowMap.enabled=!mobile; if(mobile){$('quality').value='low';renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));} riverTick=()=>{};foam.visible=false;
+ $('autoDay').checked=false;weather.value='clear';weather.onchange();scene.fog.color.set(0xb2c4dc);scene.fog.density=.0022;sun.intensity=2.65;renderer.toneMappingExposure=1.03;renderer.shadowMap.enabled=!mobile; if(mobile){$('quality').value='low';renderer.setPixelRatio(Math.min(devicePixelRatio,.9));} riverTick=()=>{};foam.visible=false;
  begin01();
  // V4: bounded local soil deformation, load-sensitive tyre penetration and recovery.
  const initialHeights=hs01.slice(),changed=new Set(),normal01=geo01.attributes.normal;grip["Deep mud"]=.54;grip["Wet mud"]=.68;grip.Water=.52;
@@ -281,10 +293,11 @@ document.getElementById('pick').onclick=()=>document.getElementById('file').clic
 // In-app mode: the Highland Trails app passes its own offline game build in window.__HT_GAME_SRC,
 // so the mission starts straight away without the launcher page or any network access.
 (function(){
- const post=t=>{try{if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(t);else if(window.parent!==window)window.parent.postMessage({source:'highland-trails',type:t==='HT_READY'?'ready':t==='HT_EXIT_MISSION'?'exitMission':'error'},'*')}catch(e){}};
+ const post=t=>{try{if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(t);else if(window.parent!==window){if(t.startsWith('HT_PROG:')){const parts=t.split(':');window.parent.postMessage({source:'highland-trails',type:'progress',pct:Number(parts[1])||0,label:parts.slice(2).join(':')},'*');}else window.parent.postMessage({source:'highland-trails',type:t==='HT_READY'?'ready':t==='HT_EXIT_MISSION'?'exitMission':'error'},'*');}}catch(e){}};
  if(typeof window.__HT_GAME_SRC!=='string')return;
  const card=document.querySelector('main');card.style.display='none';
  back.textContent='Exit mission';back.onclick=()=>post('HT_EXIT_MISSION');
+ window.addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data?.source==='highland-trails'&&e.data.type==='progress')post('HT_PROG:'+e.data.pct+':'+e.data.label);});
  try{runSource(window.__HT_GAME_SRC);window.__HT_GAME_SRC=null;}catch(e){card.style.display='';status.textContent=e.message;post('HT_ERROR');return}
  const t=setInterval(()=>{try{const el=frame.contentDocument&&frame.contentDocument.getElementById('loading');if(el&&el.hidden){clearInterval(t);post('HT_READY')}}catch(e){}},250);
 })();

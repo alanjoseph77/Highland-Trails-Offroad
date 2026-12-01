@@ -2,7 +2,7 @@ import React, {forwardRef, useEffect, useImperativeHandle, useMemo, useRef} from
 
 const bridge = `<script>(function(){var send=function(type){window.parent.postMessage({source:'highland-trails',type:type},'*')};window.addEventListener('error',function(){send('error')});var t=setInterval(function(){var el=document.getElementById('loading');if(el&&el.hidden){clearInterval(t);send('ready')}},250)})();</script>`;
 
-const GameViewport = forwardRef(function GameViewport({html, onReady, onError, onMessage, style}, ref) {
+const GameViewport = forwardRef(function GameViewport({html, onReady, onError, onProgress, onMessage, style}, ref) {
   const frame = useRef(null);
   const srcDoc = useMemo(() => html.replace('</head>', `${bridge}</head>`), [html]);
 
@@ -11,6 +11,7 @@ const GameViewport = forwardRef(function GameViewport({html, onReady, onError, o
     const receive = event => {
       if (event.source !== frame.current?.contentWindow || event.data?.source !== 'highland-trails') return;
       if (event.data.type === 'ready') onReady();
+      if (event.data.type === 'progress') onProgress?.(Number(event.data.pct) || 0, event.data.label || '');
       if (event.data.type === 'error') onError();
       if (event.data.type === 'missions' || event.data.type === 'exitMission') onMessage?.(event.data.type);
     };
@@ -22,7 +23,7 @@ const GameViewport = forwardRef(function GameViewport({html, onReady, onError, o
       window.removeEventListener('pointerdown', unlock, {capture: true});
       window.removeEventListener('keydown', unlock, {capture: true});
     };
-  }, [onReady, onError, onMessage]);
+  }, [onReady, onError, onProgress, onMessage]);
 
   useImperativeHandle(ref, () => ({
     injectJavaScript: script => {
