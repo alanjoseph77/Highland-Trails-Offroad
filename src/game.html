@@ -81,11 +81,12 @@ html,body,#hud,button,canvas{-webkit-user-select:none!important;user-select:none
 #hud .pedal.active,#hud .pedal:active{filter:brightness(1.2) drop-shadow(0 0 10px #f0be72aa)!important;transform:translateY(3px) scale(.97)!important}
 #hud .center{gap:8px;align-items:center}
 #hud .center button{min-height:38px;padding:6px 13px;border-radius:19px;background:linear-gradient(180deg,rgba(56,66,70,.78),rgba(18,24,26,.86));border:1.5px solid rgba(232,240,242,.65);box-shadow:inset 0 1px 2px rgba(255,255,255,.3),0 3px 8px rgba(0,0,0,.5)}
-@media(max-width:850px),(pointer:coarse){
+@media(max-width:950px),(pointer:coarse){
   #hud .bottom{left:max(22px,env(safe-area-inset-left));right:max(22px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom))}
+  #hud #map{width:clamp(68px,19vh,84px);height:clamp(68px,19vh,84px)}
   #hud #speedoBox{top:auto;bottom:clamp(84px,21vh,106px);left:max(22px,env(safe-area-inset-left))}
   #hud #speedoDial{width:clamp(74px,11vw,94px)}
-  #hud .mission{top:88px;max-width:176px}
+  #hud .mission{top:calc(clamp(68px,19vh,84px) + 20px);max-width:176px}
   #hud #shifter{right:max(22px,env(safe-area-inset-right));bottom:calc(clamp(88px,24vh,122px) + 18px);padding:5px;grid-template-columns:25px 18px;gap:4px}
   #hud .shift-labels button{width:25px;height:23px;font-size:11px}
   #hud .shift-track{width:18px}
@@ -751,13 +752,13 @@ function createOriginalJeep(engine){
           metalness: 0.22
         });
 
-        refs.headlightMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf8fbff, emissiveIntensity: 1.5, roughness: 0.12 });
-        refs.drlMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xeef6ff, emissiveIntensity: 1.3, roughness: 0.15 });
-        refs.fogMat = new THREE.MeshStandardMaterial({ color: 0xfffef5, emissive: 0xfff8e1, emissiveIntensity: 1.2, roughness: 0.18 });
-        refs.amberMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.85, roughness: 0.22 });
-        refs.taillightMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0xef4444, emissiveIntensity: 1.25, roughness: 0.18 });
-        refs.brakeLightMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xff2a2a, emissiveIntensity: 1.35, roughness: 0.15 });
-        refs.reverseLightMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xffffff, emissiveIntensity: 1.15, roughness: 0.14 });
+        refs.headlightMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf8fbff, emissiveIntensity: 1.4, roughness: 0.12 });
+        refs.drlMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xeef6ff, emissiveIntensity: 1.1, roughness: 0.15 });
+        refs.fogMat = new THREE.MeshStandardMaterial({ color: 0xfffef5, emissive: 0xfff8e1, emissiveIntensity: 1.0, roughness: 0.18 });
+        refs.amberMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xff8c0a, emissiveIntensity: 0.85, roughness: 0.22 });
+        refs.taillightMat = new THREE.MeshStandardMaterial({ color: 0x6b0202, emissive: 0xd90005, emissiveIntensity: 0.75, roughness: 0.16 });
+        refs.brakeLightMat = new THREE.MeshStandardMaterial({ color: 0x7a0000, emissive: 0xe60006, emissiveIntensity: 0.20, roughness: 0.12 });
+        refs.reverseLightMat = new THREE.MeshStandardMaterial({ color: 0xeaf2f8, emissive: 0xf8fcff, emissiveIntensity: 0.08, roughness: 0.14 });
 
         refs.rubiconTexBlue = createTextTexture('RUBICON', { width: 512, height: 96, color: '#111827', strokeColor: '#dc2626', strokeWidth: 7, font: '900 72px Inter, Arial, sans-serif' });
         refs.rubiconTexWhite = createTextTexture('RUBICON', { width: 512, height: 96, color: '#1f2937', strokeColor: '#dc2626', strokeWidth: 7, font: '900 72px Inter, Arial, sans-serif' });
@@ -2422,11 +2423,11 @@ function createOriginalJeep(engine){
   const wheelAssemblies=root.children.slice(0,4);
   if(wheelAssemblies.length!==4||wheelAssemblies.some(w=>Math.abs(Math.abs(w.position.x)-.8)>.001||Math.abs(Math.abs(w.position.z)-1.505)>.001))throw new Error('Jeep road wheel mapping failed');
   let steeringWheel=null;root.traverse(o=>{if(o.isGroup&&Math.abs(o.position.x+.34)<.00001&&Math.abs(o.position.y-.995)<.00001&&Math.abs(o.position.z-.44)<.00001)steeringWheel=o;});
-  function toggleLights(){lightsOn=!lightsOn;const mult=lightsOn?1:0;for(const [key,value] of Object.entries({headlightMat:1.5,drlMat:1.3,fogMat:1.2,amberMat:.85,taillightMat:1.25,brakeLightMat:1.35,reverseLightMat:1.15}))refs[key].emissiveIntensity=value*mult;$('btn-lights').textContent=lightsOn?'LEDs on':'LEDs off';}
+  function toggleLights(){lightsOn=!lightsOn;if(!lightsOn){beamMode=0;lightControl.textContent='Headlights off';}else if(beamMode===0){beamMode=1;lightControl.textContent='Low beam';}$('btn-lights').textContent=lightsOn?'LEDs on':'LEDs off';}
   function toggleGate(){tailgateOpen=!tailgateOpen;targetTailgateAngle=tailgateOpen?1.72:0;$('btn-jeep-gate').textContent=tailgateOpen?'Gate: Open':'Gate: Closed';}
   function toggleRoof(){roofClosed=!roofClosed;refs.roofPanelLeft.visible=refs.roofPanelRight.visible=roofClosed;$('btn-jeep-roof').textContent=roofClosed?'Roof: Hardtop':'Roof: Open';}
   function updateGate(dt){tailgateAngle=lerp(tailgateAngle,targetTailgateAngle,1-Math.exp(-dt*8));refs.tailgatePivot.rotation.y=tailgateAngle;}
-  return {root,wheelAssemblies,steeringWheel,dynamic:[refs.tailgatePivot,refs.roofPanelLeft,refs.roofPanelRight],toggleLights,toggleGate,toggleRoof,updateGate};
+  return {root,wheelAssemblies,steeringWheel,dynamic:[refs.tailgatePivot,refs.roofPanelLeft,refs.roofPanelRight],lamps:{headlightMat:refs.headlightMat,drlMat:refs.drlMat,fogMat:refs.fogMat,amberMat:refs.amberMat,taillightMat:refs.taillightMat,brakeLightMat:refs.brakeLightMat,reverseLightMat:refs.reverseLightMat},get lightsOn(){return lightsOn;},toggleLights,toggleGate,toggleRoof,updateGate};
 }
 
 const jeep=createOriginalJeep(THREE),originalModel=jeep.root,car=new THREE.Group(),body=new THREE.Group();scene.add(car);car.add(body);body.add(originalModel);originalModel.traverse(o=>{if(o.isMesh){o.receiveShadow=true;if(!o.material?.transparent)o.castShadow=true;}});
@@ -2625,8 +2626,8 @@ function mudAssist(mud,depth){
  const mudMax=mud>.65?(low?lerp(4.4,5.4,clamp((28-setup.psi)/20,0,1)+lockedCount*.25):lerp(2.1,3.2,clamp((28-setup.psi)/28,0,.5)+lockedCount*.2)):(low?5.4:lerp(5.2,7.6,clamp((28-setup.psi)/28,0,.4)));
  return {activeMud,lockedCount,rangeBite,lockBite,mudMax};
 }
-let brakeApply=0,mudBogWarn=0;// V75: brake pressure 0..1
-function stepPhysics(dt){const mass=driveProfile.mass;const loadStartVX=velocity.x;const loadStartVZ=velocity.z;prev.pos.copy(pos);prev.yaw=yaw;prev.pitch=pitch;prev.roll=roll;elapsed+=dt;for(const w of contacts){w.prevTravel=w.travel;w.prevSteer=w.steer;w.prevSpin=w.spinAngle;}let f=V(Math.sin(yaw),0,Math.cos(yaw)),r=V(Math.cos(yaw),0,-Math.sin(yaw)),v=velocity.dot(f),lat=velocity.dot(r),s=support(pos.x,pos.z,yaw,0);let rawGas=keys.has('w')||keys.has('arrowup'),rawBack=keys.has(' ')||keys.has('s')||keys.has('arrowdown');let gas=driveMode==='D'&&rawGas,rev=driveMode==='R'?(rawGas&&!rawBack):(driveMode==='D'&&rawBack&&!rawGas),brake=driveMode==='P'||(rawBack&&rawGas)||(driveMode==='R'&&rawBack)||(rev&&v>.12),turn=(keys.has('a')||keys.has('arrowleft')?1:0)-(keys.has('d')||keys.has('arrowright')?1:0);// V59: rolling back while holding GAS is a hill start, not a brake request: keep building throttle so the engine can pull away.
+let brakeApply=0,mudBogWarn=0,brakeNow=false,reverseNow=false;// V75: brake pressure 0..1
+function stepPhysics(dt){const mass=driveProfile.mass;const loadStartVX=velocity.x;const loadStartVZ=velocity.z;prev.pos.copy(pos);prev.yaw=yaw;prev.pitch=pitch;prev.roll=roll;elapsed+=dt;for(const w of contacts){w.prevTravel=w.travel;w.prevSteer=w.steer;w.prevSpin=w.spinAngle;}let f=V(Math.sin(yaw),0,Math.cos(yaw)),r=V(Math.cos(yaw),0,-Math.sin(yaw)),v=velocity.dot(f),lat=velocity.dot(r),s=support(pos.x,pos.z,yaw,0);let rawGas=keys.has('w')||keys.has('arrowup'),rawBack=keys.has(' ')||keys.has('s')||keys.has('arrowdown');let gas=driveMode==='D'&&rawGas,rev=driveMode==='R'?(rawGas&&!rawBack):(driveMode==='D'&&rawBack&&!rawGas),brake=driveMode==='P'||(rawBack&&rawGas)||(driveMode==='R'&&rawBack)||(rev&&v>.12),turn=(keys.has('a')||keys.has('arrowleft')?1:0)-(keys.has('d')||keys.has('arrowright')?1:0);brakeNow=!!(brake||(rawBack&&!gas&&driveMode==='D'&&v>-.25));reverseNow=driveMode==='R'||(rev&&!brakeNow&&v<-.15);// V59: rolling back while holding GAS is a hill start, not a brake request: keep building throttle so the engine can pull away.
 throttle=brake?0:lerp(throttle,gas?1:rev?-.65:0,1-Math.exp(-dt*4));brakeApply=brake?Math.min(1,brakeApply+dt/.18):0;steer=lerp(steer,turn,1-Math.exp(-dt*16));let mu=0,nominalGrip=0,depth=0,mud=0,asphaltCount=0;for(let w of contacts){let sf=surface(w.wx,w.wz);w.stepSurface=sf;if(sf==='Asphalt')asphaltCount++;nominalGrip+=(grip[sf]||.55)/contacts.length;mu+=(grip[sf]||.55)*(w.contact?clamp(w.load??1,.65,1.25):.28)/contacts.length;depth+=waterDepth(w.wx,w.wz)/contacts.length;if(sf==='Deep mud')mud+=1.6/contacts.length;else if(sf==='Wet mud'||sf==='Water')mud+=1/contacts.length}const inQuarry=typeof quarryV4!=='undefined'&&quarryV4;const mudInfo=mudAssist(mud,depth);const tractionMultiplier=customGrip(mud,depth)*tractionSetup(mud,depth)*(inQuarry?1:mudInfo.rangeBite*mudInfo.lockBite)*(low&&mud>.15?1.12:1)*(1-.55*smooth(.5,1.05,depth));/* V63: tyres lose bite as the vehicle starts to float */mu=Math.max(mu,nominalGrip*.68)*tractionMultiplier;let roadGrip=asphaltCount/contacts.length;let maxV=mud>.15&&!inQuarry?mudInfo.mudMax:low?5.0:depth>.10?6.2:mud>.65?6.0:mud>.15?11:lerp(21,34,roadGrip); // Steering limits curvature, never engine speed.
 // V66: Progressive controlled off-road drifting.
 const driftGrip=clamp(nominalGrip*tractionMultiplier,.15,1.2);
@@ -4980,9 +4981,10 @@ function createOriginalTRX(){
             const interiorCharcoal = new THREE.MeshStandardMaterial({ color: 0x1e2229, metalness: 0.15, roughness: 0.78 });
             const interiorAccent = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.25, roughness: 0.62 });
             const shockRed = new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.45, roughness: 0.32 });
-            const amberLED = new THREE.MeshStandardMaterial({ color: 0xffaa00, emissive: 0xff7b00, emissiveIntensity: 1.85, roughness: 0.18 });
-            const headlightLED = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe0f2fe, emissiveIntensity: 1.75 });
-            const taillightLED = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 1.6 });
+            const amberLED = new THREE.MeshStandardMaterial({ color: 0xffaa00, emissive: 0xff7b00, emissiveIntensity: 1.5, roughness: 0.18 });
+            const headlightLED = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe8f4ff, emissiveIntensity: 1.4 });
+            const taillightLED = new THREE.MeshStandardMaterial({ color: 0x6b0202, emissive: 0xd90005, emissiveIntensity: 0.75 });
+            const brakeLightLED = new THREE.MeshStandardMaterial({ color: 0x7a0000, emissive: 0xe60006, emissiveIntensity: 0.20 });
 
             const frontAxleZ = 1.82;
             const rearAxleZ = -1.78;
@@ -6105,7 +6107,7 @@ function createOriginalTRX(){
             // Integrated Rear Cab High-Mount LED Third Brake Light Bar (flush in rear roof junction)
             const thirdBrakePod = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.032, 0.048), trimBlack);
             thirdBrakePod.position.set(0, 1.884, -0.896);
-            const thirdBrakeLens = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.018, 0.018), taillightLED);
+            const thirdBrakeLens = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.018, 0.018), brakeLightLED);
             thirdBrakeLens.position.set(0, 1.884, -0.916);
             buildGroups.step8_completeTrim.add(
                 registerFrontPart(thirdBrakePod, 'Rear Roof High-Mount LED Third Brake Light'),
@@ -8376,7 +8378,7 @@ function createOriginalTRX(){
     // The four supplied complete wheel assemblies, in their original order.
     const wheelAssemblies = buildGroups.step1_chassisWheels.children.filter(g => g.isGroup && Math.abs(Math.abs(g.position.x)-0.94)<0.0001 && Math.abs(g.position.y-0.48)<0.0001 && (Math.abs(g.position.z-1.82)<0.0001 || Math.abs(g.position.z+1.78)<0.0001));
     if (wheelAssemblies.length!==4) throw new Error('Expected four original TRX wheel assemblies');
-    return {root, wheelAssemblies, toggleDoors, updateDoors(dt){
+    return {root, wheelAssemblies, lamps:{headlightLED, taillightLED, brakeLightLED, amberLED}, toggleDoors, updateDoors(dt){
         doorAngleCurrent += (doorAngleGoal-doorAngleCurrent)*(1-Math.pow(.86,dt*60));
         doorHingeGroups.forEach(h=>{ const maxSwing=h.isFront?.96:.86; h.pivot.rotation.y=-h.sideSign*doorAngleCurrent*maxSwing; });
     }, get doorsOpen(){return doorsOpen;} };
@@ -8485,8 +8487,69 @@ function rolloverTick(dt){
  if(tipTime>1.25){overturned=true;tipSide=Math.sign(risk)||1;velocity.set(0,0,0);speed=throttle=turnRate=0;releaseInputs();recoverOverlay.hidden=false;toast('Vehicle overturned — tap Recover');}
 }
 const resetBase=reset;reset=function(...a){overturned=false;tipTime=0;shiftWait=0;recoverOverlay.hidden=true;releaseInputs();return resetBase(...a)};
-const beamGroup=new THREE.Group();body.add(beamGroup);const htBeams=[];for(const x of [-.65,.65]){let l=new THREE.SpotLight(0xfff1d5,0,55,.34,.55,1.4);let t=new THREE.Object3D();beamGroup.add(l,t);l.target=t;htBeams.push([l,t,x]);}let beamMode=0,dayHour=14;const lightControl=document.createElement('button');lightControl.textContent='Headlights off';lightControl.onclick=()=>{beamMode=(beamMode+1)%3;lightControl.textContent=['Headlights off','Low beam','High beam'][beamMode]};$('settings').appendChild(lightControl);const dayControl=document.createElement('label');dayControl.innerHTML='<input type="checkbox" id="autoDay"> Automatic day/night';$('settings').appendChild(dayControl);var weatherLight={sun:1,exp:1};// set by the weather selector
-function lightingTick(dt){if($('autoDay').checked){dayHour=(dayHour+dt/30)%24;let daylight=Math.max(0,Math.sin((dayHour-6)*Math.PI/12));sun.intensity=(.12+2.78*daylight)*weatherLight.sun;renderer.toneMappingExposure=(.48+.52*daylight)*weatherLight.exp;}for(const [l,t,x] of htBeams){let z=vehicleIndex?2.65:1.95;l.position.set(x,.25,z);t.position.set(x,beamMode===2?.1:-.8,z+25);l.intensity=garageOpen?0:beamMode===2?65:beamMode===1?35:0;l.angle=beamMode===2?.27:.4;}}
+const beamGroup=new THREE.Group();body.add(beamGroup);
+// Soft feathered 2D headlight fan planes (zero hollow 3D cone rings) + crimson brake halo bloom sprites.
+const beamTex=(()=>{const c=document.createElement('canvas');c.width=128;c.height=256;const g=c.getContext('2d');g.clearRect(0,0,128,256);const grd=g.createRadialGradient(64,244,4,64,132,124);grd.addColorStop(0,'rgba(255,248,232,.52)');grd.addColorStop(.32,'rgba(248,252,255,.18)');grd.addColorStop(.72,'rgba(240,248,255,.04)');grd.addColorStop(1,'rgba(240,248,255,0)');g.fillStyle=grd;g.fillRect(0,0,128,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;})();
+const brakeHaloTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),grd=g.createRadialGradient(32,32,2,32,32,31);grd.addColorStop(0,'rgba(255,24,18,.95)');grd.addColorStop(.4,'rgba(235,0,8,.42)');grd.addColorStop(1,'rgba(200,0,0,0)');g.fillStyle=grd;g.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;})();
+const coneGeo=new THREE.PlaneGeometry(3.4,11.5);coneGeo.rotateX(-Math.PI/2);coneGeo.translate(0,0,5.8);
+const coneMat=new THREE.MeshBasicMaterial({map:beamTex,color:0xfff6e5,transparent:true,opacity:.26,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false});
+const haloMat=new THREE.MeshBasicMaterial({map:brakeHaloTex,color:0xff1410,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
+const htBeams=[],htCones=[],htBrakeHalos=[];
+for(const x of [-.65,.65]){
+ let l=new THREE.SpotLight(0xfff4e0,0,85,.38,.52,.98);let t=new THREE.Object3D();beamGroup.add(l,t);l.target=t;htBeams.push([l,t,x]);
+ let cone=new THREE.Mesh(coneGeo,coneMat);cone.visible=false;beamGroup.add(cone);htCones.push(cone);
+ let bh=new THREE.Mesh(new THREE.PlaneGeometry(.46,.46),haloMat);bh.visible=false;bh.rotation.y=Math.PI;beamGroup.add(bh);htBrakeHalos.push(bh);
+}
+const rearGlow=new THREE.PointLight(0xff0808,0,9.5,1.35);beamGroup.add(rearGlow);
+let beamMode=0,dayHour=14;const lightControl=document.createElement('button');lightControl.textContent='Headlights off';lightControl.onclick=()=>{beamMode=(beamMode+1)%3;lightControl.textContent=['Headlights off','Low beam','High beam'][beamMode]};$('settings').appendChild(lightControl);const dayControl=document.createElement('label');dayControl.innerHTML='<input type="checkbox" id="autoDay"> Automatic day/night';$('settings').appendChild(dayControl);var weatherLight={sun:1,exp:1};// set by the weather selector
+function lightingTick(dt){
+ if($('autoDay').checked){dayHour=(dayHour+dt/30)%24;let daylight=Math.max(0,Math.sin((dayHour-6)*Math.PI/12));sun.intensity=(.12+2.78*daylight)*weatherLight.sun;renderer.toneMappingExposure=(.48+.52*daylight)*weatherLight.exp;}
+ const darkEnv=clamp(1-sun.intensity/2.2,0,1),beamsOn=!garageOpen&&beamMode>0,high=beamMode===2,roofBonus=custom?.[vehicleIndex]?.light?105:0;
+ const fz=vehicleIndex?2.62:2.04,fy=vehicleIndex?.52:.32,bx=vehicleIndex?.68:.50;
+ for(let i=0;i<htBeams.length;i++){
+  const [l,t]=htBeams[i],cx=i===0?-bx:bx;
+  l.position.set(cx,fy,fz);
+  t.position.set(cx,high?fy-.30:fy-1.35,fz+(high?44:24));
+  l.color.setHex(high?0xf8fbff:0xffecc6);
+  l.intensity=beamsOn?(high?390+roofBonus:175):0;
+  l.angle=high?.36:.44;
+  const cone=htCones[i];
+  cone.position.set(cx,fy-.12,fz+.05);
+  cone.rotation.x=high?.04:.095;
+  cone.scale.set(high?1.12:.95,1,high?1.25:.82);
+  cone.visible=beamsOn&&(darkEnv>.18||weather.value!=='clear');
+ }
+ coneMat.opacity=beamsOn?(high?.36:.22)*(.35+.65*darkEnv):0;
+ const rz=vehicleIndex?-2.76:-2.18,ry=vehicleIndex?.40:.27,tx=vehicleIndex?.83:.66;
+ const revActive=!garageOpen&&reverseNow&&!brakeNow,brkActive=!garageOpen&&brakeNow;
+ rearGlow.position.set(0,.28,rz-.65);
+ if(brkActive){rearGlow.color.setHex(0xff0606);rearGlow.intensity=8.5*(.55+.45*darkEnv);}
+ else if(revActive){rearGlow.color.setHex(0xe8f4ff);rearGlow.intensity=7.5*(.45+.55*darkEnv);}
+ else if(beamsOn){rearGlow.color.setHex(0xff0606);rearGlow.intensity=1.4*(.4+.6*darkEnv);}
+ else rearGlow.intensity=0;
+ haloMat.opacity=brkActive?(.72+.28*darkEnv):0;
+ for(let i=0;i<htBrakeHalos.length;i++){
+  const bh=htBrakeHalos[i];bh.position.set(i===0?-tx:tx,ry,rz-.02);bh.visible=brkActive;
+ }
+ // Live vehicle headlamp, taillight, brake light & reverse LED intensities (kept crisp red under filmic tonemapping).
+ if(jeep?.lamps){
+  const L=jeep.lamps,ledMul=jeep.lightsOn?1:0;
+  L.headlightMat.emissiveIntensity=beamMode===2?3.2:beamMode===1?1.8:(ledMul?.55:.05);
+  L.drlMat.emissiveIntensity=beamMode>0?1.6:(ledMul?.75:.15);
+  L.fogMat.emissiveIntensity=beamMode>0?1.35:0;
+  L.amberMat.emissiveIntensity=beamMode>0?.95:(ledMul?.35:.05);
+  L.taillightMat.emissiveIntensity=brkActive?2.15:(beamsOn?.85:(ledMul?.24:.06));
+  L.brakeLightMat.emissiveIntensity=brkActive?2.5:(beamsOn?.30:.08);
+  L.reverseLightMat.emissiveIntensity=revActive?3.8:.05;
+ }
+ if(activeGuest?.lamps){
+  const T=activeGuest.lamps;
+  T.headlightLED.emissiveIntensity=beamMode===2?3.2:beamMode===1?1.8:.45;
+  T.taillightLED.emissiveIntensity=brkActive?2.2:(beamsOn?.85:.22);
+  T.brakeLightLED.emissiveIntensity=brkActive?2.5:(beamsOn?.30:.08);
+  T.amberLED.emissiveIntensity=beamMode>0?1.35:.45;
+ }
+}
 const cockpitRead=document.createElement('div');cockpitRead.style.cssText='position:fixed;bottom:24%;left:42%;color:white;background:#111b;padding:6px;border-radius:6px;pointer-events:none;z-index:5';document.body.appendChild(cockpitRead);const wiperMeshes=[];originalModel.traverse(o=>{if(o.userData.htWiper)wiperMeshes.push(o)});function cockpitTick(){if(activeGuest&&!activeGuest._glass){activeGuest._glass=[];activeGuest.root.traverse(o=>{const m=o.material;if(m&&!Array.isArray(m)&&m.transparent&&(m.opacity===.52||m.opacity===.66)&&!activeGuest._glass.includes(m)){m.userData.baseOpacity=m.opacity;activeGuest._glass.push(m)}})}if(activeGuest)for(const m of activeGuest._glass)m.opacity=mode===2?m.userData.baseOpacity*.35:m.userData.baseOpacity;cockpitRead.hidden=true;cockpitRead.textContent=Math.round(rpm)+' RPM · '+Math.round(Math.abs(speed)*3.6)+' km/h';for(const w of wiperMeshes)w.rotation.z=.14+(weather.value==='rain'?(.5-.5*Math.cos(elapsed*4))*1.1:0);}
 const foamGeo=new THREE.BufferGeometry(),foamArr=new Float32Array(120*3);foamGeo.setAttribute('position',new THREE.BufferAttribute(foamArr,3));const foam=new THREE.Points(foamGeo,new THREE.PointsMaterial({color:0xe3f1ed,size:.11,transparent:true,opacity:.55,depthWrite:false}));foam.frustumCulled=false;scene.add(foam);function riverTick(){for(let i=0;i<120;i++){let z=((i*2.3+elapsed*.8)%276)-138,x=riverX(z)+Math.sin(i*17)*riverWidth(z)*.75;foamArr[i*3]=x;foamArr[i*3+1]=waterDepth(x,z)>.08?waterLevel+.025:-100;foamArr[i*3+2]=z;}foamGeo.attributes.position.needsUpdate=true;}
 // Lightweight rescue SUVs: distinct body panels, windows, bumpers, lamps and tyre assemblies.
@@ -8737,5 +8800,5 @@ function audioTick(){
 for(const ev of ['pointerdown','pointerup','click','keydown','touchstart'])window.addEventListener(ev,ensureAudio,{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{audioTick();});
 window.addEventListener('load',()=>setTimeout(ensureAudio,50));
-window.HighlandTrails={selectVehicle,scene,renderer,camera,vehicle:car,originalJeep:originalModel,ground,surface,waterDepth,reset,get state(){return{position:pos.toArray(),speed:speed*3.6,yaw,steer,turnRate,turnRadius:Math.abs(turnRate)>.001?Math.abs(speed/turnRate):null, lateralAcceleration:speed*turnRate,driftAmount,inputs:[...keys],pitch,roll,checkpoint,low,dirty,wheels:contacts.map(w=>({front:w.front,steering:w.steer,travel:w.travel,contact:w.contact,omega:w.omega}))}},marks};let last=performance.now(),acc=0,ui=0;function frame(now){requestAnimationFrame(frame);if(document.hidden){last=now;acc=0;return}let dt=clamp((now-last)/1000,0,.05);last=now;if(garageOpen){acc=0;cockpitRead.hidden=true;audioTick();renderGarage(dt);return;}if(!paused){acc=Math.min(acc+dt,.08);while(acc>=1/60){if(!overturned){stepPhysics(1/60);careerTick();conditionTick(1/60);}else{prev.roll=roll;prev.pos.copy(pos);prev.yaw=yaw;prev.pitch=pitch;speed=0;releaseInputs();}rolloverTick(1/60);acc-=1/60}effects(dt,now/1000);jeep.updateGate(dt);if(messageTime>0){messageTime-=dt;if(messageTime<=0)$('toast').textContent=''}}else {acc=0;prev.pos.copy(pos);prev.yaw=yaw;prev.pitch=pitch;prev.roll=roll;for(const w of wheels){w.prevTravel=w.travel;w.prevSteer=w.steer;w.prevSpin=w.spinAngle;}}cameraUpdate(dt,paused?1:clamp(acc*60,0,1));animateGuest();visualTick();lightingTick(paused?0:dt);cockpitTick();audioTick();if(!mobile||Math.floor(now/100)%2===0)riverTick();trafficTick(paused?0:dt);towTick(paused?0:dt);waterFxTick(paused?0:dt);if(!paused){expeditionTick(dt);worldTick(dt);}ring.position.y=.10+Math.sin(now*.002)*.13;ui+=dt;if(ui>(mobile?.22:.16)){hud();if(target!==null){let d=dests[target];$('mission').textContent='Navigate to '+d.name;$('status').textContent=Math.round(navDistance)+' m · '+visited.size+' discovered';}ui=0}renderer.render(scene,camera)}trafficTick(0);hud();cameraUpdate(.016,1);reportProgress(100,'Ready to drive!');$('loading').hidden=true;openGarage();requestAnimationFrame(frame);
+window.HighlandTrails={selectVehicle,scene,renderer,camera,vehicle:car,originalJeep:originalModel,ground,surface,waterDepth,reset,get state(){return{position:pos.toArray(),speed:speed*3.6,yaw,steer,turnRate,turnRadius:Math.abs(turnRate)>.001?Math.abs(speed/turnRate):null, lateralAcceleration:speed*turnRate,driftAmount,inputs:[...keys],pitch,roll,checkpoint,low,dirty,lights:{beamMode,braking:brakeNow,reversing:reverseNow,beamIntensity:htBeams[0]?.[0]?.intensity||0,rearGlow:rearGlow.intensity,brakeEmissive:jeep?.lamps?.brakeLightMat?.emissiveIntensity||0,tailEmissive:jeep?.lamps?.taillightMat?.emissiveIntensity||0},wheels:contacts.map(w=>({front:w.front,steering:w.steer,travel:w.travel,contact:w.contact,omega:w.omega}))}},marks};let last=performance.now(),acc=0,ui=0;function frame(now){requestAnimationFrame(frame);if(document.hidden){last=now;acc=0;return}let dt=clamp((now-last)/1000,0,.05);last=now;if(garageOpen){acc=0;cockpitRead.hidden=true;audioTick();renderGarage(dt);return;}if(!paused){acc=Math.min(acc+dt,.08);while(acc>=1/60){if(!overturned){stepPhysics(1/60);careerTick();conditionTick(1/60);}else{prev.roll=roll;prev.pos.copy(pos);prev.yaw=yaw;prev.pitch=pitch;speed=0;releaseInputs();}rolloverTick(1/60);acc-=1/60}effects(dt,now/1000);jeep.updateGate(dt);if(messageTime>0){messageTime-=dt;if(messageTime<=0)$('toast').textContent=''}}else {acc=0;prev.pos.copy(pos);prev.yaw=yaw;prev.pitch=pitch;prev.roll=roll;for(const w of wheels){w.prevTravel=w.travel;w.prevSteer=w.steer;w.prevSpin=w.spinAngle;}}cameraUpdate(dt,paused?1:clamp(acc*60,0,1));animateGuest();visualTick();lightingTick(paused?0:dt);cockpitTick();audioTick();if(!mobile||Math.floor(now/100)%2===0)riverTick();trafficTick(paused?0:dt);towTick(paused?0:dt);waterFxTick(paused?0:dt);if(!paused){expeditionTick(dt);worldTick(dt);}ring.position.y=.10+Math.sin(now*.002)*.13;ui+=dt;if(ui>(mobile?.22:.16)){hud();if(target!==null){let d=dests[target];$('mission').textContent='Navigate to '+d.name;$('status').textContent=Math.round(navDistance)+' m · '+visited.size+' discovered';}ui=0}renderer.render(scene,camera)}trafficTick(0);hud();cameraUpdate(.016,1);reportProgress(100,'Ready to drive!');$('loading').hidden=true;openGarage();requestAnimationFrame(frame);
 </script><script>window.addEventListener('error',e=>{const t=document.getElementById('loadText');if(!document.getElementById('loading').hidden)t.textContent='Could not initialize: '+(e.message||'Check WebGL and internet connection.')});setTimeout(()=>{if(!document.getElementById('loading').hidden)document.getElementById('loadText').textContent='Still loading. Check internet access to the Three.js CDN and browser WebGL support.'},25000);</script></body></html>
