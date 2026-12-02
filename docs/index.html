@@ -10720,7 +10720,7 @@ function driverFit(){
   const keep=wheel.rotation.z;wheel.rotation.z=0;
   if(R.root.parent!==body)body.add(R.root);
   R.root.position.set(0,0,0);R.root.rotation.set(0,0,0);
-  body.updateMatrixWorld(true);
+  body.updateWorldMatrix(true,true);wheel.updateWorldMatrix(true,true);
   const bs=body.getWorldScale(R.v1).x||1;R.root.scale.setScalar(1/bs);
   for(const [bone,q,p] of R.base){bone.quaternion.copy(q);bone.position.copy(p);}R.root.updateMatrixWorld(true);
   const inv=R.m1.copy(body.matrixWorld).invert();
@@ -10737,7 +10737,7 @@ function driverFit(){
   const pos=new THREE.Vector3(c.x-mid2.x,c.y-.03-mid2.y,c.z-.07-mid2.z);
   R.root.position.copy(pos);R.root.updateMatrixWorld(true);
   /* grip targets stored in the wheel's own frame, so they turn with the wheel */
-  wheel.updateMatrixWorld(true);const wInv=new THREE.Matrix4().copy(wheel.matrixWorld).invert();
+  wheel.updateWorldMatrix(true,true);const wInv=new THREE.Matrix4().copy(wheel.matrixWorld).invert();
   const gl=R.b.LeftHand.getWorldPosition(new THREE.Vector3()).applyMatrix4(wInv),gr=R.b.RightHand.getWorldPosition(new THREE.Vector3()).applyMatrix4(wInv);
   /* 9-and-3 grip: wrists on the rim's sides (in the wheel's own frame), keeping the pose's depth behind the rim */
   const rimW=rim*bs/Math.max(wheel.getWorldScale(new THREE.Vector3()).x,1e-3);
@@ -10753,14 +10753,14 @@ function driverFit(){
   const seats=[-.36,-.42].map(dz=>castY(c.x,c.y+.9,c.z+dz,c.y-.6,c.y-.12)).filter(v=>v!==null);
   if(seats.length){const seatY=Math.max(...seats),lift=THREE.MathUtils.clamp(seatY+.075-hipL.y,-.05,.2);pos.y+=lift;R.root.position.copy(pos);R.root.updateMatrixWorld(true);}
   /* slide the seat forward until both arms reach the grips at every held steering angle (+-0.6 rad) */
-  for(let it=0;it<4;it++){
-    let excess=0;R.root.updateMatrixWorld(true);wheel.updateMatrixWorld(true);
+  let slid=0;for(let it=0;it<5;it++){
+    let excess=0;R.root.updateMatrixWorld(true);wheel.updateWorldMatrix(true,false);
     for(const [arm,fore,hand,g] of [[R.b.LeftArm,R.b.LeftForeArm,R.b.LeftHand,gl],[R.b.RightArm,R.b.RightForeArm,R.b.RightHand,gr]]){
       if(!arm||!fore||!hand)continue;
       const A=arm.getWorldPosition(new THREE.Vector3()),len=A.distanceTo(fore.getWorldPosition(new THREE.Vector3()))+fore.getWorldPosition(new THREE.Vector3()).distanceTo(hand.getWorldPosition(new THREE.Vector3()));
-      for(const ang of [-.6,0,.6]){const t=g.clone().applyMatrix4(new THREE.Matrix4().makeRotationZ(ang)).applyMatrix4(wheel.matrixWorld);excess=Math.max(excess,A.distanceTo(t)-len*.95);}
+      for(const ang of [-.45,0,.45]){const t=g.clone().applyMatrix4(new THREE.Matrix4().makeRotationZ(ang)).applyMatrix4(wheel.matrixWorld);excess=Math.max(excess,A.distanceTo(t)-len*.95);}
     }
-    if(excess<=.003)break;pos.z+=Math.min(excess*1.1,.06);R.root.position.copy(pos);
+    if(excess<=.003||slid>=.12)break;const step=Math.min(excess*1.1,.04,.12-slid);slid+=step;pos.z+=step;R.root.position.copy(pos);
   }
   R.root.updateMatrixWorld(true);
   const hipW=R.b.Hips.getWorldPosition(new THREE.Vector3()),hipB=hipW.clone().applyMatrix4(inv),feet=[];
@@ -10802,6 +10802,10 @@ function driverTick(dt){
   const f=R.fit.get(vehicleIndex);if(!f||!R.wheel)return;
   R.root.visible=true;
   for(const [bone,q,p] of R.base){bone.quaternion.copy(q);bone.position.copy(p);}
+  /* V76.2: refresh the whole parent chains first. Part of some vehicles' hierarchy is only refreshed when the
+     frame is rendered, so the wheel's world matrix could be stale (even the drive's start point) and the
+     hands reached for a wheel that wasn't there, swinging the arms backwards. */
+  body.updateWorldMatrix(true,false);R.wheel.updateWorldMatrix(true,false);
   /* body motion: lean out of the corner, pitch on braking/acceleration, look into the turn */
   const lat=THREE.MathUtils.clamp(speed*turnRate/9.81,-1,1),k=1-Math.exp(-dt*6);
   const acc=THREE.MathUtils.clamp((speed-(R.lastV??speed))/Math.max(dt,1e-3)/9.81,-1,1);R.lastV=speed;
@@ -10814,13 +10818,13 @@ function driverTick(dt){
   const kneePole=fwd.clone().add(up.clone().multiplyScalar(.6));
   for(const ft of f.feet)driverReach(ft.thigh,ft.knee,ft.foot,ft.t.clone().applyMatrix4(body.matrixWorld),kneePole);
   /* hands stay on the wheel's grips as it turns */
-  R.wheel.updateMatrixWorld(true);
   /* hands follow the wheel up to ~35 deg, then the rim slides through them (real drivers shuffle; arms can't reach further) */
-  const wa=R.wheel.rotation.z,held=THREE.MathUtils.clamp(wa,-.6,.6),slip=new THREE.Matrix4().makeRotationZ(held-wa);
+  const wa=R.wheel.rotation.z,held=THREE.MathUtils.clamp(wa,-.45,.45),slip=new THREE.Matrix4().makeRotationZ(held-wa);
   const tl=f.gl.clone().applyMatrix4(slip).applyMatrix4(R.wheel.matrixWorld),tr=f.gr.clone().applyMatrix4(slip).applyMatrix4(R.wheel.matrixWorld);
   /* elbows hang down and slightly out */
-  if(R.b.LeftArm&&R.b.LeftForeArm&&R.b.LeftHand)driverReach(R.b.LeftArm,R.b.LeftForeArm,R.b.LeftHand,tl,up.clone().multiplyScalar(-1).add(side.clone().multiplyScalar(.5)));
-  if(R.b.RightArm&&R.b.RightForeArm&&R.b.RightHand)driverReach(R.b.RightArm,R.b.RightForeArm,R.b.RightHand,tr,up.clone().multiplyScalar(-1).add(side.clone().multiplyScalar(-.5)));
+  const elbow=s=>up.clone().multiplyScalar(-1).add(fwd.clone().multiplyScalar(-.35)).add(side.clone().multiplyScalar(.3*s));
+  if(R.b.LeftArm&&R.b.LeftForeArm&&R.b.LeftHand)driverReach(R.b.LeftArm,R.b.LeftForeArm,R.b.LeftHand,tl,elbow(1));
+  if(R.b.RightArm&&R.b.RightForeArm&&R.b.RightHand)driverReach(R.b.RightArm,R.b.RightForeArm,R.b.RightHand,tr,elbow(-1));
   for(const h of [R.b.LeftHand,R.b.RightHand])if(h)h.rotateZ(held*.5);
 }
 trafficTick(0);hud();cameraUpdate(.016,1);reportProgress(100,'Ready to drive!');$('loading').hidden=true;openGarage();requestAnimationFrame(frame);
