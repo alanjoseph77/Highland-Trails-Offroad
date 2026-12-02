@@ -1,5 +1,7 @@
 const fs = require('fs'), path = require('path');
-const three = fs.readFileSync(path.join(path.dirname(require.resolve('three')), 'three.module.js'), 'utf8');
+const threeDir = path.dirname(require.resolve('three'));
+const threeMin = path.join(threeDir, 'three.module.min.js');
+const three = fs.readFileSync(fs.existsSync(threeMin) ? threeMin : path.join(threeDir, 'three.module.js'), 'utf8');
 let html = fs.readFileSync('src/game.html', 'utf8');
 const vehicleMarker = 'const extraVehicleBuilders = [];';
 if (html.split(vehicleMarker).length !== 2) throw Error('Expected exactly one vehicle builder marker');
