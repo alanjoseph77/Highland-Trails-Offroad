@@ -182,6 +182,6 @@ const styles = StyleSheet.create({
   button: {backgroundColor: 'rgba(40, 66, 57, .94)', borderColor: '#f0be72', borderWidth: 1, borderRadius: 8, padding: 12, minWidth: 220, alignItems: 'center'},
   buttonText: {color: '#fff', fontSize: 14, fontWeight: '700'},
   updateButton: {backgroundColor: 'rgba(122, 84, 24, .95)'},
-  updateBanner: {position: 'absolute', bottom: 10, alignSelf: 'center', backgroundColor: 'rgba(23, 37, 33, .92)', borderColor: '#f0be72', borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 6},
+  updateBanner: {position: 'absolute', top: 12, alignSelf: 'center', zIndex: 25, backgroundColor: 'rgba(23, 37, 33, .95)', borderColor: '#f0be72', borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 7},
   updateText: {color: '#f0be72', fontSize: 12, fontWeight: '700', letterSpacing: 1},
 });

@@ -41,7 +41,7 @@ function loft(rings,m,parent=car){
   const geom=new THREE.BufferGeometry();
   geom.setAttribute('position',new THREE.Float32BufferAttribute(rings.flat(2),3));
   geom.setIndex(indices);geom.computeVertexNormals();m.side=THREE.DoubleSide;mesh(geom,m,parent);
-  poly(rings[0],m,parent); poly(rings.at(-1),m,parent);
+  poly(rings[0],m,parent); poly(rings[rings.length-1],m,parent);
 }
 const axle=[-1.43,1.48],wheelY=.475;
 function archEdge(z){
@@ -544,7 +544,7 @@ function loft(rings,m,parent=car){
   const geom=new THREE.BufferGeometry();
   geom.setAttribute('position',new THREE.Float32BufferAttribute(rings.flat(2),3));
   geom.setIndex(indices);geom.computeVertexNormals();m.side=THREE.DoubleSide;mesh(geom,m,parent);
-  poly(rings[0],m,parent); poly(rings.at(-1),m,parent);
+  poly(rings[0],m,parent); poly(rings[rings.length-1],m,parent);
 }
 const axle=[-1.45,1.48],wheelY=.475;
 function archHeight(fraction){
@@ -630,7 +630,7 @@ function stripeSide(s,z0,z1,parent=car){
       const y=1.181+.032*THREE.MathUtils.smoothstep(z,-1.12,-.36);
       const profile=skin(z);
       for(const yy of [y+low*taper,y+high*taper]){
-        let x=profile.at(-1)[0];
+        let x=profile[profile.length-1][0];
         for(let i=1;i<profile.length;i++){
           const [x0,y0]=profile[i-1],[x1,y1]=profile[i];
           if(yy>=y0&&yy<=y1){x=THREE.MathUtils.lerp(x0,x1,(yy-y0)/(y1-y0));break;}
@@ -1178,7 +1178,7 @@ function loft(rings,m,parent=assembly,caps=true){
   const geom=new THREE.BufferGeometry();
   geom.setAttribute('position',new THREE.Float32BufferAttribute(rings.flat(2),3));
   geom.setIndex(indices);geom.computeVertexNormals();m.side=THREE.DoubleSide;mesh(geom,m,parent);
-  if(caps) {poly(rings[0],m,parent); poly(rings.at(-1),m,parent);}
+  if(caps) {poly(rings[0],m,parent); poly(rings[rings.length-1],m,parent);}
 }
 const axle=[-1.632,1.642],wheelY=.475;
 function archHeight(fraction){

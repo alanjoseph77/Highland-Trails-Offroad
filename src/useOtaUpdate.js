@@ -4,9 +4,9 @@ import * as Updates from 'expo-updates';
 
 // Expo's built-in check (ON_LOAD, no wait) only downloads an update in the background and applies it on the
 // NEXT cold start, so players who just switch away and back never get it. This hook also checks on launch and
-// whenever the app returns to the foreground (at most every 15 min). If an update arrives while the game is
+// whenever the app returns to the foreground (at most every 1 min). If an update arrives while the game is
 // still loading it restarts straight into it; otherwise it reports `updateReady` so the app can offer a restart.
-const CHECK_EVERY_MS = 15 * 60 * 1000;
+const CHECK_EVERY_MS = 60 * 1000;
 
 export default function useOtaUpdate(gameReady) {
   const [updateReady, setUpdateReady] = useState(false);
