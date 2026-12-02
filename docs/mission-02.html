@@ -10707,6 +10707,10 @@ function driverInit(){
       const clip=g.animations.find(a=>a.name==='Drive')||g.animations[0];
       if(clip){const a=driverRig.mixer.clipAction(clip);a.timeScale=.6;a.play();}
       driverRig.mixer.setTime(0);root.updateMatrixWorld(true);
+      /* V76.1: freeze the Drive pose as the base. Every frame starts from this exact pose, so the head turn,
+         lean, IK and hand roll can never pile up frame after frame (that made the head spin and hands twist). */
+      driverRig.base=[];root.traverse(o=>{if(o.isBone)driverRig.base.push([o,o.quaternion.clone(),o.position.clone()])});
+      driverRig.mixer.stopAllAction();driverRig.mixer=null;
       root.visible=false;driverRig.root=root;driverRig.state=2;
     },e=>{driverRig.state=3;console.warn('Driver model',e)});
   }catch(e){driverRig.state=3;console.warn('Driver model',e)}},250);
@@ -10722,7 +10726,7 @@ function driverFit(){
   R.root.position.set(0,0,0);R.root.rotation.set(0,0,0);
   body.updateMatrixWorld(true);
   const bs=body.getWorldScale(R.v1).x||1;R.root.scale.setScalar(1/bs);
-  R.mixer.setTime(0);R.root.updateMatrixWorld(true);
+  for(const [bone,q,p] of R.base){bone.quaternion.copy(q);bone.position.copy(p);}R.root.updateMatrixWorld(true);
   const inv=R.m1.copy(body.matrixWorld).invert();
   const lh=R.b.LeftHand.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv),rh=R.b.RightHand.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv);
   const mid=lh.clone().add(rh).multiplyScalar(.5);
@@ -10752,6 +10756,17 @@ function driverFit(){
   const hipL=R.b.Hips.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv);
   const seats=[-.36,-.42].map(dz=>castY(c.x,c.y+.9,c.z+dz,c.y-.6,c.y-.12)).filter(v=>v!==null);
   if(seats.length){const seatY=Math.max(...seats),lift=THREE.MathUtils.clamp(seatY+.075-hipL.y,-.05,.2);pos.y+=lift;R.root.position.copy(pos);R.root.updateMatrixWorld(true);}
+  /* slide the seat forward until both arms reach the grips at every held steering angle (+-0.6 rad) */
+  for(let it=0;it<4;it++){
+    let excess=0;R.root.updateMatrixWorld(true);wheel.updateMatrixWorld(true);
+    for(const [arm,fore,hand,g] of [[R.b.LeftArm,R.b.LeftForeArm,R.b.LeftHand,gl],[R.b.RightArm,R.b.RightForeArm,R.b.RightHand,gr]]){
+      if(!arm||!fore||!hand)continue;
+      const A=arm.getWorldPosition(new THREE.Vector3()),len=A.distanceTo(fore.getWorldPosition(new THREE.Vector3()))+fore.getWorldPosition(new THREE.Vector3()).distanceTo(hand.getWorldPosition(new THREE.Vector3()));
+      for(const ang of [-.6,0,.6]){const t=g.clone().applyMatrix4(new THREE.Matrix4().makeRotationZ(ang)).applyMatrix4(wheel.matrixWorld);excess=Math.max(excess,A.distanceTo(t)-len*.95);}
+    }
+    if(excess<=.003)break;pos.z+=Math.min(excess*1.1,.06);R.root.position.copy(pos);
+  }
+  R.root.updateMatrixWorld(true);
   const hipW=R.b.Hips.getWorldPosition(new THREE.Vector3()),hipB=hipW.clone().applyMatrix4(inv),feet=[];
   const footZ=Math.min(hipB.z+.72,c.z+.38),ankle=.09*scale*bs;
   for(const [foot,knee,thigh] of [[R.b.LeftFoot,R.b.LeftLeg,R.b.LeftUpLeg],[R.b.RightFoot,R.b.RightLeg,R.b.RightUpLeg]]){
@@ -10790,25 +10805,27 @@ function driverTick(dt){
   if(R.vi!==vehicleIndex||R.wheel!==driverWheel()||!R.root.parent)if(!driverFit())return;
   const f=R.fit.get(vehicleIndex);if(!f||!R.wheel)return;
   R.root.visible=true;
-  R.mixer.update(paused?0:dt);
+  for(const [bone,q,p] of R.base){bone.quaternion.copy(q);bone.position.copy(p);}
   /* body motion: lean out of the corner, pitch on braking/acceleration, look into the turn */
   const lat=THREE.MathUtils.clamp(speed*turnRate/9.81,-1,1),k=1-Math.exp(-dt*6);
   const acc=THREE.MathUtils.clamp((speed-(R.lastV??speed))/Math.max(dt,1e-3)/9.81,-1,1);R.lastV=speed;
-  R.lean+=(-lat*.16-R.lean)*k;R.pitch+=(-acc*.10-R.pitch)*k;R.look+=(steer*.32-R.look)*(1-Math.exp(-dt*4));
+  const moving=THREE.MathUtils.clamp((Math.abs(speed)-1)/4,0,1);R.lean+=(-lat*.12-R.lean)*k;R.pitch+=(-acc*.08-R.pitch)*k;R.look+=(steer*.22*moving-R.look)*(1-Math.exp(-dt*3));
   const sp=R.b.Spine1||R.b.Spine;if(sp){sp.rotateZ(R.lean*.6);sp.rotateX(R.pitch);}
   const sp2=R.b.Spine2;if(sp2)sp2.rotateZ(R.lean*.4);
-  if(R.b.Neck)R.b.Neck.rotateY(R.look*.6);if(R.b.Head){R.b.Head.rotateY(R.look*.4);R.b.Head.rotateZ(-R.lean*.5);}
+  if(R.b.Neck)R.b.Neck.rotateY(R.look*.6);if(R.b.Head){R.b.Head.rotateY(R.look*.4);R.b.Head.rotateZ(-R.lean*.3);}
   R.root.updateMatrixWorld(true);
   const fwd=new THREE.Vector3(0,0,1).transformDirection(body.matrixWorld),up=new THREE.Vector3(0,1,0).transformDirection(body.matrixWorld),side=new THREE.Vector3(1,0,0).transformDirection(body.matrixWorld);
   const kneePole=fwd.clone().add(up.clone().multiplyScalar(.6));
   for(const ft of f.feet)driverReach(ft.thigh,ft.knee,ft.foot,ft.t.clone().applyMatrix4(body.matrixWorld),kneePole);
   /* hands stay on the wheel's grips as it turns */
   R.wheel.updateMatrixWorld(true);
-  const tl=f.gl.clone().applyMatrix4(R.wheel.matrixWorld),tr=f.gr.clone().applyMatrix4(R.wheel.matrixWorld);
+  /* hands follow the wheel up to ~35 deg, then the rim slides through them (real drivers shuffle; arms can't reach further) */
+  const wa=R.wheel.rotation.z,held=THREE.MathUtils.clamp(wa,-.6,.6),slip=new THREE.Matrix4().makeRotationZ(held-wa);
+  const tl=f.gl.clone().applyMatrix4(slip).applyMatrix4(R.wheel.matrixWorld),tr=f.gr.clone().applyMatrix4(slip).applyMatrix4(R.wheel.matrixWorld);
   /* elbows hang down and slightly out */
   if(R.b.LeftArm&&R.b.LeftForeArm&&R.b.LeftHand)driverReach(R.b.LeftArm,R.b.LeftForeArm,R.b.LeftHand,tl,up.clone().multiplyScalar(-1).add(side.clone().multiplyScalar(.5)));
   if(R.b.RightArm&&R.b.RightForeArm&&R.b.RightHand)driverReach(R.b.RightArm,R.b.RightForeArm,R.b.RightHand,tr,up.clone().multiplyScalar(-1).add(side.clone().multiplyScalar(-.5)));
-  const turn=R.wheel.rotation.z;for(const h of [R.b.LeftHand,R.b.RightHand])if(h)h.rotateZ(turn*.5);
+  for(const h of [R.b.LeftHand,R.b.RightHand])if(h)h.rotateZ(held*.5);
 }
 function createRiverPhysics2(){
  const C=(x,a,b)=>Math.max(a,Math.min(b,x));
