@@ -1,7 +1,7 @@
-import {buildMission01, buildMission02, buildMission03, buildMission04} from './missions.generated';
+import {buildMission01, buildMission02, buildMission03, buildMission04, buildMission05} from './missions.generated';
 import catalogue from './mission-catalogue.json';
 
-const builders = {mission01: buildMission01, mission02: buildMission02, mission03: buildMission03, mission04: buildMission04};
+const builders = {mission01: buildMission01, mission02: buildMission02, mission03: buildMission03, mission04: buildMission04, mission05: buildMission05};
 
 export const missions = catalogue.map(mission => ({
   ...mission,

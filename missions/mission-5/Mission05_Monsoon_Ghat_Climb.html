@@ -1,0 +1,361 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Highland Trails | Mission 05 Monsoon Ghat Climb</title><style>
+*{box-sizing:border-box}body{margin:0;background:#0e1719;color:#e7eee6;font:15px system-ui;min-height:100dvh;display:grid;place-items:center}main{width:min(94vw,580px);padding:30px 22px;border:1px solid #41555a;border-radius:15px;background:linear-gradient(140deg,#1a2b2f,#0d1517)}small{color:#f0be72;letter-spacing:2px;font-weight:bold}h1{font-size:clamp(26px,6vw,42px);margin:8px 0}p{line-height:1.55;color:#c0cfc0}button,a.file{font:inherit;border:1px solid #7f896f;border-radius:8px;padding:12px 16px;color:#e7eee6;background:#1e3034;cursor:pointer;text-decoration:none;display:inline-block}button.primary{background:#c4a675;color:#142019;font-weight:800;width:100%;border:0;font-size:17px}button:disabled{opacity:.45;cursor:default}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#status{font-size:13px;min-height:35px}#download{display:none}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0e1719;display:none}#back{display:none;position:fixed;top:3px;left:calc(50% - 120px);transform:translateX(-50%);z-index:10;font-size:10px;padding:4px 7px;opacity:.8}input{display:none}</style><main><small>HIGHLAND TRAILS / MISSION 05 · WESTERN GHATS MONSOON</small><h1>Mission 05<br>Monsoon Ghat Climb</h1><p>Climb a rain-slicked mountain switchback through blinding monsoon showers, red laterite washouts, and misty cliffside bends without sliding back down the slope. Engage 4L, lock differentials, and air down tyres for wet-stone bite up to the Summit Lookout.</p><button id="launch" class="primary">Load vehicles &amp; climb the ghat</button><div class="actions"><button id="pick">Use local game.html</button><a class="file" href="https://raw.githubusercontent.com/alanjoseph77/Highland-Trails-Offroad/main/src/game.html" target="_blank" rel="noopener">Original source</a><button id="download">Save generated HTML</button></div><input type="file" id="file" accept=".html,text/html"><p id="status">Internet and WebGL required. Landscape orientation recommended.</p></main><iframe id="game" title="Mission 05 Monsoon Ghat Climb" allow="fullscreen; autoplay" allowfullscreen></iframe><button id="back">Exit mission</button><script>
+function createMonsoonPhysics5(){
+ const C=(x,a,b)=>Math.max(a,Math.min(b,x));
+ const S=(a,b,x)=>{const t=C((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+ function wetGrip(surface,grade,depth,low,psi,hasMudTyres){
+  // Monsoon rain slicks stone and clay, while 4L + aired-down / mud tyres claw steadily uphill.
+  let base=1.0;
+  if(surface==='Asphalt'||surface==='Rock')base=0.78;
+  else if(surface==='Dirt trail')base=0.74;
+  else if(surface==='Wet mud'||surface==='Deep mud')base=0.68;
+  else if(surface==='Water')base=0.64;
+  const runoffPenalty=1-0.18*S(0.04,0.22,depth);
+  const psiBonus=1+0.16*C((28-psi)/12,0,1);
+  const tyreBonus=hasMudTyres?1.12:1.0;
+  const lowBonus=low&&grade>0.03?1.14:1.0;
+  return C(base*runoffPenalty*psiBonus*tyreBonus*lowBonus,0.46,1.18);
+ }
+ function driveAdjust(drive,speed,grade,inMud,low){
+  // 4L engine braking & uphill crawl torque keep you from sliding backward on wet hairpins.
+  let adj=drive;
+  if(low&&grade>0.04&&speed>-0.8&&speed<6.5)adj*=1.16;
+  if(!low&&inMud&&grade>0.09&&Math.abs(speed)<2.2)adj*=0.84;
+  return adj;
+ }
+ return {wetGrip,driveAdjust};
+}
+function installMonsoonGhat(){
+ const mp5=createMonsoonPhysics5();
+ // Winding Western Ghats mountain switchbacks climbing from valley base (12, 118, +1.5m) to summit (-8, -112, +26m).
+ const way05=[[12,118],[28,86],[-22,50],[-34,18],[24,-14],[32,-46],[-20,-80],[-8,-112]];
+ const curve05=new THREE.CatmullRomCurve3(way05.map(([x,z])=>V(x,0,z)),false,'catmullrom',.5);
+ const sp05=curve05.getPoints(160);
+ const sLen05=new Float32Array(sp05.length);
+ for(let i=1;i<sp05.length;i++)sLen05[i]=sLen05[i-1]+sp05[i].distanceTo(sp05[i-1]);
+ const totalLen05=Math.max(1,sLen05[sp05.length-1]);
+ const elevAt05=u=>1.6+24.4*u+0.6*Math.sin(u*Math.PI*3);
+ function nearest05(x,z){
+  let bestD=1e9,bestI=0;
+  for(let i=0;i<sp05.length;i+=6){
+   const d=(x-sp05[i].x)**2+(z-sp05[i].z)**2;
+   if(d<bestD){bestD=d;bestI=i;}
+  }
+  const lo=Math.max(0,bestI-6),hi=Math.min(sp05.length-1,bestI+6);
+  bestD=1e9;
+  for(let i=lo;i<=hi;i++){
+   const d=(x-sp05[i].x)**2+(z-sp05[i].z)**2;
+   if(d<bestD){bestD=d;bestI=i;}
+  }
+  // Refine linearly along adjacent segments for silky-smooth slope transitions.
+  let bestP=sp05[bestI],bestU=sLen05[bestI]/totalLen05,dist=Math.sqrt(bestD);
+  for(const k of [bestI-1,bestI]){
+   if(k<0||k>=sp05.length-1)continue;
+   const a=sp05[k],b=sp05[k+1],vx=b.x-a.x,vz=b.z-a.z,l2=vx*vx+vz*vz||1;
+   const t=clamp(((x-a.x)*vx+(z-a.z)*vz)/l2,0,1);
+   const px=a.x+vx*t,pz=a.z+vz*t,d=Math.hypot(x-px,z-pz);
+   if(d<dist){dist=d;bestU=lerp(sLen05[k],sLen05[k+1],t)/totalLen05;}
+  }
+  return {d:dist,u:bestU};
+ }
+ // Two mountain monsoon waterfall washouts crossing the road at u ~ 0.36 & u ~ 0.71.
+ const washZones=[{u:0.36,w:0.045},{u:0.71,w:0.042}];
+ function washAmount(u,d){
+  if(d>14)return 0;
+  let m=0;
+  for(const wz of washZones){
+   m=Math.max(m,1-smooth(0,wz.w,Math.abs(u-wz.u)));
+  }
+  return m*(1-smooth(6,13,d));
+ }
+ function h05(x,z){
+  const {d,u}=nearest05(x,z);
+  const roadElev=elevAt05(u);
+  const noiseBig=fb(x*.026+7,z*.026+11),noiseMid=fb(x*.14+5,z*.14-3),rough=fb(x*.42,z*.42);
+  // Wide drivable 9.4m ghat bench with mild shoulder berm and dramatic mountain valley/cliff flanks.
+  const onRoad=1-smooth(4.8,8.5,d);
+  const shoulder=smooth(4.8,14,d);
+  // Cliff rise on inner side (opposite valley floor) and gorge drop further out.
+  const sideBias=Math.sin(u*Math.PI*3.2)>=0?1:-1;
+  const gorgeDrop=-smooth(7.2,28,d)*(4.5+7.0*noiseBig)*(x*sideBias>0?1.15:-0.65);
+  const wash=washAmount(u,d);
+  const mudDip=wash*0.18;
+  let h=roadElev+gorgeDrop+(1-onRoad)*(2.4*(noiseMid-.5))+0.055*(rough-.5)-mudDip;
+  // Flatten Valley Base Staging Pad (z > 108) & Summit Lookout Pad (z < -104).
+  const startFlat=smooth(106,118,z);
+  if(startFlat>0)h=lerp(h,elevAt05(0)+0.08*(noiseMid-.5)-shoulder*1.5,startFlat);
+  const endFlat=smooth(-102,-114,z);
+  if(endFlat>0)h=lerp(h,elevAt05(1)+0.08*(noiseMid-.5)-shoulder*2.5,endFlat);
+  return h;
+ }
+ const keep=new Set([sky,sun,sun.target,car,beacon,tracks,spray,cable,rain,towLine,contactShadow,...wakePool.map(a=>a.m),...bowPool]);
+ for(const o of [...scene.children])if(!keep.has(o)&&!o.isLight)scene.remove(o);
+ spatialBatches.length=0;solid.length=0;collisionGrid.clear();traffic.length=0;target=null;career.active=null;
+ if($('garageMissionBtn'))$('garageMissionBtn').style.display='none';
+ if(typeof missionsModal!=='undefined')missionsModal.style.display='none';
+ applyMissionSetup=()=>{};
+ if(typeof reportProgress==='function')reportProgress(92,'Carving monsoon mountain ghat switchbacks…');
+ const landscape=new THREE.Group();landscape.name='Mission05 Monsoon Ghat Climb';scene.add(landscape);
+ const nx05=mobile?200:340,nz05=mobile?230:400,sx05=220/nx05,szStep05=280/nz05,sz05=nx05+1,hs05=new Float32Array(sz05*(nz05+1));
+ const roadDistGrid=new Float32Array(sz05*(nz05+1)),washGrid=new Float32Array(sz05*(nz05+1));
+ const geo05=new THREE.PlaneGeometry(220,280,nx05,nz05);geo05.rotateX(-Math.PI/2);
+ const a05=geo05.attributes.position,colors05=new Float32Array(a05.count*3),wet05=new Float32Array(a05.count),rock05=new Float32Array(a05.count);
+ const roadCol=new THREE.Color(0x454a4d),lateriteCol=new THREE.Color(0x6d3b27),mossCol=new THREE.Color(0x2f4328),cliffCol=new THREE.Color(0x52524c),col05=new THREE.Color();
+ for(let i=0;i<a05.count;i++){
+  const x=a05.getX(i),z=a05.getZ(i),{d,u}=nearest05(x,z),h=h05(x,z);
+  const wash=washAmount(u,d);
+  hs05[i]=h;a05.setY(i,h);roadDistGrid[i]=d;washGrid[i]=wash;
+  const isRoad=1-smooth(3.8,6.2,d);
+  const edgeLaterite=smooth(2.6,4.8,d)*(1-smooth(5.5,9.0,d));
+  const steepSlope=smooth(7,22,d);
+  col05.copy(mossCol).lerp(cliffCol,steepSlope*.65).lerp(roadCol,isRoad).lerp(lateriteCol,clamp(edgeLaterite*.8+wash*.85,0,1));
+  col05.multiplyScalar(.76+.44*fb(x*.35+2,z*.35-5));
+  colors05.set([col05.r,col05.g,col05.b],i*3);
+  wet05[i]=clamp(0.45+isRoad*0.25+wash*0.55,0,1);
+  rock05[i]=clamp(steepSlope*.7,0,1);
+ }
+ geo05.setAttribute('color',new THREE.BufferAttribute(colors05,3));
+ geo05.setAttribute('wetness',new THREE.BufferAttribute(wet05,1));
+ geo05.setAttribute('rockness',new THREE.BufferAttribute(rock05,1));
+ geo05.computeVertexNormals();
+ const mat05=new THREE.MeshStandardMaterial({vertexColors:true,map:rockTex,bumpMap:mobile?null:rockTex,bumpScale:.07,roughness:.68,metalness:.06});
+ const groundMesh05=new THREE.Mesh(geo05,mat05);groundMesh05.receiveShadow=true;landscape.add(groundMesh05);
+ function field05(a,x,z){
+  const u=clamp((x+110)/sx05,0,nx05-.0001),v=clamp((z+140)/szStep05,0,nz05-.0001),i=Math.floor(u),j=Math.floor(v),s=u-i,t=v-j,k=j*sz05+i;
+  return s+t<=1?a[k]+(a[k+1]-a[k])*s+(a[k+sz05]-a[k])*t:a[k+sz05+1]+(a[k+sz05]-a[k+sz05+1])*(1-s)+(a[k+1]-a[k+sz05+1])*(1-t);
+ }
+ ground=(x,z)=>field05(hs05,x,z);terrainGround=ground;
+ const dist05=(x,z)=>field05(roadDistGrid,x,z);
+ const washAt05=(x,z)=>field05(washGrid,x,z);
+ mudMask=(x,z)=>clamp(washAt05(x,z)*0.85+smooth(3.2,5.6,dist05(x,z))*(1-smooth(5.6,8.2,dist05(x,z)))*0.55,0,1);
+ waterDepth=(x,z)=>{const w=washAt05(x,z);return w>.18?clamp((w-.18)*0.26,0,0.22):0;};
+ forestCreek=()=>0;mesa=()=>0;
+ surface=(x,z)=>{
+  const wd=waterDepth(x,z);
+  if(wd>.045)return 'Water';
+  const m=mudMask(x,z);
+  if(m>.52)return 'Deep mud';
+  if(m>.24)return 'Wet mud';
+  if(dist05(x,z)<4.3)return 'Asphalt';
+  if(dist05(x,z)<6.8)return 'Dirt trail';
+  return 'Grass';
+ };
+ // Distant misty Western Ghats ridge horizon.
+ const horizon=new THREE.PlaneGeometry(900,900,mobile?40:72,mobile?40:72);horizon.rotateX(-Math.PI/2);
+ const hp=horizon.attributes.position,hc=new Float32Array(hp.count*3),hc0=new THREE.Color(0x273a32),hc1=new THREE.Color(0x455d4c),c0=new THREE.Color();
+ for(let i=0;i<hp.count;i++){let x=hp.getX(i),z=hp.getZ(i),r=Math.max(Math.abs(x)/108,Math.abs(z)/138),f=smooth(1,2.2,r),h=-14+f*(28+70*fb(x*.012+5,z*.012+19));hp.setY(i,h);c0.copy(hc0).lerp(hc1,fb(x*.03,z*.03));hc.set([c0.r,c0.g,c0.b],i*3)}
+ horizon.setAttribute('color',new THREE.BufferAttribute(hc,3));horizon.computeVertexNormals();
+ landscape.add(new THREE.Mesh(horizon,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1})));
+ // Translucent glistening monsoon runoff sheets over the 2 washout bends.
+ const wMat05=new THREE.MeshStandardMaterial({color:0x574838,roughness:.12,metalness:.14,transparent:true,opacity:.68,depthWrite:false,normalMap:wnormal});
+ for(const wz of washZones){
+  const pt=curve05.getPointAt(wz.u),wy=ground(pt.x,pt.z)+0.11;
+  const sheet=new THREE.Mesh(new THREE.PlaneGeometry(16,13),wMat05);
+  sheet.rotation.x=-Math.PI/2;sheet.position.set(pt.x,wy,pt.z);sheet.renderOrder=3;
+  landscape.add(sheet);
+ }
+ // Seeded lush monsoon rainforest canopy, mossy boulders & yellow-black chevron hairpin safety bollards.
+ let ms=55091;const rr05=()=>((ms=(Math.imul(ms,1664525)+1013904223)>>>0)/4294967296),r05=(a,b)=>lerp(a,b,rr05());
+ function obstacle(x,z,r){const o={x,z,r};solid.push(o);const k=Math.floor(x/8)+','+Math.floor(z/8);if(!collisionGrid.has(k))collisionGrid.set(k,[]);collisionGrid.get(k).push(o)}
+ const trees05=[],pines05=[];
+ function addTree(x,z,h,pine=true){const a={x,y:ground(x,z)-.12,z,sx:h,sy:h,sz:h,rot:r05(0,TAU),color:new THREE.Color().setRGB(r05(.65,.92),r05(.82,1),r05(.64,.88))};(pine?pines05:trees05).push(a);obstacle(x,z,h*.042+.15)}
+ for(let i=0;i<(mobile?200:340);i++){
+  const x=r05(-106,106),z=r05(-134,134);
+  if(dist05(x,z)<8.0||Math.hypot(x-12,z-118)<10||Math.hypot(x+8,z+112)<10||solid.some(o=>Math.hypot(x-o.x,z-o.z)<5.4))continue;
+  addTree(x,z,r05(6.5,14.5),rr05()<.55);
+ }
+ const assets05=quarryTreeAssets;
+ function batch05(g,m,items,tint=false){if(!items.length)return;const mesh=new THREE.InstancedMesh(g,m,items.length),o=new THREE.Object3D();items.forEach((a,i)=>{o.position.set(a.x,a.y,a.z);o.scale.set(a.sx,a.sy,a.sz);o.rotation.set(0,a.rot,0);o.updateMatrix();mesh.setMatrixAt(i,o.matrix);if(tint)mesh.setColorAt(i,a.color)});mesh.receiveShadow=true;landscape.add(mesh)}
+ batch05(assets05.leaf.bark,assets05.trunkMat,trees05);batch05(assets05.leaf.leaves,assets05.leafMat,trees05,true);
+ batch05(assets05.pine.bark,assets05.trunkMat,pines05);batch05(assets05.pine.leaves,assets05.needleMat,pines05,true);
+ // Wet mossy roadside rocks along shoulders.
+ const rockItems05=[];
+ for(let i=0;i<(mobile?80:140);i++){
+  const x=r05(-82,82),z=r05(-122,122),d=dist05(x,z);
+  if(d<5.8||d>26)continue;
+  const s=r05(.4,1.35);
+  rockItems05.push({x,y:ground(x,z)+s*.08,z,sx:s*r05(.85,1.2),sy:s*r05(.45,.75),sz:s*r05(.85,1.2),rot:r05(0,TAU)});
+  if(s>.88)obstacle(x,z,s*.78);
+ }
+ batch05(new THREE.DodecahedronGeometry(1,1),new THREE.MeshStandardMaterial({color:0x4b4e49,map:rockTex,roughness:.88}),rockItems05);
+ // Yellow/black ghat bend parapet bollards + reflective amber fog beacons on hairpin turns & summit arch.
+ const bollardBaseMat=new THREE.MeshStandardMaterial({color:0x1b2022,roughness:.75});
+ const bollardAmberMat=new THREE.MeshStandardMaterial({color:0xf3b33a,emissive:0xd9841c,emissiveIntensity:1.15,roughness:.3});
+ const bollardPts=curve05.getPoints(42);
+ for(let i=1;i<bollardPts.length-1;i++){
+  const p=bollardPts[i],next=bollardPts[i+1],tx=next.x-p.x,tz=next.z-p.z,ln=Math.hypot(tx,tz)||1;
+  const nx=-tz/ln,nz=tx/ln;
+  for(const side of [-1,1]){
+   const bx=p.x+nx*side*5.3,bz=p.z+nz*side*5.3,by=ground(bx,bz);
+   const g=new THREE.Group();g.position.set(bx,by,bz);
+   const post=new THREE.Mesh(new THREE.CylinderGeometry(.085,.10,.82,8),bollardBaseMat);post.position.y=.41;g.add(post);
+   const band=new THREE.Mesh(new THREE.CylinderGeometry(.092,.092,.22,8),bollardAmberMat);band.position.y=.66;g.add(band);
+   landscape.add(g);obstacle(bx,bz,.22);
+  }
+ }
+ // Summit Lookout arch with warm beacon lamps at (-8, -112).
+ const postMat=new THREE.MeshStandardMaterial({color:0x6e563c,roughness:.9});
+ for(const side of [-1,1]){
+  const px=-8+side*5.2,pz=-112,py=ground(px,pz);
+  const p=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,3.0,8),postMat);p.position.set(px,py+1.5,pz);landscape.add(p);obstacle(px,pz,.35);
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),bollardAmberMat);lamp.position.set(px,py+3.05,pz);landscape.add(lamp);
+  const pl=new THREE.PointLight(0xffb454,18,22,1.3);pl.position.set(px,py+3.0,pz);landscape.add(pl);
+ }
+ // 5 sequential mountain switchback checkpoints climbing from valley base to Summit Peak.
+ marks=[
+  {x:-22,z:50,name:'Lower Hairpin'},
+  {x:24,z:-14,name:'Red Laterite Bend'},
+  {x:32,z:-46,name:'Runoff Washout'},
+  {x:-20,z:-80,name:'Cloudline Switchback'},
+  {x:-8,z:-112,name:'Monsoon Summit Peak'}
+ ];
+ window.HighlandTrails.marks=marks;
+ checkpoint=0;freeDrive=false;target=null;$('free').textContent='Free drive';
+ lastSafe.set(12,0,118);lastSafeYaw=Math.atan2(28-12,86-118);
+ const ghatSim=ghatV5={completed:false,gradeDeg:0,elevGain:0,
+  grip(sf,pitchRad,depth){return mp5.wetGrip(sf,-Math.tan(pitchRad),depth,low,setup.psi,custom[vehicleIndex].tyre===1);},
+  driveAdjust(drive,v,grade,inMud){return mp5.driveAdjust(drive,v,grade,inMud,low);}
+ };
+ function drawGhatMap05(){
+  const im=mb.createImageData(180,180);
+  for(let j=0;j<180;j++)for(let i=0;i<180;i++){
+   const x=i*220/180-110,z=j*280/180-140,d=dist05(x,z),w=washAt05(x,z);
+   const col=w>.25?[90,115,122]:d<5?[88,92,94]:d<9?[118,74,54]:[46,66,44];
+   im.data.set([col[0],col[1],col[2],255],(j*180+i)*4);
+  }
+  mb.putImageData(im,0,0);
+  mb.strokeStyle='#f0be72';mb.lineWidth=1.8;mb.beginPath();
+  for(let k=0;k<bollardPts.length;k++){const px=(bollardPts[k].x+110)*180/220,py=(bollardPts[k].z+140)*180/280;k?mb.lineTo(px,py):mb.moveTo(px,py);}
+  mb.stroke();
+ }
+ mp=(x,z)=>[(x+110)*180/220,(z+140)*180/280];
+ drawGhatMap05();
+ let mission05Start=performance.now();
+ completeActiveMission=()=>{
+  ghatSim.completed=true;updateMarker();hud();updateUi05();
+  showMissionComplete({
+   title:'Mission 05 · Monsoon Ghat Climb',
+   stats:`5 / 5 summit bends cleared · Time ${formatMissionTime(performance.now()-mission05Start)} · +25 m climb`,
+   onReplay:()=>{restartMission05();if(paused)pause();hud();}
+  });
+ };
+ // Collapsible 4x4 bar with quick 4L, R Lock, F Lock, PSI, and Reset controls.
+ const bar05=document.createElement('div');
+ bar05.style.cssText='position:absolute;right:14px;top:54px;display:none;gap:4px;pointer-events:auto;z-index:4;flex-wrap:wrap;justify-content:flex-end;max-width:min(300px,60vw)';
+ $('hud').appendChild(bar05);
+ const gearBtn05=document.createElement('button');gearBtn05.textContent='4×4 ▾';gearBtn05.onclick=()=>{const open=bar05.style.display==='none';bar05.style.display=open?'flex':'none';gearBtn05.textContent=open?'4×4 ▴':'4×4 ▾';updateUi05();};document.querySelector('.toolbar').appendChild(gearBtn05);
+ const mkBtn=(lbl,fn)=>{const b=document.createElement('button');b.textContent=lbl;b.style.cssText='font-size:10px;padding:6px 8px;min-height:28px;background:#132022e6';b.onclick=fn;bar05.appendChild(b);return b};
+ function lockToggle(front){
+  if(front&&vehicleIndex!==0){toast('Front lock is Rubicon only');return}
+  if(Math.abs(speed)>3){toast('Slow below 11 km/h to switch locks');return}
+  const k=front?'front':'rear';setup[k]=!setup[k];$(k+'Lock').checked=setup[k];
+  toast((front?'Front':'Rear')+(setup[k]?' locked':' unlocked'));
+ }
+ const lowBtn=mkBtn('4L OFF',()=>{low=!low;toast(low?'4L Low Range ON':'4H High Range');updateUi05();});
+ const rBtn=mkBtn('R LOCK',()=>{lockToggle(false);updateUi05();});
+ const fBtn=mkBtn('F LOCK',()=>{lockToggle(true);updateUi05();});
+ const psiBtn=mkBtn('28 PSI',()=>{setup.psi=setup.psi>21?18:28;$('psi').value=setup.psi;$('psiVal').textContent=setup.psi+' PSI';toast('Tyre pressure: '+setup.psi+' PSI');updateUi05();});
+ const rstBtn=mkBtn('RESET GHAT',()=>restartMission05());
+ function updateUi05(){
+  const hudEl=$('hud'),tb=document.querySelector('#hud .toolbar');
+  if(tb&&hudEl){const b=tb.getBoundingClientRect(),h=hudEl.getBoundingClientRect();if(b.height>0)bar05.style.top=Math.round(b.bottom-h.top+6)+'px';}
+  lowBtn.textContent='4L '+(low?'ON':'OFF');lowBtn.style.background=low?'#3f6948':'#132022e6';
+  rBtn.textContent='R LOCK '+(setup.rear?'ON':'OFF');rBtn.style.background=setup.rear?'#3f6948':'#132022e6';
+  fBtn.textContent='F LOCK '+(setup.front&&vehicleIndex===0?'ON':'OFF');fBtn.disabled=vehicleIndex!==0;fBtn.style.background=setup.front&&vehicleIndex===0?'#3f6948':'#132022e6';
+  psiBtn.textContent=setup.psi+' PSI';psiBtn.style.background=setup.psi<=20?'#596134':'#132022e6';
+  const meta=$('missionMeta');
+  if(meta){
+   const climbM=Math.max(0,Math.round(pos.y-elevAt05(0)));
+   const slopePct=Math.round(Math.abs(Math.tan(pitch))*100);
+   meta.style.color=ghatSim.completed?'#8ae3a0':slopePct>=15&&!low?'#f5cb86':'#cde3e1';
+   meta.textContent=`Climb +${climbM}/25 m · Grade ${slopePct}% · ${setup.psi} PSI`;
+  }
+ }
+ function setMonsoonWeather(){
+  $('autoDay').checked=false;
+  weather.value='rain';weather.onchange();
+  scene.background.set(0x4f6168);
+  scene.fog.color.set(0x52656c);scene.fog.density=mobile?.0048:.0065;
+  sun.intensity=1.05;renderer.toneMappingExposure=0.95;
+  beamMode=1;lightControl.textContent='Low beam';
+ }
+ function restartMission05(){
+  if($('missionCompleteModal'))$('missionCompleteModal').style.display='none';
+  mission05Start=performance.now();ghatSim.completed=false;
+  checkpoint=0;freeDrive=false;target=null;$('free').textContent='Free drive';
+  lastSafe.set(12,0,118);lastSafeYaw=Math.atan2(28-12,86-118);
+  reset(lastSafe,lastSafeYaw);setMonsoonWeather();updateMarker();drawGhatMap05();hud();updateUi05();
+  toast('Mission 05 · Use 4L on wet mountain bends');
+ }
+ const prevStart05=startDrive;
+ startDrive=function(){
+  condition[vehicleIndex].fuel=100;condition[vehicleIndex].damage=0;
+  mission05Start=performance.now();ghatSim.completed=false;
+  checkpoint=0;freeDrive=false;target=null;$('free').textContent='Free drive';
+  lastSafe.set(12,0,118);lastSafeYaw=Math.atan2(28-12,86-118);
+  prevStart05(false);
+  setMonsoonWeather();reset(lastSafe,lastSafeYaw);updateMarker();drawGhatMap05();hud();updateUi05();
+  toast('Mission 05 · Climb carefully in heavy monsoon rain!');
+ };
+ $('garageStart').onclick=()=>startDrive();
+ $('garageStart').textContent='Climb Monsoon Ghat';
+ resumeBtn.hidden=true;careerTick=()=>{};expeditionTick=()=>{};saveExpedition=()=>{};
+ const prevReset05=reset;
+ reset=function(...args){
+  if(args.length===0){
+   const tgt=marks[Math.min(checkpoint,marks.length-1)];
+   if(dist05(lastSafe.x,lastSafe.z)>4.2){
+    const backIdx=checkpoint>0?checkpoint-1:0;
+    const prevPt=checkpoint>0?marks[backIdx]:{x:12,z:118};
+    lastSafe.set(prevPt.x,0,prevPt.z);
+   }
+   if(tgt)lastSafeYaw=Math.atan2(tgt.x-lastSafe.x,tgt.z-lastSafe.z);
+   return prevReset05(lastSafe,lastSafeYaw);
+  }
+  return prevReset05(...args);
+ };
+ let hudClock05=0;
+ const oldStep05=stepPhysics;
+ stepPhysics=function(dt){
+  oldStep05(dt);
+  hudClock05+=dt;
+  if(hudClock05>=.18){hudClock05=0;updateUi05();}
+ };
+ reset(lastSafe,lastSafeYaw);setMonsoonWeather();
+ beacon.position.set(marks[0].x,ground(marks[0].x,marks[0].z)+.12,marks[0].z);
+ updateMarker();drawGhatMap05();updateUi05();
+ window.HighlandTrails.ghatV5={get state(){return {elev:pos.y,gradePct:Math.round(Math.abs(Math.tan(pitch))*100),checkpoint,completed:ghatSim.completed,low}}};
+ document.title='Highland Trails — Mission 05 Monsoon Ghat Climb';
+ window.HighlandTrails.ground=ground;window.HighlandTrails.surface=surface;window.HighlandTrails.waterDepth=waterDepth;
+}
+const status=document.getElementById('status'),launch=document.getElementById('launch'),frame=document.getElementById('game'),back=document.getElementById('back'),download=document.getElementById('download');let built='',blobURL='';
+function makeTest05(s){
+ const anchor='trafficTick(0);hud();cameraUpdate(.016,1);';
+ const treeAnchor='const PN=pineTree(true),PF=pineTree(false);';
+ const moduleAnchor='<scr'+'ipt type="module">';
+ if(!s.includes(anchor)||!s.includes('window.HighlandTrails=')||!s.includes(treeAnchor)||!s.includes(moduleAnchor))throw Error('Select compatible src/game.html source.');
+ s=s.replace(moduleAnchor,moduleAnchor+'\nlet quarryTreeAssets,ghatV5=null;\n');
+ const snd='https://raw.githubusercontent.com/alanjoseph77/Highland-Trails-Offroad/main/sounds/',sf=n=>snd+encodeURIComponent(n);
+ const soundMap={music:sf('alex-morgan-car-car-music-545487.mp3'),start:sf('-car-engine-start-44357.mp3'),rev:sf('engine-start-and-rev-28544.mp3'),gravel:sf('freesound_community-gravel-road-6747.mp3'),mud:sf('freesound_community-squelch-106250.mp3'),brake:sf('universfield-car-braking-153305.mp3'),water:sf('universfield-water-splash-199583.mp3')};
+ s=s.replace(moduleAnchor,'<scr'+'ipt>window.__HT_IN_MISSION=true;window.__HT_SOUNDS=window.__HT_SOUNDS||'+JSON.stringify(soundMap)+';</scr'+'ipt>'+moduleAnchor);
+ s=s.replace(treeAnchor,treeAnchor+'\nquarryTreeAssets={leaf:LN[0],pine:PN,trunkMat,leafMat,needleMat};\n');
+ const patch=(from,to)=>{let count=s.split(from).length-1;if(count!==1)throw Error('Ghat05 engine mismatch: '+from.slice(0,70));s=s.replace(from,to)};
+ patch('let grade=-Math.tan(s.pitch),cross=Math.tan(s.roll),','if(ghatV5)drive=ghatV5.driveAdjust(drive,v,-Math.tan(s.pitch),mud>.15);let grade=-Math.tan(s.pitch),cross=Math.tan(s.roll),');
+ patch('const tyreMu=clamp((grip[w.stepSurface]||.55)*tractionMultiplier,.10,1.35);','const tyreMu=clamp((grip[w.stepSurface]||.55)*tractionMultiplier*(ghatV5?ghatV5.grip(w.stepSurface,s.pitch,waterDepth(w.wx,w.wz)):1),.10,1.35);');
+ return s.replace(/(localStorage\.(?:getItem|setItem|removeItem)\(\s*)(["'])ht-/g,'$1$2ht-ghat05-').replace(anchor,createMonsoonPhysics5.toString()+'\n('+installMonsoonGhat.toString()+')();'+anchor);
+}
+function runSource(s){built=makeTest05(s);if(blobURL)URL.revokeObjectURL(blobURL);blobURL=URL.createObjectURL(new Blob([built],{type:'text/html'}));frame.src=blobURL;frame.style.display='block';back.style.display='block';download.style.display='inline-block';status.textContent='Mission 05 generated from source.';launch.disabled=false;}
+launch.onclick=async()=>{launch.disabled=true;status.textContent='Loading engine and vehicles…';try{const res=await fetch('https://raw.githubusercontent.com/alanjoseph77/Highland-Trails-Offroad/main/src/game.html',{cache:'no-store'});if(!res.ok)throw Error('GitHub returned '+res.status);runSource(await res.text())}catch(e){status.textContent=e.message+' — use the local game.html option.';launch.disabled=false}};
+document.getElementById('pick').onclick=()=>document.getElementById('file').click();document.getElementById('file').onchange=async e=>{try{if(e.target.files[0])runSource(await e.target.files[0].text())}catch(err){status.textContent=err.message}};back.onclick=()=>{frame.src='about:blank';frame.style.display='none';back.style.display='none'};download.onclick=()=>{if(!built)return;let a=document.createElement('a');a.href=blobURL;a.download='Highland_Trails_Monsoon_Ghat_Climb.html';a.click()};
+
+// In-app mode: receives offline game HTML via window.__HT_GAME_SRC.
+(function(){
+ const post=t=>{try{if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(t);else if(window.parent!==window){if(t.startsWith('HT_PROG:')){const parts=t.split(':');window.parent.postMessage({source:'highland-trails',type:'progress',pct:Number(parts[1])||0,label:parts.slice(2).join(':')},'*');}else window.parent.postMessage({source:'highland-trails',type:t==='HT_READY'?'ready':t==='HT_EXIT_MISSION'?'exitMission':'error'},'*');}}catch(e){}};
+ if(typeof window.__HT_GAME_SRC!=='string')return;
+ const card=document.querySelector('main');card.style.display='none';
+ back.textContent='Exit mission';back.onclick=()=>post('HT_EXIT_MISSION');
+ window.addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data?.source==='highland-trails'&&e.data.type==='progress')post('HT_PROG:'+e.data.pct+':'+e.data.label);});
+ try{runSource(window.__HT_GAME_SRC);window.__HT_GAME_SRC=null;}catch(e){card.style.display='';status.textContent=e.message;post('HT_ERROR');return}
+ const t=setInterval(()=>{try{const el=frame.contentDocument&&frame.contentDocument.getElementById('loading');if(el&&el.hidden){clearInterval(t);post('HT_READY')}}catch(e){}},250);
+})();
+</script></html>
