@@ -8427,7 +8427,8 @@ function createOriginalTRX(){
 }
 
 
-const extraVehicleBuilders = [/* Consolidated vehicle geometry builders (Ridge X4, Toyota Land Cruiser, Ford Bronco) */
+const extraVehicleBuilders = /* Consolidated vehicle geometry builders (Ridge X4, Toyota Land Cruiser, Ford Bronco) */
+[
 {
   name: "Ridge X4", spec: "4\u00d74 \u00b7 Trail SUV",
   create() {
@@ -10235,7 +10236,8 @@ car.updateMatrixWorld(true);
       lamps: {headlightLED: lens, taillightLED: red, brakeLightLED: red, amberLED: amber},
     };
   }
-}];
+}
+];
 const vehicleNames=['Jeep Rubicon','RAM TRX',...extraVehicleBuilders.map(vehicle=>vehicle.name)];
 const guestCache={};
 let activeGuest=null,vehicleIndex=0;

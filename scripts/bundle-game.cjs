@@ -5,7 +5,7 @@ const three = fs.readFileSync(fs.existsSync(threeMin) ? threeMin : path.join(thr
 let html = fs.readFileSync('src/game.html', 'utf8');
 const vehicleMarker = 'const extraVehicleBuilders = [];';
 if (html.split(vehicleMarker).length !== 2) throw Error('Expected exactly one vehicle builder marker');
-html = html.replace(vehicleMarker, () => 'const extraVehicleBuilders = [' + require('./bundle-vehicles.cjs')() + '];');
+html = html.replace(vehicleMarker, () => 'const extraVehicleBuilders = ' + require('./bundle-vehicles.cjs')() + ';');
 
 const mobileTuning = fs.readFileSync(path.join(__dirname, 'mobile-tuning.js'), 'utf8');
 const missionsEntry = fs.readFileSync(path.join(__dirname, 'missions-entry.js'), 'utf8');

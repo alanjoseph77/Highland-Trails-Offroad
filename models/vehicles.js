@@ -1,4 +1,5 @@
 /* Consolidated vehicle geometry builders (Ridge X4, Toyota Land Cruiser, Ford Bronco) */
+[
 {
   name: "Ridge X4", spec: "4×4 · Trail SUV",
   create() {
@@ -1807,3 +1808,4 @@ car.updateMatrixWorld(true);
     };
   }
 }
+]
