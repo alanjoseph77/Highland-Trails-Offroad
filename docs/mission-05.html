@@ -8602,7 +8602,8 @@ function endWindow(i,j,material){
   for(const k of [i,j])rod(cabinBottom[k],cabinTop[k],.032,paint);
 }
 endWindow(2,3,clearGlass);
-endWindow(0,1,tintedGlass);
+const rearGlass=paneMaterial(.5);rearGlass.color.setHex(0x2f3f48);rearGlass.roughness=.1;rearGlass.envMapIntensity=.9;
+endWindow(0,1,rearGlass);
 const doorSet=[];
 function sideWindow(s,a,b,parent,material){
   const point=(u,v)=>{
@@ -8820,9 +8821,6 @@ for(const s of [-1,1]){
 bumperShell(-1,[[.624,2.20],[.603,2.40],[.651,2.489],[.783,2.486],[.852,2.420],[.872,2.275]],paint);
 bumperShell(-1,[[.526,2.20],[.503,2.368],[.542,2.446],[.615,2.488],[.649,2.470],[.633,2.215]],bumper);
 fascia(-2.498,.902,.058,.034,.608,satin);
-fascia(-2.423,.333,.100,.036,.998,gap);
-fascia(-2.448,.283,.071,.012,.998,plate);
-fascia(-2.419,.187,.022,.027,1.255,blackChrome);
 rod([.63,.530,-2.31],[.63,.530,-2.479],.034,satin,car,22);
 rod([.63,.530,-2.479],[.63,.530,-2.483],.025,gap,car,22);
 rod([-.17,1.535,-2.171],[.40,1.555,-2.176],.009,dark);
@@ -8966,6 +8964,41 @@ const badge=new THREE.MeshBasicMaterial({map:badgeTexture,transparent:true,depth
 const logo=mesh(new THREE.PlaneGeometry(.321,.054),badge);logo.position.set(0,1.278,2.449);
 const rearLogo=mesh(new THREE.PlaneGeometry(.354,.068),badge);rearLogo.position.set(0,1.181,-2.403);rearLogo.rotation.y=Math.PI;
 
+// V77 rear realism: tailgate shut lines, handle, number plate, brake lamp, tow hooks, step pad.
+{
+  const zp=-2.404, seam=mat(0x0c1013,.9);
+  // framed number-plate surround and a real plate
+  cushion(0,.998,-2.409,.47,.205,.014,.01,paint);cushion(0,.998,-2.449,.30,.152,.014,.01,blackChrome);
+  const pc=document.createElement('canvas');pc.width=256;pc.height=128;const px=pc.getContext('2d');
+  px.fillStyle='#e9e6d2';px.fillRect(0,0,256,128);px.strokeStyle='#1b1d1e';px.lineWidth=7;px.strokeRect(6,6,244,116);
+  px.fillStyle='#1b3a8a';px.fillRect(10,10,34,108);px.fillStyle='#fff';px.font='bold 15px sans-serif';px.textAlign='center';px.fillText('IND',27,70);
+  px.fillStyle='#16181a';px.font='bold 50px sans-serif';px.fillText('KL 07',150,58);px.font='bold 40px sans-serif';px.fillText('HT 4X4',150,104);
+  const pt=new THREE.CanvasTexture(pc);pt.colorSpace=THREE.SRGBColorSpace;pt.anisotropy=4;
+  const plateTex=new THREE.Mesh(new THREE.PlaneGeometry(.272,.135),new THREE.MeshStandardMaterial({map:pt,roughness:.4}));
+  plateTex.position.set(0,.998,-2.4565);plateTex.rotation.y=Math.PI;car.add(plateTex);
+  for(const x of [-.085,.085])cushion(x,1.085,-2.425,.06,.016,.012,.005,satin);
+  // tailgate shut lines
+  box(0,1.318,zp,1.04,.007,.006,seam);box(0,.79,zp,1.04,.007,.006,seam);
+  for(const x of [-.52,.52])box(x,1.054,zp,.007,.535,.006,seam);
+  box(0,1.318,zp+.002,1.04,.003,.007,satin);
+  // recessed handle with bezel
+  cushion(0,1.248,-2.416,.30,.078,.016,.014,satin);
+  cushion(0,1.248,-2.424,.255,.050,.014,.012,gap);
+  cushion(0,1.252,-2.436,.21,.020,.016,.008,blackChrome);
+  // high-mounted third brake lamp under the roof lip
+  cushion(0,1.968,-2.083,.48,.026,.02,.008,red);
+  // ribbed step pad on the bumper top
+  const pad=cushion(0,.866,-2.355,.86,.014,.19,.006,satin);pad.rotation.x=-.14;
+  for(let i=0;i<9;i++){const r=box(0,.875-i*.0035,-2.285-i*.0165,.82,.006,.007,blackChrome);r.rotation.x=-.14}
+  // tow hooks
+  for(const x of [-.56,.56]){
+    const hk=mesh(new THREE.TorusGeometry(.04,.0115,8,22),mat(0xb3261e,.45,.3));hk.position.set(x,.545,-2.506);
+    box(x,.545,-2.488,.03,.05,.03,dark);
+  }
+  // lower reflective strip and licence-plate light bar
+  box(0,.627,-2.512,.86,.012,.008,mat(0x7a1219,.3,.2));
+}
+
 
     const root = new THREE.Group();
     root.name = "Ridge X4";
@@ -9108,7 +9141,8 @@ function endWindow(i,j,material){
   for(const k of [i,j])rod(cabinBottom[k],cabinTop[k],.032,paint);
 }
 endWindow(2,3,clearGlass);
-endWindow(0,1,tintedGlass);
+const rearGlass=paneMaterial(.5);rearGlass.color.setHex(0x2f3f48);rearGlass.roughness=.1;rearGlass.envMapIntensity=.9;
+endWindow(0,1,rearGlass);
 const terracotta=mat(0x9f3927,.61,.30), ochre=mat(0xd39537,.61,.30), copper=mat(0xbb592c,.62,.30);
 function stripeSide(s,z0,z1,parent=car){
   const layers=[[0,.052,terracotta],[.052,.093,copper],[.093,.111,ochre]];
@@ -9587,6 +9621,27 @@ const badgeTexture=new THREE.CanvasTexture(badgeCanvas);badgeTexture.colorSpace=
 const badge=new THREE.MeshBasicMaterial({map:badgeTexture,transparent:true,depthWrite:false});
 const logo=mesh(new THREE.PlaneGeometry(.438,.086),badge);logo.position.set(0,1.159,2.502);
 const rearLogo=mesh(new THREE.PlaneGeometry(.354,.068),badge);rearLogo.position.set(-.488,1.288,-2.403);rearLogo.rotation.y=Math.PI;
+
+// V77 rear realism for the Land Cruiser: bumper plate, brake lamp, tow hooks, step pad.
+{
+  const pc=document.createElement('canvas');pc.width=256;pc.height=128;const px=pc.getContext('2d');
+  px.fillStyle='#e9e6d2';px.fillRect(0,0,256,128);px.strokeStyle='#1b1d1e';px.lineWidth=7;px.strokeRect(6,6,244,116);
+  px.fillStyle='#1b3a8a';px.fillRect(10,10,34,108);px.fillStyle='#fff';px.font='bold 15px sans-serif';px.textAlign='center';px.fillText('IND',27,70);
+  px.fillStyle='#16181a';px.font='bold 50px sans-serif';px.fillText('KL 11',150,58);px.font='bold 40px sans-serif';px.fillText('LC 4X4',150,104);
+  const pt=new THREE.CanvasTexture(pc);pt.colorSpace=THREE.SRGBColorSpace;pt.anisotropy=4;
+  cushion(0,.745,-2.522,.27,.135,.012,.008,blackChrome);
+  const plateTex=new THREE.Mesh(new THREE.PlaneGeometry(.24,.12),new THREE.MeshStandardMaterial({map:pt,roughness:.4}));
+  plateTex.position.set(0,.745,-2.530);plateTex.rotation.y=Math.PI;car.add(plateTex);
+  cushion(0,1.968,-2.083,.48,.026,.02,.008,red);
+  const pad=cushion(0,.866,-2.355,.86,.014,.19,.006,satin);pad.rotation.x=-.14;
+  for(let i=0;i<9;i++){const r=box(0,.875-i*.0035,-2.285-i*.0165,.82,.006,.007,blackChrome);r.rotation.x=-.14}
+  const hookMat=mat(0xb3261e,.45,.3);
+  for(const x of [-.60,.60]){
+    const hk=mesh(new THREE.TorusGeometry(.04,.0115,8,22),hookMat);hk.position.set(x,.56,-2.506);
+    box(x,.56,-2.488,.03,.05,.03,dark);
+  }
+  box(0,.627,-2.512,.9,.012,.008,mat(0x7a1219,.3,.2));
+}
 for(const s of [-1,1]){
   const sideBadge=mesh(new THREE.PlaneGeometry(.269,.045),badge);
   sideBadge.position.set(s*.993,1.216,-1.656);sideBadge.rotation.y=s*Math.PI/2;
