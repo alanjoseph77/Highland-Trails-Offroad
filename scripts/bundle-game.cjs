@@ -62,7 +62,7 @@ function loadMissionBuilder(relPath, makeStart, toolStart, toolEnd, injectExpr, 
 }
 
 const exitButton = '<style>#htExitMission{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(96px,calc(env(safe-area-inset-left) + 82px));z-index:30;font:700 10px system-ui;padding:5px 8px;opacity:.9;border-radius:7px;border:1px solid #ffffff45;background:#101a1ce0;color:#f1e6cd}</style>' +
-  '<button id="htExitMission" onclick="window.ReactNativeWebView?window.ReactNativeWebView.postMessage(\'HT_EXIT_MISSION\'):parent!==window?parent.postMessage({source:\'highland-trails\',type:\'exitMission\'},\'*\'):location.href=\'./\'">Exit</button>';
+  '<button id="htExitMission" onclick="window.ReactNativeWebView?window.ReactNativeWebView.postMessage(\'HT_EXIT_MISSION\'):parent!==window?parent.postMessage({source:\'highland-trails\',type:\'exitMission\'},\'*\'):location.href=window.__HT_SITE?\'./missions.html\':\'./\'">Exit</button>';
 
 const m1 = loadMissionBuilder(
   'missions/mission-1/Mission01_Mud_Quarry_V7_Force_Balance.html',

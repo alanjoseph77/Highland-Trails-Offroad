@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172521">
+<title>Missions | Highland Trails</title>
+<style>
+:root{color-scheme:dark;--gold:#f0be72;--ink:#101d17;--line:#819187}
+*{box-sizing:border-box}
+body{margin:0;background:#101a16;color:#f4f3eb;font:1rem/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:clamp(16px,5vw,56px)}
+header{margin-bottom:24px}
+h1{font-size:clamp(2rem,5vw,3.75rem);line-height:1.08;margin:14px 0 0}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.card{display:flex;flex-direction:column;align-items:stretch;border:1px solid #8a7450;border-radius:12px;background:#1a2a22;padding:16px}
+.card.upcoming{border-color:#59645d;background:#18221e}
+.meta{display:flex;justify-content:space-between;gap:8px;color:var(--gold);font-size:.875rem;font-weight:700}
+.upcoming .meta{color:#d1d7cf}
+h2{margin:8px 0 4px;font-size:1.2rem}
+p{margin:0;color:#d2ddd4;flex:1}
+.tags{display:flex;flex-wrap:wrap;gap:5px;list-style:none;padding:0;margin:14px 0}
+.tags li{padding:2px 8px;border:1px solid var(--line);border-radius:12px;font-size:.875rem}
+.play{display:grid;place-items:center;min-height:44px;font-weight:800;color:var(--ink);background:var(--gold);border-radius:7px;text-decoration:none}
+.play:hover{background:#ffcf87}
+a:focus-visible{outline:2px solid white;outline-offset:3px}
+</style>
+</head><body>
+<main><header><a class="back" href="./">Back to garage</a><h1>Missions</h1></header>
+<div class="grid"><article class="card">
+      <div class="meta"><span>Mission 01</span><span>Medium</span></div>
+      <h2>Mud Quarry</h2>
+      <p>Split-grip ruts, deep churned mud and a recovery pit. Read the mud, then use 4L, lockers and traction control.</p>
+      <ul class="tags"><li>Mud</li><li>4L</li><li>Lockers</li></ul>
+      <a class="play" href="mission-01.html" aria-label="Play Mud Quarry">Play</a>
+    </article>
+<article class="card">
+      <div class="meta"><span>Mission 02</span><span>Medium</span></div>
+      <h2>River Crossing</h2>
+      <p>Ford the flooded river before the water rises. Find the shallow line and keep the engine dry.</p>
+      <ul class="tags"><li>Water</li><li>Depth</li></ul>
+      <a class="play" href="mission-02.html" aria-label="Play River Crossing">Play</a>
+    </article>
+<article class="card">
+      <div class="meta"><span>Mission 03</span><span>Hard</span></div>
+      <h2>Rock Garden Crawl</h2>
+      <p>Thread the Rubicon through tight boulders with low range, lockers and careful wheel placement.</p>
+      <ul class="tags"><li>Rocks</li><li>4L</li></ul>
+      <a class="play" href="mission-03.html" aria-label="Play Rock Garden Crawl">Play</a>
+    </article>
+<article class="card">
+      <div class="meta"><span>Mission 04</span><span>Hard</span></div>
+      <h2>Night Rescue</h2>
+      <p>Find a stranded SUV deep in the dark forest and winch it back to the trail.</p>
+      <ul class="tags"><li>Night</li><li>Winch</li></ul>
+      <a class="play" href="mission-04.html" aria-label="Play Night Rescue">Play</a>
+    </article>
+<article class="card upcoming">
+      <div class="meta"><span>Mission 05</span><span>Coming soon</span></div>
+      <h2>Monsoon Ghat Climb</h2>
+      <p>Climb a slippery hill road in heavy rain without sliding back down the bends.</p>
+      <ul class="tags"><li>Rain</li><li>Hill</li></ul>
+      
+    </article></div>
+</main></body></html>

@@ -1,5 +1,5 @@
 // Adds a MISSIONS button to the garage when the game runs inside the Highland Trails app or on the website.
-// The app shell (app/index.jsx) opens the Missions screen when it receives the message; the website opens Mission 01.
+// The app shell (app/index.jsx) opens the Missions screen when it receives the message; the website opens the mission catalogue.
 window.addEventListener('load', () => {
   if (window.__HT_IN_MISSION) return; // already playing a mission
   const inApp = !!window.ReactNativeWebView || window.parent !== window;
@@ -8,7 +8,7 @@ window.addEventListener('load', () => {
 
   const openMissions = () => {
     if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage('HT_MISSIONS');
-    else if (window.__HT_SITE) location.href = 'mission-01.html';
+    else if (window.__HT_SITE) location.href = 'missions.html';
     else window.parent.postMessage({source: 'highland-trails', type: 'missions'}, '*');
   };
 

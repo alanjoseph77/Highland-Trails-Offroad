@@ -1,6 +1,7 @@
 // Builds the website (GitHub Pages, served from docs/ on main) at https://keralagames.world:
 //   docs/index.html       the full offline game (Three.js, sounds bundled in one file)
-//   docs/mission-01.html  Mission 01 · Mud Quarry
+//   docs/missions.html    mission catalogue
+//   docs/mission-*.html   playable missions
 //   docs/vehicle-gallery.html  standalone vehicle previews
 //   docs/CNAME            custom domain
 //   docs/img, favicon.ico, manifest.webmanifest, robots.txt, sitemap.xml  logo + SEO
@@ -17,7 +18,11 @@ const loadModule = file => {
   return exports;
 };
 const game = loadModule('game.generated.js').default;
-const {buildMission01} = loadModule('missions.generated.js');
+const missionBuilders = loadModule('missions.generated.js');
+const catalogue = require('../src/mission-catalogue.json').map(mission => {
+  const build = missionBuilders['buildMission' + mission.number];
+  return {...mission, build, href: build ? 'mission-' + mission.number + '.html' : null};
+});
 
 const SITE = 'https://keralagames.world/';
 const esc = t => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -27,12 +32,15 @@ const pages = {
     description: 'Drive a Jeep Rubicon or a TRX pickup through mud, rocks, rivers and mountain trails. Realistic 4x4 off-road physics with 4L, lockers and a winch. Free to play in your browser, no download.',
     heading: 'Highland Trails – realistic off-road 4x4 driving game',
   },
-  'mission-01.html': {
-    title: 'Mission 01 · Mud Quarry – Highland Trails Off-Road Game',
-    description: 'Highland Trails Mission 01: split-grip ruts, deep churned mud and a recovery pit. Use 4L, lockers and traction control to get your 4x4 through. Play free online.',
-    heading: 'Highland Trails Mission 01 – Mud Quarry off-road challenge',
-  },
 };
+for (const mission of catalogue) {
+  if (!mission.href) continue;
+  pages[mission.href] = {
+    title: 'Mission ' + mission.number + ' · ' + mission.title + ' | Highland Trails',
+    description: mission.blurb,
+    heading: 'Highland Trails Mission ' + mission.number + ' · ' + mission.title,
+  };
+}
 const head = (file, page) => {
   const url = SITE + (file === 'index.html' ? '' : file);
   const ld = {
@@ -79,15 +87,18 @@ const withSite = (html, file) => {
 };
 const docs = path.join(root, 'docs');
 fs.writeFileSync(path.join(docs, 'index.html'), withSite(game, 'index.html'));
-fs.writeFileSync(path.join(docs, 'mission-01.html'), withSite(buildMission01(game), 'mission-01.html'));
+for (const {href, build} of catalogue) {
+  if (href) fs.writeFileSync(path.join(docs, href), withSite(build(game), href));
+}
+fs.writeFileSync(path.join(docs, 'missions.html'), require('./build-mission-cards.cjs')(catalogue));
 fs.writeFileSync(path.join(docs, 'CNAME'), 'keralagames.world\n');
 fs.writeFileSync(path.join(docs, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: ' + SITE + 'sitemap.xml\n');
 const today = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(docs, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  ['', 'mission-01.html', 'privacy.html'].map((f, i) => `  <url><loc>${SITE}${f}</loc><lastmod>${today}</lastmod><priority>${i ? '0.6' : '1.0'}</priority></url>\n`).join('') + '</urlset>\n');
+  ['', 'missions.html', ...catalogue.flatMap(mission => mission.href ? [mission.href] : []), 'privacy.html'].map((f, i) => `  <url><loc>${SITE}${f}</loc><lastmod>${today}</lastmod><priority>${i ? '0.6' : '1.0'}</priority></url>\n`).join('') + '</urlset>\n');
 fs.writeFileSync(path.join(docs, 'manifest.webmanifest'), JSON.stringify({
   name: 'Highland Trails – Off-Road', short_name: 'Highland Trails', start_url: '/', display: 'fullscreen', orientation: 'landscape',
   background_color: '#101a16', theme_color: '#172521',
   icons: [{src: '/img/icon-192.png', sizes: '192x192', type: 'image/png'}, {src: '/img/icon-512.png', sizes: '512x512', type: 'image/png'}],
 }, null, 2) + '\n');
-console.log('Website written to docs/ (index.html, mission-01.html, CNAME).');
+console.log('Website and mission catalogue written to docs/.');
