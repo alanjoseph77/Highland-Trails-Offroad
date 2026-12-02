@@ -1,6 +1,10 @@
 const fs = require('fs'), path = require('path');
 const three = fs.readFileSync(path.join(path.dirname(require.resolve('three')), 'three.module.js'), 'utf8');
 let html = fs.readFileSync('src/game.html', 'utf8');
+const vehicleMarker = 'const extraVehicleBuilders = [];';
+if (html.split(vehicleMarker).length !== 2) throw Error('Expected exactly one vehicle builder marker');
+html = html.replace(vehicleMarker, () => 'const extraVehicleBuilders = [' + require('./bundle-vehicles.cjs')() + '];');
+
 const mobileTuning = fs.readFileSync(path.join(__dirname, 'mobile-tuning.js'), 'utf8');
 const missionsEntry = fs.readFileSync(path.join(__dirname, 'missions-entry.js'), 'utf8');
 const b64 = f => 'data:audio/mp3;base64,' + fs.readFileSync(path.join(__dirname, '..', 'sounds', f)).toString('base64');
