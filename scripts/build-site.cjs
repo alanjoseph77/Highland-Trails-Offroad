@@ -1,6 +1,7 @@
 // Builds the website (GitHub Pages, served from docs/ on main) at https://keralagames.world:
 //   docs/index.html       the full offline game (Three.js, sounds bundled in one file)
 //   docs/mission-01.html  Mission 01 · Mud Quarry
+//   docs/vehicle-gallery.html  standalone vehicle previews
 //   docs/CNAME            custom domain
 //   docs/img, favicon.ico, manifest.webmanifest, robots.txt, sitemap.xml  logo + SEO
 // docs/privacy.html (store privacy policy) is left untouched.
@@ -74,6 +75,14 @@ const withSite = (html, file) => {
   let out = html.replace(/<title>[^<]*<\/title>/, () => head(file, page));
   if (out === html) throw Error('Game page has no <title>');
   out = out.replace('<head>', () => '<head><script>window.__HT_SITE=true;</script>');
+  if (file === 'index.html') {
+    const startButton = '<button class="start" id="garageStart">START DRIVE ›</button>';
+    const encodedButton = startButton.replace('›', '&#x203a;');
+    const button = out.includes(startButton) ? startButton : encodedButton;
+    if (!out.includes(button)) throw Error('Game page is missing the garage start button');
+    out = out.replace(button, () => '<a href="./vehicle-gallery.html" class="gallery-link">Vehicle gallery</a>' + button);
+    out = out.replace('</head>', '<style>#garage .gallery-link{display:inline-block;padding:8px 10px;color:#f1e6cd;text-decoration:underline;font-weight:700;text-align:center}</style></head>');
+  }
   return out.replace(/<body([^>]*)>/, (m) => m + intro(page));
 };
 const docs = path.join(root, 'docs');
