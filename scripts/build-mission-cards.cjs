@@ -22,14 +22,14 @@ function buildMissionCards(missions) {
 <style>
 :root{color-scheme:dark;--gold:#f0be72;--ink:#101d17;--line:#819187}
 *{box-sizing:border-box}
-body{margin:0;background:#101a16;color:#f4f3eb;font:1rem/1.5 system-ui,sans-serif}
+body{margin:0;min-height:100vh;background-color:#101e26;background-image:linear-gradient(180deg,rgba(6,18,24,.46),rgba(6,18,24,.82)),url('img/loading-highlands.jpg');background-size:cover;background-position:center;background-attachment:fixed;background-repeat:no-repeat;color:#f4f3eb;font:1rem/1.5 system-ui,sans-serif}
 main{max-width:1100px;margin:auto;padding:clamp(16px,5vw,56px)}
 header{margin-bottom:24px}
-h1{font-size:clamp(2rem,5vw,3.75rem);line-height:1.08;margin:14px 0 0}
-.back{display:inline-flex;align-items:center;min-height:44px;color:var(--gold)}
+h1{font-size:clamp(2rem,5vw,3.75rem);line-height:1.08;margin:14px 0 0;color:#fff2d9;text-shadow:0 2px 10px rgba(0,0,0,.75)}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);text-shadow:0 1px 6px rgba(0,0,0,.75)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
-.card{display:flex;flex-direction:column;align-items:stretch;border:1px solid #8a7450;border-radius:12px;background:#1a2a22;padding:16px}
-.card.upcoming{border-color:#59645d;background:#18221e}
+.card{display:flex;flex-direction:column;align-items:stretch;border:1px solid #f0be7255;border-radius:12px;background:rgba(16,30,38,.82);backdrop-filter:blur(8px);padding:16px}
+.card.upcoming{border-color:#59645d;background:rgba(16,30,38,.72)}
 .meta{display:flex;justify-content:space-between;gap:8px;color:var(--gold);font-size:.875rem;font-weight:700}
 .upcoming .meta{color:#d1d7cf}
 h2{margin:8px 0 4px;font-size:1.2rem}
