@@ -28,7 +28,12 @@ if (matches.length !== 1) throw Error('Expected exactly one supported Three.js l
 html = html.replace(matches[0], () => replacement);
 if (dynamicLoader.test(html) || !html.includes(replacement)) throw Error('Three.js offline bundling failed');
 if (!html.includes('</body>')) throw Error('Game HTML is missing a closing body tag');
-html = html.replace('</body>', () => `<script>${mobileTuning}</script><script>${missionsEntry}</script></body>`);
+// Sreenath driver (V76): the GLB and the GLTF loader are kept as inert text until the first drive, so they
+// add nothing to start-up time. The loader uses the game's own THREE (see scripts/vendor/README.md).
+const driverGlb = fs.readFileSync(path.join(__dirname, '..', 'assets', 'driver', 'sreenath_driver.glb')).toString('base64');
+const gltfLib = fs.readFileSync(path.join(__dirname, 'vendor', 'gltf-meshopt.iife.js'), 'utf8').replace(/<\/(script)/gi, '<\\/$1');
+const driverBlock = `<script type="text/plain" id="htDriverGlb">${driverGlb}</script><script type="text/plain" id="htGltfLib">${gltfLib}</script>`;
+html = html.replace('</body>', () => `${driverBlock}<script>${mobileTuning}</script><script>${missionsEntry}</script></body>`);
 // Hermes stores a string literal as UTF-16 (2 bytes per char) if it has even one non-ASCII character, so the
 // 4.7 MB game would take ~9.3 MB in the app bundle and in memory. Escape the few symbols (·, °, —, ▶ …) so it
 // stays 1 byte per char: \uXXXX inside scripts, CSS escapes inside styles, &#x..; in markup.

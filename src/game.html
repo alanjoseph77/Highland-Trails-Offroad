@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Highland Trails V75 | Realistic Braking</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Highland Trails V76 | Driver</title><style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#222b29;color:#f4f3ed;font:14px system-ui,Arial;user-select:none;touch-action:none}canvas#world{position:fixed;inset:0;display:block;touch-action:none}button,select{font:inherit;color:#fff;background:#202725d9;border:1px solid #ffffff55;border-radius:8px;padding:9px 13px;cursor:pointer;touch-action:none}button:active,button.active{background:#b89a65;color:#181d19}#hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.panel{background:#16201ce0;border:1px solid #ffffff2c;border-radius:9px;padding:8px}#map{width:124px;height:124px;display:block;border-radius:5px}.label{font-size:10px;letter-spacing:1.4px;color:#cbb992;font-weight:800}.toolbar{pointer-events:auto;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:55vw}.mission{position:absolute;top:158px;left:12px;max-width:220px}.mission b{display:block;font-size:16px;margin:4px 0}.small{font-size:11px;color:#bdc8be}#nav{position:absolute;top:12%;left:50%;transform:translateX(-50%);text-align:center;text-shadow:0 2px 5px #000;font-weight:800}#arrow{display:block;font-size:42px;line-height:1;color:#fff3cf}#distance{font-size:15px}.bottom{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.steer,.pedals,.center{pointer-events:auto;display:flex;align-items:flex-end;gap:10px}.steer button{width:64px;height:64px;font-size:35px;font-weight:800;background:#151b18a8;border:2px solid #d7ded5aa}.pedal{width:64px;height:106px;background:linear-gradient(95deg,#7e8581,#c1c6bf 45%,#6c726e);color:#1b211e;border:2px solid #e0e3dd;box-shadow:0 3px 10px #0008;position:relative;font-size:12px;font-weight:900;display:flex;align-items:flex-end;justify-content:center;padding:8px 3px}.pedal:before{content:'';position:absolute;top:10px;bottom:26px;left:10px;right:10px;background:repeating-linear-gradient(0deg,#202823 0 8px,#929a92 8px 14px);border-radius:4px}.pedal.gas{height:145px;width:69px}.pedal.reverse{height:59px;width:48px;background:#202725d9;color:#fff}.pedal.reverse:before{display:none}.center{align-items:center;background:#101715db;border:1px solid #ffffff3a;border-radius:13px;padding:8px 12px;gap:10px}.speed{font-size:36px;font-weight:850;line-height:1}.speed small{font-size:10px;color:#b7c3b7}.tach{width:120px;height:65px}#gear{font-size:23px;color:#e4c181;font-weight:800}.center button{padding:7px;font-size:11px}#loading{position:fixed;inset:0;display:grid;place-content:center;background-color:#101e26;background-image:linear-gradient(180deg,rgba(6,18,24,.38),rgba(6,18,24,.66)),url('img/loading-highlands.jpg'),url('https://keralagames.world/img/loading-highlands.jpg');background-size:cover;background-position:center;background-repeat:no-repeat;text-align:center;z-index:10;padding:25px}#loading h1{letter-spacing:4px;font-size:clamp(24px,4vw,34px);color:#fff2d9;text-shadow:0 2px 10px rgba(0,0,0,.78);margin:0}#loading .sub{letter-spacing:4px;font-size:11px;font-weight:700;color:#e7d5b5;text-shadow:0 1px 6px rgba(0,0,0,.75);margin:5px 0 8px}#loading p{color:#e7d5b5;text-shadow:0 1px 6px rgba(0,0,0,.75);font-size:12px}#loading[hidden]{display:none}#toast{position:absolute;left:50%;top:23%;transform:translate(-50%,-50%);font-size:clamp(15px,2.5vw,22px);text-shadow:0 2px 8px #000;text-align:center;font-weight:800;white-space:nowrap}.hint{position:absolute;left:50%;bottom:105px;transform:translateX(-50%);font-size:11px;color:#eee;text-shadow:0 1px 4px #000;white-space:nowrap}#settings{position:absolute;right:12px;top:62px;pointer-events:auto;max-width:230px}#settings[hidden]{display:none}#settings label{display:block;margin:8px 0}#settings select{width:100%}.driver .hint{display:none}@media(max-width:800px),(pointer:coarse){.top{top:6px;left:6px;right:6px}.toolbar{max-width:65vw;gap:4px}.toolbar button{font-size:11px;padding:7px 8px}#map{width:82px;height:82px}.mission{top:112px;left:6px;max-width:150px;padding:6px}.mission b{font-size:12px}.small{font-size:10px}.bottom{left:8px;right:8px;bottom:8px;gap:4px}.steer,.pedals{gap:5px}.steer button{width:50px;height:52px;font-size:27px}.pedal{width:46px;height:78px}.pedal.gas{width:49px;height:105px}.pedal.reverse{width:36px;height:45px}.center{padding:5px;gap:6px}.speed{font-size:25px}.tach{width:78px;height:46px}#gear{font-size:17px}.center button{font-size:9px;padding:5px}.hint{display:none}#nav{top:13%}#arrow{font-size:31px}}@media(orientation:portrait){.mission{top:116px}.bottom{flex-wrap:wrap}.center{position:absolute;bottom:124px;left:50%;transform:translateX(-50%)}.toolbar{max-width:60vw}}
 
 /* Compact HUD with one top-left mission stack; controls never overlap the scene center. */
@@ -8457,7 +8457,7 @@ for(const [name,color] of [['Black',0x18191b],['Tan',0xb58b60],['Cognac',0x79452
 for(let [id,k] of [['tyreChoice','tyre'],['powerChoice','power'],['roofLight','light'],['roofRack','rack']])$(id).onchange=e=>{custom[vehicleIndex][k]=e.target.type==='checkbox'?e.target.checked:Number(e.target.value);applyCustom();syncCustom()};$('restoreCustom').onclick=()=>{custom[vehicleIndex]=stockCustom();applyCustom();syncCustom()};
 const specs=['4×4 · Short wheelbase · Technical trails','4×4 · Performance pickup · High-speed trails',...extraVehicleBuilders.map(vehicle=>vehicle.spec)];
 function garageSelect(i){selectVehicle(i);applyCustom();syncCustom();$('garageName').textContent=vehicleNames[vehicleIndex];$('garageSpec').textContent=specs[vehicleIndex];$('vehiclePosition').textContent=(vehicleIndex+1)+' / '+vehicleNames.length;}
-function openGarage(){if(!garageOpen&&hasDriven)saveExpedition();garageOpen=true;releaseInputs();$('hud').hidden=true;$('garage').hidden=false;garageSelect(vehicleIndex);showroom.add(car);}
+function openGarage(){driverHide();if(!garageOpen&&hasDriven)saveExpedition();garageOpen=true;releaseInputs();$('hud').hidden=true;$('garage').hidden=false;garageSelect(vehicleIndex);showroom.add(car);}
 function startDrive(forceMissionReset=false){hasDriven=true;garageOpen=false;scene.add(car);$('garage').hidden=true;$('hud').hidden=false;if($('missionCompleteModal'))$('missionCompleteModal').style.display='none';if(paused)pause();releaseInputs();if(typeof applyMissionSetup==='function')applyMissionSetup(forceMissionReset||checkpoint===0||checkpoint>=marks.length);else reset();camReady=false;if(typeof ensureAudio==='function'){ensureAudio();ensureSfxBuffers();}playEngineStart();}/* V62: un-pause via pause() so the button/toast reset */
 function cycleGarageVehicle(step){
   garageSelect((vehicleIndex+step+vehicleNames.length)%vehicleNames.length);
@@ -8843,5 +8843,134 @@ function audioTick(){
 for(const ev of ['pointerdown','pointerup','click','keydown','touchstart'])window.addEventListener(ev,ensureAudio,{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{audioTick();});
 window.addEventListener('load',()=>setTimeout(ensureAudio,50));
-window.HighlandTrails={selectVehicle,scene,renderer,camera,vehicle:car,originalJeep:originalModel,ground,surface,waterDepth,reset,get state(){return{position:pos.toArray(),speed:speed*3.6,yaw,steer,turnRate,turnRadius:Math.abs(turnRate)>.001?Math.abs(speed/turnRate):null, lateralAcceleration:speed*turnRate,driftAmount,inputs:[...keys],pitch,roll,checkpoint,low,dirty,lights:{beamMode,braking:brakeNow,reversing:reverseNow,beamIntensity:htBeams[0]?.[0]?.intensity||0,rearGlow:rearGlow.intensity,brakeEmissive:jeep?.lamps?.brakeLightMat?.emissiveIntensity||0,tailEmissive:jeep?.lamps?.taillightMat?.emissiveIntensity||0},wheels:contacts.map(w=>({front:w.front,steering:w.steer,travel:w.travel,contact:w.contact,omega:w.omega}))}},marks};let last=performance.now(),acc=0,ui=0;function frame(now){requestAnimationFrame(frame);if(document.hidden){last=now;acc=0;return}let dt=clamp((now-last)/1000,0,.05);last=now;if(garageOpen){acc=0;cockpitRead.hidden=true;audioTick();renderGarage(dt);return;}if(!paused){acc=Math.min(acc+dt,.08);while(acc>=1/60){if(!overturned){stepPhysics(1/60);careerTick();conditionTick(1/60);}else{prev.roll=roll;prev.pos.copy(pos);prev.yaw=yaw;prev.pitch=pitch;speed=0;releaseInputs();}rolloverTick(1/60);acc-=1/60}effects(dt,now/1000);jeep.updateGate(dt);if(messageTime>0){messageTime-=dt;if(messageTime<=0)$('toast').textContent=''}}else {acc=0;prev.pos.copy(pos);prev.yaw=yaw;prev.pitch=pitch;prev.roll=roll;for(const w of wheels){w.prevTravel=w.travel;w.prevSteer=w.steer;w.prevSpin=w.spinAngle;}}cameraUpdate(dt,paused?1:clamp(acc*60,0,1));animateGuest();visualTick();lightingTick(paused?0:dt);cockpitTick();audioTick();if(!mobile||Math.floor(now/100)%2===0)riverTick();trafficTick(paused?0:dt);towTick(paused?0:dt);waterFxTick(paused?0:dt);if(!paused){expeditionTick(dt);worldTick(dt);}ring.position.y=.10+Math.sin(now*.002)*.13;ui+=dt;if(ui>(mobile?.22:.16)){hud();if(target!==null){let d=dests[target];$('mission').textContent='Navigate to '+d.name;$('status').textContent=Math.round(navDistance)+' m · '+visited.size+' discovered';}ui=0}renderer.render(scene,camera)}trafficTick(0);hud();cameraUpdate(.016,1);reportProgress(100,'Ready to drive!');$('loading').hidden=true;openGarage();requestAnimationFrame(frame);
+window.HighlandTrails={selectVehicle,scene,renderer,camera,vehicle:car,originalJeep:originalModel,ground,surface,waterDepth,reset,get state(){return{position:pos.toArray(),speed:speed*3.6,yaw,steer,turnRate,turnRadius:Math.abs(turnRate)>.001?Math.abs(speed/turnRate):null, lateralAcceleration:speed*turnRate,driftAmount,inputs:[...keys],pitch,roll,checkpoint,low,dirty,lights:{beamMode,braking:brakeNow,reversing:reverseNow,beamIntensity:htBeams[0]?.[0]?.intensity||0,rearGlow:rearGlow.intensity,brakeEmissive:jeep?.lamps?.brakeLightMat?.emissiveIntensity||0,tailEmissive:jeep?.lamps?.taillightMat?.emissiveIntensity||0},wheels:contacts.map(w=>({front:w.front,steering:w.steer,travel:w.travel,contact:w.contact,omega:w.omega}))}},marks};let last=performance.now(),acc=0,ui=0;function frame(now){requestAnimationFrame(frame);if(document.hidden){last=now;acc=0;return}let dt=clamp((now-last)/1000,0,.05);last=now;if(garageOpen){acc=0;cockpitRead.hidden=true;audioTick();renderGarage(dt);return;}if(!paused){acc=Math.min(acc+dt,.08);while(acc>=1/60){if(!overturned){stepPhysics(1/60);careerTick();conditionTick(1/60);}else{prev.roll=roll;prev.pos.copy(pos);prev.yaw=yaw;prev.pitch=pitch;speed=0;releaseInputs();}rolloverTick(1/60);acc-=1/60}effects(dt,now/1000);jeep.updateGate(dt);if(messageTime>0){messageTime-=dt;if(messageTime<=0)$('toast').textContent=''}}else {acc=0;prev.pos.copy(pos);prev.yaw=yaw;prev.pitch=pitch;prev.roll=roll;for(const w of wheels){w.prevTravel=w.travel;w.prevSteer=w.steer;w.prevSpin=w.spinAngle;}}cameraUpdate(dt,paused?1:clamp(acc*60,0,1));animateGuest();visualTick();lightingTick(paused?0:dt);cockpitTick();audioTick();if(!mobile||Math.floor(now/100)%2===0)riverTick();trafficTick(paused?0:dt);towTick(paused?0:dt);waterFxTick(paused?0:dt);if(!paused){expeditionTick(dt);worldTick(dt);}ring.position.y=.10+Math.sin(now*.002)*.13;ui+=dt;if(ui>(mobile?.22:.16)){hud();if(target!==null){let d=dests[target];$('mission').textContent='Navigate to '+d.name;$('status').textContent=Math.round(navDistance)+' m · '+visited.size+' discovered';}ui=0}driverTick(dt);renderer.render(scene,camera)}/* V76 Sreenath driver. Uses only assets/driver/sreenath_driver.glb (embedded at bundle time) and its own
+   "Drive" pose. Seated from each vehicle's real steering wheel; both hands follow the wheel (CCD IK);
+   torso leans with cornering/braking, head looks into turns. Hidden in the garage and in Driver camera. */
+const driverRig={state:0,root:null,mixer:null,b:{},fit:new Map(),wheel:null,vi:-1,lean:0,pitch:0,look:0,
+  v1:new THREE.Vector3(),v2:new THREE.Vector3(),v3:new THREE.Vector3(),q1:new THREE.Quaternion(),q2:new THREE.Quaternion(),m1:new THREE.Matrix4()};
+function driverWheel(){
+  if(vehicleIndex===0)return jeep.steeringWheel||null;
+  if(!activeGuest)return null;
+  if(!activeGuest.steeringWheel){let w=null;activeGuest.root.traverse(o=>{if(!w&&o.name==='SteeringWheelAssembly')w=o});if(w)activeGuest.steeringWheel=w;}
+  return activeGuest.steeringWheel||null;
+}
+function driverInit(){
+  if(driverRig.state)return;driverRig.state=1;
+  const glb=document.getElementById('htDriverGlb'),lib=document.getElementById('htGltfLib');
+  if(!glb||!lib||typeof WebAssembly==='undefined'){driverRig.state=3;return;}
+  setTimeout(()=>{try{
+    window.__HT_THREE=THREE;if(!window.__HT_GLTF)new Function(lib.textContent)();
+    const bin=Uint8Array.from(atob(glb.textContent.trim()),c=>c.charCodeAt(0));
+    const {GLTFLoader,MeshoptDecoder}=window.__HT_GLTF;
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(bin.buffer,'',g=>{
+      const root=g.scene;root.name='SreenathDriver';
+      root.traverse(o=>{if(o.isBone)driverRig.b[o.name]=o;if(o.isMesh){o.frustumCulled=false;o.castShadow=!mobile;o.receiveShadow=true;if(o.material){o.material.envMapIntensity=.7;if(o.material.map)o.material.map.anisotropy=2;}}});
+      driverRig.mixer=new THREE.AnimationMixer(root);
+      const clip=g.animations.find(a=>a.name==='Drive')||g.animations[0];
+      if(clip){const a=driverRig.mixer.clipAction(clip);a.timeScale=.6;a.play();}
+      driverRig.mixer.setTime(0);root.updateMatrixWorld(true);
+      root.visible=false;driverRig.root=root;driverRig.state=2;
+    },e=>{driverRig.state=3;console.warn('Driver model',e)});
+  }catch(e){driverRig.state=3;console.warn('Driver model',e)}},250);
+}
+function driverHide(){if(driverRig.root)driverRig.root.visible=false;}
+/* Fit once per vehicle: put the Drive pose's hands on the wheel's grips, measured with the wheel centred. */
+function driverFit(){
+  const R=driverRig,wheel=driverWheel();R.wheel=wheel;R.vi=vehicleIndex;
+  if(!wheel){R.root.visible=false;return null;}
+  if(R.fit.has(vehicleIndex)){const f=R.fit.get(vehicleIndex);if(R.root.parent!==body)body.add(R.root);R.root.position.copy(f.pos);R.root.scale.setScalar(f.scale);return f;}
+  const keep=wheel.rotation.z;wheel.rotation.z=0;
+  if(R.root.parent!==body)body.add(R.root);
+  R.root.position.set(0,0,0);R.root.rotation.set(0,0,0);
+  body.updateMatrixWorld(true);
+  const bs=body.getWorldScale(R.v1).x||1;R.root.scale.setScalar(1/bs);
+  R.mixer.setTime(0);R.root.updateMatrixWorld(true);
+  const inv=R.m1.copy(body.matrixWorld).invert();
+  const lh=R.b.LeftHand.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv),rh=R.b.RightHand.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv);
+  const mid=lh.clone().add(rh).multiplyScalar(.5);
+  const box=new THREE.Box3().setFromObject(wheel),sz=box.getSize(new THREE.Vector3());
+  const c=wheel.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv);
+  /* wheel rim radius from its size; hands sit a touch behind and below the centre line (9-and-3 grip) */
+  const rim=Math.max(.14,Math.min(.24,Math.max(sz.x,sz.y)/2/bs-.02));
+  const spread=Math.abs(lh.x-rh.x)/2,scale=THREE.MathUtils.clamp(rim/Math.max(spread,.05),.92,1.08)/bs;
+  R.root.scale.setScalar(scale);R.root.updateMatrixWorld(true);
+  const lh2=R.b.LeftHand.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv),rh2=R.b.RightHand.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv);
+  const mid2=lh2.clone().add(rh2).multiplyScalar(.5);
+  const pos=new THREE.Vector3(c.x-mid2.x,c.y-.03-mid2.y,c.z-.07-mid2.z);
+  R.root.position.copy(pos);R.root.updateMatrixWorld(true);
+  /* grip targets stored in the wheel's own frame, so they turn with the wheel */
+  wheel.updateMatrixWorld(true);const wInv=new THREE.Matrix4().copy(wheel.matrixWorld).invert();
+  const gl=R.b.LeftHand.getWorldPosition(new THREE.Vector3()).applyMatrix4(wInv),gr=R.b.RightHand.getWorldPosition(new THREE.Vector3()).applyMatrix4(wInv);
+  /* 9-and-3 grip: wrists on the rim's sides (in the wheel's own frame), keeping the pose's depth behind the rim */
+  const rimW=rim*bs/Math.max(wheel.getWorldScale(new THREE.Vector3()).x,1e-3);
+  gl.x=Math.sign(gl.x||1)*rimW;gl.y=-.02*bs;gr.x=Math.sign(gr.x||-1)*rimW;gr.y=-.02*bs;const gz=(gl.z+gr.z)/2;gl.z=gz;gr.z=gz;
+  /* Seat him ON the cushion (the Drive pose alone sank the hips 3-12 cm into the seat), keep the hands' grips,
+     then plant both feet forward in the footwell on this cabin's floor (knees bend like a real driving position). */
+  const shell=vehicleIndex===0?originalModel:activeGuest&&activeGuest.root,ray=new THREE.Raycaster();
+  const meshes=[];if(shell)shell.traverse(o=>{if(o.isMesh&&o.visible&&!o.isSkinnedMesh)meshes.push(o)});
+  const bodyDown=new THREE.Vector3(0,-1,0).transformDirection(body.matrixWorld);
+  const castY=(lx,ly,lz,lo,hi)=>{ray.set(new THREE.Vector3(lx,ly,lz).applyMatrix4(body.matrixWorld),bodyDown);ray.far=2.5;
+    for(const h of ray.intersectObjects(meshes,false)){const y=h.point.clone().applyMatrix4(inv).y;if(y<hi&&y>lo)return y;}return null;};
+  const hipL=R.b.Hips.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv);
+  const seats=[-.36,-.42].map(dz=>castY(c.x,c.y+.9,c.z+dz,c.y-.6,c.y-.12)).filter(v=>v!==null);
+  if(seats.length){const seatY=Math.max(...seats),lift=THREE.MathUtils.clamp(seatY+.075-hipL.y,-.05,.2);pos.y+=lift;R.root.position.copy(pos);R.root.updateMatrixWorld(true);}
+  const hipW=R.b.Hips.getWorldPosition(new THREE.Vector3()),hipB=hipW.clone().applyMatrix4(inv),feet=[];
+  const footZ=Math.min(hipB.z+.72,c.z+.38),ankle=.09*scale*bs;
+  for(const [foot,knee,thigh] of [[R.b.LeftFoot,R.b.LeftLeg,R.b.LeftUpLeg],[R.b.RightFoot,R.b.RightLeg,R.b.RightUpLeg]]){
+    if(!foot||!knee||!thigh)continue;
+    const fb=foot.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv),fx=hipB.x+(fb.x-hipB.x)*1.15;
+    let floor=castY(fx,hipB.y,footZ,hipB.y-.7,hipB.y-.1);if(floor===null)floor=castY(fx,hipB.y,footZ-.15,hipB.y-.7,hipB.y-.1);if(floor===null)floor=hipB.y-.27;
+    feet.push({foot,knee,thigh,t:new THREE.Vector3(fx,floor+ankle,footZ),floor});
+  }
+  wheel.rotation.z=keep;
+  const f={pos,scale,gl,gr,feet};R.fit.set(vehicleIndex,f);return f;
+}
+/* Two-bone IK (hip-knee-ankle / shoulder-elbow-wrist): exact reach, the middle joint bends toward `pole`. */
+function driverReach(upper,lower,end,target,pole){
+  const R=driverRig,V=THREE.Vector3;
+  const A=upper.getWorldPosition(new V()),B=lower.getWorldPosition(new V()),C=end.getWorldPosition(new V());
+  const la=A.distanceTo(B),lb=B.distanceTo(C);
+  const toT=target.clone().sub(A);let d=toT.length();if(d<1e-4)return;
+  d=Math.min(d,(la+lb)*.999);d=Math.max(d,Math.abs(la-lb)*1.001);
+  const dir=toT.normalize();
+  let perp=pole.clone().sub(dir.clone().multiplyScalar(pole.dot(dir)));if(perp.lengthSq()<1e-8)perp=new V(0,1,0).cross(dir);perp.normalize();
+  const cosA=(la*la+d*d-lb*lb)/(2*la*d),sinA=Math.sqrt(Math.max(0,1-cosA*cosA));
+  const knee=A.clone().add(dir.clone().multiplyScalar(cosA*la)).add(perp.multiplyScalar(sinA*la));
+  const rot=(bone,from,to)=>{const f=from.normalize(),t=to.normalize();if(f.dot(t)>.99999)return;
+    const q=R.q1.setFromUnitVectors(f,t);bone.parent.getWorldQuaternion(R.q2);
+    bone.quaternion.premultiply(R.q2.clone().invert().multiply(q).multiply(R.q2));bone.updateMatrixWorld(true);};
+  rot(upper,B.clone().sub(A),knee.clone().sub(A));
+  const B2=lower.getWorldPosition(new V()),C2=end.getWorldPosition(new V());
+  rot(lower,C2.sub(B2),A.clone().add(dir.clone().multiplyScalar(d)).sub(B2));
+}
+function driverTick(dt){
+  const R=driverRig;
+  if(R.state===0&&hasDriven)driverInit();
+  if(R.state!==2)return;
+  const show=!garageOpen&&mode!==2;
+  if(!show){R.root.visible=false;return;}
+  if(R.vi!==vehicleIndex||R.wheel!==driverWheel()||!R.root.parent)if(!driverFit())return;
+  const f=R.fit.get(vehicleIndex);if(!f||!R.wheel)return;
+  R.root.visible=true;
+  R.mixer.update(paused?0:dt);
+  /* body motion: lean out of the corner, pitch on braking/acceleration, look into the turn */
+  const lat=THREE.MathUtils.clamp(speed*turnRate/9.81,-1,1),k=1-Math.exp(-dt*6);
+  const acc=THREE.MathUtils.clamp((speed-(R.lastV??speed))/Math.max(dt,1e-3)/9.81,-1,1);R.lastV=speed;
+  R.lean+=(-lat*.16-R.lean)*k;R.pitch+=(-acc*.10-R.pitch)*k;R.look+=(steer*.32-R.look)*(1-Math.exp(-dt*4));
+  const sp=R.b.Spine1||R.b.Spine;if(sp){sp.rotateZ(R.lean*.6);sp.rotateX(R.pitch);}
+  const sp2=R.b.Spine2;if(sp2)sp2.rotateZ(R.lean*.4);
+  if(R.b.Neck)R.b.Neck.rotateY(R.look*.6);if(R.b.Head){R.b.Head.rotateY(R.look*.4);R.b.Head.rotateZ(-R.lean*.5);}
+  R.root.updateMatrixWorld(true);
+  const fwd=new THREE.Vector3(0,0,1).transformDirection(body.matrixWorld),up=new THREE.Vector3(0,1,0).transformDirection(body.matrixWorld),side=new THREE.Vector3(1,0,0).transformDirection(body.matrixWorld);
+  const kneePole=fwd.clone().add(up.clone().multiplyScalar(.6));
+  for(const ft of f.feet)driverReach(ft.thigh,ft.knee,ft.foot,ft.t.clone().applyMatrix4(body.matrixWorld),kneePole);
+  /* hands stay on the wheel's grips as it turns */
+  R.wheel.updateMatrixWorld(true);
+  const tl=f.gl.clone().applyMatrix4(R.wheel.matrixWorld),tr=f.gr.clone().applyMatrix4(R.wheel.matrixWorld);
+  /* elbows hang down and slightly out */
+  if(R.b.LeftArm&&R.b.LeftForeArm&&R.b.LeftHand)driverReach(R.b.LeftArm,R.b.LeftForeArm,R.b.LeftHand,tl,up.clone().multiplyScalar(-1).add(side.clone().multiplyScalar(.5)));
+  if(R.b.RightArm&&R.b.RightForeArm&&R.b.RightHand)driverReach(R.b.RightArm,R.b.RightForeArm,R.b.RightHand,tr,up.clone().multiplyScalar(-1).add(side.clone().multiplyScalar(-.5)));
+  const turn=R.wheel.rotation.z;for(const h of [R.b.LeftHand,R.b.RightHand])if(h)h.rotateZ(turn*.5);
+}
+trafficTick(0);hud();cameraUpdate(.016,1);reportProgress(100,'Ready to drive!');$('loading').hidden=true;openGarage();requestAnimationFrame(frame);
 </script><script>window.addEventListener('error',e=>{const t=document.getElementById('loadText');if(!document.getElementById('loading').hidden)t.textContent='Could not initialize: '+(e.message||'Check WebGL and internet connection.')});setTimeout(()=>{if(!document.getElementById('loading').hidden)document.getElementById('loadText').textContent='Still loading. Check internet access to the Three.js CDN and browser WebGL support.'},25000);</script></body></html>
