@@ -84,14 +84,14 @@ export default function Game() {
       for (let i = 0; i < dataUrl.length; i += chunkSize) {
         const chunk = dataUrl.slice(i, i + chunkSize);
         const done = i + chunkSize >= dataUrl.length;
-        queue.push(`window.__htSoundChunk&&window.__htSoundChunk(${JSON.stringify(name)},${JSON.stringify(chunk)},${done});true;`);
+        queue.push(`${target}(W.__htSoundChunk||window.__htSoundChunk)?.(${JSON.stringify(name)},${JSON.stringify(chunk)},${done});true;`);
       }
     }
     let idx = 0;
     const timer = setInterval(() => {
       if (cancelled || idx >= queue.length) { clearInterval(timer); return; }
       game.current?.injectJavaScript(queue[idx++]);
-    }, 60);
+    }, 20);
     return () => { cancelled = true; clearInterval(timer); };
   }, [ready, key]);
 

@@ -88,6 +88,10 @@ const withSite = (html, file) => {
 const docs = path.join(root, 'docs');
 fs.mkdirSync(path.join(docs, 'img'), {recursive: true});
 fs.copyFileSync(path.join(root, 'assets', 'loading-highlands.jpg'), path.join(docs, 'img', 'loading-highlands.jpg'));
+fs.mkdirSync(path.join(docs, 'sounds'), {recursive: true});
+for (const f of fs.readdirSync(path.join(root, 'sounds'))) {
+  if (f.endsWith('.mp3')) fs.copyFileSync(path.join(root, 'sounds', f), path.join(docs, 'sounds', f));
+}
 fs.writeFileSync(path.join(docs, 'index.html'), withSite(game, 'index.html'));
 for (const {href, build} of catalogue) {
   if (href) fs.writeFileSync(path.join(docs, href), withSite(build(game), href));

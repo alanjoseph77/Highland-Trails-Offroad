@@ -10292,7 +10292,7 @@ for(let [id,k] of [['tyreChoice','tyre'],['powerChoice','power'],['roofLight','l
 const specs=['4\u00d74 \u00b7 Short wheelbase \u00b7 Technical trails','4\u00d74 \u00b7 Performance pickup \u00b7 High-speed trails',...extraVehicleBuilders.map(vehicle=>vehicle.spec)];
 function garageSelect(i){selectVehicle(i);applyCustom();syncCustom();$('garageName').textContent=vehicleNames[vehicleIndex];$('garageSpec').textContent=specs[vehicleIndex];$('vehiclePosition').textContent=(vehicleIndex+1)+' / '+vehicleNames.length;}
 function openGarage(){if(!garageOpen&&hasDriven)saveExpedition();garageOpen=true;releaseInputs();$('hud').hidden=true;$('garage').hidden=false;garageSelect(vehicleIndex);showroom.add(car);}
-function startDrive(forceMissionReset=false){hasDriven=true;garageOpen=false;scene.add(car);$('garage').hidden=true;$('hud').hidden=false;if($('missionCompleteModal'))$('missionCompleteModal').style.display='none';if(paused)pause();releaseInputs();if(typeof applyMissionSetup==='function')applyMissionSetup(forceMissionReset||checkpoint===0||checkpoint>=marks.length);else reset();camReady=false;playEngineStart();}/* V62: un-pause via pause() so the button/toast reset */
+function startDrive(forceMissionReset=false){hasDriven=true;garageOpen=false;scene.add(car);$('garage').hidden=true;$('hud').hidden=false;if($('missionCompleteModal'))$('missionCompleteModal').style.display='none';if(paused)pause();releaseInputs();if(typeof applyMissionSetup==='function')applyMissionSetup(forceMissionReset||checkpoint===0||checkpoint>=marks.length);else reset();camReady=false;if(typeof ensureAudio==='function'){ensureAudio();ensureSfxBuffers();}playEngineStart();}/* V62: un-pause via pause() so the button/toast reset */
 function cycleGarageVehicle(step){
   garageSelect((vehicleIndex+step+vehicleNames.length)%vehicleNames.length);
 }
@@ -10562,7 +10562,7 @@ function openMissions(){
 $('missionsClose').onclick=()=>{missionsModal.style.display='none';if(!garageOpen&&!missionPaused&&paused)pause();};
 const missionsBtn=document.createElement('button');missionsBtn.textContent='Missions';missionsBtn.className='ht-sec';missionsBtn.onclick=openMissions;document.querySelector('.toolbar').appendChild(missionsBtn);if($('garageMissionBtn'))$('garageMissionBtn').onclick=openMissions;
 const menu=document.createElement('div');menu.style.cssText='position:fixed;inset:0;z-index:30;background:linear-gradient(100deg,#101a18f5,#172520d9);display:none;align-items:center;justify-content:center;color:#eee';menu.innerHTML='<section style="max-width:420px;padding:24px"><small>HIGHLAND TRAILS / EXPEDITION</small><h1 style="font-size:36px">The wilderness awaits.</h1><p id="menuCareer"></p><div style="display:flex;flex-wrap:wrap;gap:8px"><button id="menuPlay">Continue driving</button><button id="menuMissions">Missions</button><button id="menuGarage">Workshop</button><button id="menuMap">World map</button><button id="menuSettings">Settings</button></div></section>';document.body.appendChild(menu);const menuBtn=document.createElement('button');menuBtn.textContent='Menu';document.querySelector('.toolbar').appendChild(menuBtn);menuBtn.onclick=()=>{if(!paused)pause();$('menuCareer').textContent=career.cash+' credits \u00b7 '+career.done+' expeditions';menu.style.display='flex'};$('menuPlay').onclick=()=>{menu.style.display='none';if(paused)pause()};$('menuMissions').onclick=()=>{menu.style.display='none';openMissions();};$('menuGarage').onclick=()=>{menu.style.display='none';openGarage()};$('menuMap').onclick=()=>{menu.style.display='none';if(paused)pause();openWorld()};$('menuSettings').onclick=()=>{menu.style.display='none';if(paused)pause();$('settings').hidden=false;};(()=>{const st=$('settings');if(!st||$('settingsClose'))return;const x=document.createElement('button');x.type='button';x.id='settingsClose';x.textContent='\u2715  CLOSE SETTINGS';x.onclick=ev=>{ev.stopPropagation();st.hidden=true;};st.prepend(x);const cs=document.createElement('style');cs.textContent='#settingsClose{display:block;width:100%;margin:0 0 8px;min-height:40px;position:sticky;top:-1px;z-index:3;font-weight:900;letter-spacing:.6px;background:#2a3d37!important;border:1px solid #f0be72!important;color:#f0be72!important}#settings{max-height:calc(100vh - 140px);overflow-y:auto;overscroll-behavior:contain}';document.head.appendChild(cs);document.addEventListener('pointerdown',ev=>{if(st.hidden)return;const t=ev.target;if(st.contains(t)||(t.closest&&t.closest('#opts,#menuSettings')))return;st.hidden=true;},true);})();/* V62: map takes over the menu's pause, so closing the map resumes driving */
-let hasDriven=false,expeditionClock=0;function saveExpedition(){if(garageOpen||!hasDriven)return;try{localStorage.setItem('ht-expedition',JSON.stringify({v:vehicleIndex,m:activeMission,x:pos.x,z:pos.z,yaw,weather:weather.value,target,low,checkpoint,freeDrive,safe:lastSafe.toArray(),safeYaw:lastSafeYaw,dayHour,beamMode,autoDay:$('autoDay').checked}))}catch{}}const resumeBtn=document.createElement('button');resumeBtn.textContent='Resume saved expedition';$('garageStart').after(resumeBtn);resumeBtn.onclick=()=>{try{let a=JSON.parse(localStorage.getItem('ht-expedition'));if(!a||![a.x,a.z,a.yaw].every(Number.isFinite)||Math.abs(a.x)>480||Math.abs(a.z)>480||!validVehicle(a.v))return;activeMission=Number.isInteger(a.m)&&missions[a.m]?a.m:0;marks=[...missions[activeMission].marks];if(window.HighlandTrails)window.HighlandTrails.marks=marks;garageSelect(a.v);garageOpen=false;hasDriven=true;scene.add(car);$('garage').hidden=true;$('hud').hidden=false;if(paused)pause();releaseInputs();reset(V(a.x,ground(a.x,a.z)+CH,a.z),a.yaw);camReady=false;playEngineStart();low=!!a.low;checkpoint=Number.isInteger(a.checkpoint)?clamp(a.checkpoint,0,marks.length):0;freeDrive=!!a.freeDrive;if(Array.isArray(a.safe)&&a.safe.length===3&&a.safe.every(Number.isFinite)&&Math.abs(a.safe[0])<HALF&&Math.abs(a.safe[2])<HALF){lastSafe.fromArray(a.safe);lastSafeYaw=Number.isFinite(a.safeYaw)?a.safeYaw:0;}dayHour=Number.isFinite(a.dayHour)?clamp(a.dayHour,0,24):14;beamMode=[0,1,2].includes(a.beamMode)?a.beamMode:0;lightControl.textContent=['Headlights off','Low beam','High beam'][beamMode];$('autoDay').checked=!!a.autoDay;updateMarker();if(['clear','fog','rain','night'].includes(a.weather)){weather.value=a.weather;weather.onchange()}target=Number.isInteger(a.target)&&dests[a.target]?a.target:null;updateNav()}catch{}};window.addEventListener('pagehide',saveExpedition);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveExpedition()});function expeditionTick(dt){expeditionClock+=dt;if(expeditionClock>5){expeditionClock=0;saveExpedition()}}
+let hasDriven=false,expeditionClock=0;function saveExpedition(){if(garageOpen||!hasDriven)return;try{localStorage.setItem('ht-expedition',JSON.stringify({v:vehicleIndex,m:activeMission,x:pos.x,z:pos.z,yaw,weather:weather.value,target,low,checkpoint,freeDrive,safe:lastSafe.toArray(),safeYaw:lastSafeYaw,dayHour,beamMode,autoDay:$('autoDay').checked}))}catch{}}const resumeBtn=document.createElement('button');resumeBtn.textContent='Resume saved expedition';$('garageStart').after(resumeBtn);resumeBtn.onclick=()=>{try{let a=JSON.parse(localStorage.getItem('ht-expedition'));if(!a||![a.x,a.z,a.yaw].every(Number.isFinite)||Math.abs(a.x)>480||Math.abs(a.z)>480||!validVehicle(a.v))return;activeMission=Number.isInteger(a.m)&&missions[a.m]?a.m:0;marks=[...missions[activeMission].marks];if(window.HighlandTrails)window.HighlandTrails.marks=marks;garageSelect(a.v);garageOpen=false;hasDriven=true;scene.add(car);$('garage').hidden=true;$('hud').hidden=false;if(paused)pause();releaseInputs();reset(V(a.x,ground(a.x,a.z)+CH,a.z),a.yaw);camReady=false;if(typeof ensureAudio==='function'){ensureAudio();ensureSfxBuffers();}playEngineStart();low=!!a.low;checkpoint=Number.isInteger(a.checkpoint)?clamp(a.checkpoint,0,marks.length):0;freeDrive=!!a.freeDrive;if(Array.isArray(a.safe)&&a.safe.length===3&&a.safe.every(Number.isFinite)&&Math.abs(a.safe[0])<HALF&&Math.abs(a.safe[2])<HALF){lastSafe.fromArray(a.safe);lastSafeYaw=Number.isFinite(a.safeYaw)?a.safeYaw:0;}dayHour=Number.isFinite(a.dayHour)?clamp(a.dayHour,0,24):14;beamMode=[0,1,2].includes(a.beamMode)?a.beamMode:0;lightControl.textContent=['Headlights off','Low beam','High beam'][beamMode];$('autoDay').checked=!!a.autoDay;updateMarker();if(['clear','fog','rain','night'].includes(a.weather)){weather.value=a.weather;weather.onchange()}target=Number.isInteger(a.target)&&dests[a.target]?a.target:null;updateNav()}catch{}};window.addEventListener('pagehide',saveExpedition);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveExpedition()});function expeditionTick(dt){expeditionClock+=dt;if(expeditionClock>5){expeditionClock=0;saveExpedition()}}
 const soundBox=document.createElement('label');soundBox.innerHTML='<input type="checkbox" id="soundOn" checked> Engine &amp; terrain sound';$('settings').appendChild(soundBox);
 const musicBox=document.createElement('label');musicBox.innerHTML='<input type="checkbox" id="musicOn" checked> Garage music';$('settings').appendChild(musicBox);
 const privacyBtn=document.createElement('button');privacyBtn.textContent='Privacy Policy';privacyBtn.onclick=()=>{privacyModal.style.display='grid';};$('settings').appendChild(privacyBtn);
@@ -10573,11 +10573,11 @@ let soundLoading=false,soundEnabled=true,musicEnabled=true,lastBrakeSfx=0,prevWa
 try{soundEnabled=localStorage.getItem('ht-sound')!=='0';musicEnabled=localStorage.getItem('ht-music')!=='0';}catch{}$('soundOn').checked=soundEnabled;$('musicOn').checked=musicEnabled;
 $('soundOn').onchange=()=>{soundEnabled=$('soundOn').checked;try{localStorage.setItem('ht-sound',soundEnabled?'1':'0')}catch{};};
 $('musicOn').onchange=()=>{musicEnabled=$('musicOn').checked;try{localStorage.setItem('ht-music',musicEnabled?'1':'0')}catch{};};
-const standaloneAudio=!window.ReactNativeWebView&&window.parent===window&&location.protocol.startsWith('http');
+const standaloneAudio=!window.ReactNativeWebView&&location.protocol.startsWith('http');
 const fallbackSounds={music:'./sounds/alex-morgan-car-car-music-545487.mp3',start:'./sounds/-car-engine-start-44357.mp3',rev:'./sounds/engine-start-and-rev-28544.mp3',gravel:'./sounds/freesound_community-gravel-road-6747.mp3',mud:'./sounds/freesound_community-squelch-106250.mp3',brake:'./sounds/universfield-car-braking-153305.mp3',water:'./sounds/universfield-water-splash-199583.mp3'};
-const getSoundUrl=k=>window.__HT_SOUNDS?.[k]||(standaloneAudio?fallbackSounds[k]:'');
-const bgMusic=window.__htBgMusic||(()=>{const src=getSoundUrl('music'),a=src?new Audio(src):new Audio();a.loop=true;a.volume=musicEnabled?0.42:0;return a;})();
-window.__htUnlockMusic=()=>{window.__htMusicActive=musicEnabled&&garageOpen;if(window.__htMusicActive&&bgMusic.src&&!document.hidden&&bgMusic.paused)bgMusic.play().catch(()=>{});};
+const getSoundUrl=k=>(window.__HT_SITE?fallbackSounds[k]:window.__HT_SOUNDS?.[k])||(standaloneAudio?fallbackSounds[k]:'');
+const bgMusic=window.__htBgMusic||new Audio();bgMusic.loop=true;if(!bgMusic.src){const src=getSoundUrl('music');if(src)bgMusic.src=src;}bgMusic.volume=musicEnabled?0.42:0;
+window.__htUnlockMusic=()=>{window.__htMusicActive=musicEnabled&&garageOpen;if(!bgMusic.src){const src=getSoundUrl('music');if(src)bgMusic.src=src;}if(window.__htMusicActive&&bgMusic.src&&!document.hidden&&bgMusic.paused)bgMusic.play().catch(()=>{});};
 window.__htUnlockMusic();
 async function loadSoundBuf(url){
   if(!url)throw new Error('no sound url');
@@ -10586,7 +10586,7 @@ async function loadSoundBuf(url){
     const bin=atob(url.split(',')[1]),u8=new Uint8Array(bin.length);
     for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
     ab=u8.buffer;
-  }else{const r=await fetch(url);ab=await r.arrayBuffer();}
+  }else{const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);ab=await r.arrayBuffer();}
   return audioCtx.decodeAudioData(ab);
 }
 function makeLoop(buf,start=0,end=0){
@@ -10596,22 +10596,22 @@ function makeLoop(buf,start=0,end=0){
   if(end>start){s.loopStart=start;s.loopEnd=end;}
   s.connect(g);s.start(0,start);return {s,g};
 }
-const decodedSounds=new Set();
+const decodedSounds=new Map();
 function decodeSoundKey(k){
-  const url=getSoundUrl(k);if(!url||!audioCtx||decodedSounds.has(k))return;
-  decodedSounds.add(k);
+  const url=getSoundUrl(k);if(!url||!audioCtx||decodedSounds.get(k)===url)return;
+  decodedSounds.set(k,url);
   loadSoundBuf(url).then(b=>{
     if(k==='start'){startBuf=b;if(!garageOpen&&hasDriven&&soundEnabled)playEngineStart();}
-    else if(k==='rev'){revBuf=b;const l=makeLoop(b,b.duration*0.5,Math.max(b.duration*0.52,b.duration*0.96));if(l){revSrc=l.s;revGain=l.g;}}
-    else if(k==='gravel'){gravelBuf=b;const l=makeLoop(b);if(l){gravelSrc=l.s;gravelGain=l.g;}}
-    else if(k==='mud'){mudBuf=b;const l=makeLoop(b);if(l){mudSrc=l.s;mudGain=l.g;}}
-    else if(k==='water'){waterBuf=b;const l=makeLoop(b);if(l){waterSrc=l.s;waterGain=l.g;}}
+    else if(k==='rev'){revBuf=b;if(revSrc){try{revSrc.stop()}catch{}}const l=makeLoop(b,b.duration*0.5,Math.max(b.duration*0.52,b.duration*0.96));if(l){revSrc=l.s;revGain=l.g;}}
+    else if(k==='gravel'){gravelBuf=b;if(gravelSrc){try{gravelSrc.stop()}catch{}}const l=makeLoop(b);if(l){gravelSrc=l.s;gravelGain=l.g;}}
+    else if(k==='mud'){mudBuf=b;if(mudSrc){try{mudSrc.stop()}catch{}}const l=makeLoop(b);if(l){mudSrc=l.s;mudGain=l.g;}}
+    else if(k==='water'){waterBuf=b;if(waterSrc){try{waterSrc.stop()}catch{}}const l=makeLoop(b);if(l){waterSrc=l.s;waterGain=l.g;}}
     else if(k==='brake'){brakeBuf=b;}
-  }).catch(()=>{decodedSounds.delete(k);});
+  }).catch(()=>{if(decodedSounds.get(k)===url)decodedSounds.delete(k);});
 }
 window.__htOnSoundReady=(k,url)=>{
   if(k==='music'){if(!bgMusic.src||!bgMusic.src.startsWith('data:')){bgMusic.src=url;window.__htUnlockMusic?.();}}
-  else if(audioCtx&&(k==='start'||!garageOpen))decodeSoundKey(k);
+  else if(audioCtx)decodeSoundKey(k);
 };
 function ensureSfxBuffers(){
   if(!audioCtx)return;
