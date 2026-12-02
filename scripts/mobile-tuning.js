@@ -24,6 +24,22 @@ window.addEventListener('load', () => {
     garage.appendChild(customize);
   }
 
+  // Touch targets: on phones the HUD buttons were ~30 px tall and the P/R/D gears 25 px, too small for thumbs
+  // (guideline ~44 px). Added before the early returns below (HighlandTrails may not exist yet at 'load'); !important beats the compact layout.
+  const touchStyle = document.createElement('style');
+  touchStyle.textContent = '@media (pointer:coarse){' +
+    '#hud .toolbar button{min-height:42px!important;min-width:56px!important;padding:6px 13px!important;font-size:13px!important;border-radius:10px!important}' +
+    '#hud .center button{min-height:44px!important;min-width:84px!important;padding:6px 15px!important;font-size:13px!important}' +
+    '#hud .shift-labels{gap:8px!important}#hud .shift-labels button{width:38px!important;height:34px!important;font-size:14px!important;font-weight:800!important}' +
+    '#hud .shift-track{width:22px!important}#hud .shift-knob{height:28px!important}#hud .shift-knob[data-mode="R"]{top:calc(50% - 14px)!important}#hud .shift-knob[data-mode="D"]{top:calc(100% - 31px)!important}' +
+    '#htMainBar button{min-height:40px!important;min-width:64px!important;font-size:12px!important;padding:6px 11px!important}' +
+    '#htExitMission{min-height:40px!important;min-width:58px!important;font-size:13px!important;padding:6px 12px!important}' +
+    '#settings button,#settings select{min-height:40px!important;font-size:13px!important}#settings input[type=checkbox]{width:22px;height:22px}' +
+    '#missionCompleteModal button{min-height:46px!important;font-size:14px!important}' +
+    '#recoverOverlay{min-height:48px!important;font-size:15px!important}' +
+    '}';
+  document.head.appendChild(touchStyle);
+
   const isMobileTouch = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && Math.min(window.innerWidth, window.innerHeight) <= 900);
   if (!isMobileTouch) return;
 

@@ -24,6 +24,7 @@ const GameViewport = forwardRef(function GameViewport({html, onReady, onError, o
     else if (msg.startsWith('HT_ERROR')) onError(msg.slice(9) || 'The 3D scene could not initialize.');
     else if (msg === 'HT_MISSIONS') onMessage?.('missions');
     else if (msg === 'HT_EXIT_MISSION') onMessage?.('exitMission');
+    else if (msg.startsWith('HT_NEXT_MISSION:')) onMessage?.('nextMission:' + msg.slice(16));
   }} injectedJavaScriptBeforeContentLoaded={bridge}/>;
 });
 

@@ -121,6 +121,7 @@ export default function Game() {
   const onGameMessage = message => {
     if (message === 'missions') openMissions();
     if (message === 'exitMission') exitMission();
+    if (message.startsWith('nextMission:') && missionById(message.slice(12))) playMission(message.slice(12));
   };
 
   const content = error ? <>

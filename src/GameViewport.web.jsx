@@ -14,6 +14,7 @@ const GameViewport = forwardRef(function GameViewport({html, onReady, onError, o
       if (event.data.type === 'progress') onProgress?.(Number(event.data.pct) || 0, event.data.label || '');
       if (event.data.type === 'error') onError();
       if (event.data.type === 'missions' || event.data.type === 'exitMission') onMessage?.(event.data.type);
+      if (event.data.type === 'nextMission' && event.data.id) onMessage?.('nextMission:' + event.data.id);
     };
     window.addEventListener('message', receive);
     window.addEventListener('pointerdown', unlock, {capture: true, passive: true});

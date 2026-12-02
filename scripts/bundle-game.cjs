@@ -44,6 +44,16 @@ fs.writeFileSync('src/sounds.generated.js', 'export default ' + JSON.stringify(s
 // Missions run on top of the same offline game build (the app applies each mission at runtime), so
 // only the mission's own page patches are packaged here instead of extra copies of the game.
 // Injected engine code is stored as text because Hermes cannot toString().
+// Each built mission page learns its own id and the next playable mission (for the NEXT MISSION button).
+const PLAYABLE = ['mission01', 'mission02', 'mission03', 'mission04'];
+const catalogueAll = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'mission-catalogue.json'), 'utf8'));
+function missionInfoScript(outFnName) {
+  const id = 'mission' + outFnName.slice(-2);
+  const order = catalogueAll.filter(m => PLAYABLE.includes(m.id));
+  const next = order[order.findIndex(m => m.id === id) + 1];
+  return '<script>window.__HT_MISSION_ID=' + JSON.stringify(id) + ';window.__HT_NEXT_MISSION=' +
+    JSON.stringify(next ? {id: next.id, number: next.number, title: next.title} : null) + ';</script>';
+}
 function loadMissionBuilder(relPath, makeStart, toolStart, toolEnd, injectExpr, makeFnName, injectName, outFnName) {
   const src = fs.readFileSync(path.join(__dirname, '..', relPath), 'utf8');
   const script = (src.match(/<script>([\s\S]*?)<\/script>/) || [])[1];
@@ -60,7 +70,8 @@ function loadMissionBuilder(relPath, makeStart, toolStart, toolEnd, injectExpr, 
   makeSrc = makeSrc.replace(makeStart, 'function ' + makeFnName + '(s){').replace(injectExpr, injectName);
   return 'const ' + injectName + ' = ' + JSON.stringify(injected) + ';\n' +
     makeSrc + '\n' +
-    'export function ' + outFnName + '(gameHtml) {\n  const page = ' + makeFnName + '(gameHtml);\n  const at = page.lastIndexOf(\'</body>\');\n  return at < 0 ? page + EXIT_BTN : page.slice(0, at) + EXIT_BTN + page.slice(at);\n}\n';
+    'const INFO_' + outFnName.slice(-2) + ' = ' + JSON.stringify(missionInfoScript(outFnName)) + ';\n' +
+    'export function ' + outFnName + '(gameHtml) {\n  const page = ' + makeFnName + '(gameHtml);\n  const extra = EXIT_BTN + INFO_' + outFnName.slice(-2) + ';\n  const at = page.lastIndexOf(\'</body>\');\n  return at < 0 ? page + extra : page.slice(0, at) + extra + page.slice(at);\n}\n';
 }
 
 const exitButton = '<style>#htExitMission{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(96px,calc(env(safe-area-inset-left) + 82px));z-index:30;font:700 10px system-ui;padding:5px 8px;opacity:.9;border-radius:7px;border:1px solid #ffffff45;background:#101a1ce0;color:#f1e6cd}</style>' +
