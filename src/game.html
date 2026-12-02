@@ -6646,6 +6646,7 @@ function createOriginalTRX(){
                 podLens.rotation.x = 0.06;
                 buildGroups.step8_completeTrim.add(registerFrontPart(podLens, `Auxiliary Yellow LED Light Pod #${pIdx + 1}`));
             });
+            return {headlightLED, taillightLED, brakeLightLED, amberLED};
         }
 
         // =========================================================================
@@ -7992,12 +7993,14 @@ function createOriginalTRX(){
             ];
             rearSeatGroup.add(new THREE.Mesh(createSolidLoft(rBackSections, true), seatLeather));
 
-            [-0.69, 0.69].forEach(xRb => {
-                const rbCurve = new THREE.CatmullRomCurve3([
-                    new THREE.Vector3(xBelt * 0.42, 0.98, -0.74)
+            for (const side of [-1, 1]) {
+                const beltCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(side * 0.69, 1.48, -0.88),
+                    new THREE.Vector3(side * 0.48, 1.22, -0.79),
+                    new THREE.Vector3(side * 0.29, 0.98, -0.74)
                 ]);
                 rearSeatGroup.add(new THREE.Mesh(new THREE.TubeGeometry(beltCurve, 14, 0.012, 6, false), glossScreenFrame));
-            });
+            }
 
             [-0.24, -0.14, 0.24].forEach(xBuckle => {
                 const buckleStalk = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.07, 10), glossScreenFrame);
@@ -8370,7 +8373,7 @@ function createOriginalTRX(){
     root.name = 'Original TRX exterior and interior';
     Object.values(buildGroups).forEach(group => root.add(group));
     Object.values(interiorGroups).forEach(group => root.add(group));
-    buildRamTRXModules();
+    const lamps = buildRamTRXModules();
     buildRamTRXInterior();
     attachInteriorDoorsToHinges();
     setBuildStep(8);
@@ -8378,7 +8381,7 @@ function createOriginalTRX(){
     // The four supplied complete wheel assemblies, in their original order.
     const wheelAssemblies = buildGroups.step1_chassisWheels.children.filter(g => g.isGroup && Math.abs(Math.abs(g.position.x)-0.94)<0.0001 && Math.abs(g.position.y-0.48)<0.0001 && (Math.abs(g.position.z-1.82)<0.0001 || Math.abs(g.position.z+1.78)<0.0001));
     if (wheelAssemblies.length!==4) throw new Error('Expected four original TRX wheel assemblies');
-    return {root, wheelAssemblies, lamps:{headlightLED, taillightLED, brakeLightLED, amberLED}, toggleDoors, updateDoors(dt){
+    return {root, wheelAssemblies, lamps, toggleDoors, updateDoors(dt){
         doorAngleCurrent += (doorAngleGoal-doorAngleCurrent)*(1-Math.pow(.86,dt*60));
         doorHingeGroups.forEach(h=>{ const maxSwing=h.isFront?.96:.86; h.pivot.rotation.y=-h.sideSign*doorAngleCurrent*maxSwing; });
     }, get doorsOpen(){return doorsOpen;} };
