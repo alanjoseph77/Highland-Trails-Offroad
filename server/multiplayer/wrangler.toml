@@ -1,0 +1,12 @@
+# Highland Trails multiplayer relay (Cloudflare Workers + Durable Objects, free plan).
+name = "highland-trails-mp"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]

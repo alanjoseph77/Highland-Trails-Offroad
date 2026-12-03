@@ -33,6 +33,10 @@ if (!html.includes('</body>')) throw Error('Game HTML is missing a closing body 
 const driverGlb = fs.readFileSync(path.join(__dirname, '..', 'assets', 'driver', 'sreenath_driver.glb')).toString('base64');
 const gltfLib = fs.readFileSync(path.join(__dirname, 'vendor', 'gltf-meshopt.iife.js'), 'utf8').replace(/<\/(script)/gi, '<\\/$1');
 const driverBlock = `<script type="text/plain" id="htDriverGlb">${driverGlb}</script><script type="text/plain" id="htGltfLib">${gltfLib}</script>`;
+// Online multiplayer relay URL (set after deploying server/multiplayer; empty = online disabled).
+const mpCfgPath = path.join(__dirname, '..', 'multiplayer.json');
+const mpUrl = fs.existsSync(mpCfgPath) ? String(JSON.parse(fs.readFileSync(mpCfgPath, 'utf8')).url || '') : '';
+html = html.replace('</head>', () => `<script>window.__HT_MP_URL=window.__HT_MP_URL||${JSON.stringify(mpUrl)};</script></head>`);
 html = html.replace('</body>', () => `${driverBlock}<script>${mobileTuning}</script><script>${missionsEntry}</script></body>`);
 // Hermes stores a string literal as UTF-16 (2 bytes per char) if it has even one non-ASCII character, so the
 // 4.7 MB game would take ~9.3 MB in the app bundle and in memory. Escape the few symbols (·, °, —, ▶ …) so it
