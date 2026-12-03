@@ -8506,9 +8506,15 @@ while(accessory.children.length){let o=accessory.children[0];accessory.remove(o)
 // Mounts are in each original vehicle's model coordinates, converted to chassis space.
 let trx=vehicleIndex===1, xMount=trx?.65:.668, frontZ=trx?.48:.57, rearZ=trx?-.70:-1.04;
 let surface=trx?1.91:1.82, rackY=(trx?2.005:1.91)-CH, lightY=(trx?1.995:1.90)-CH;
+/* V80: guest vehicles measure their own roof, so the light bar and rack sit ON the roof instead of floating at the Jeep's height */
+const gr=vehicleIndex>1&&activeGuest&&activeGuest.roof;let baseAt=(x,z)=>surface-CH;
+if(gr){xMount=gr.half-.1;frontZ=gr.front-.13;rearZ=gr.rear+.16;const ms=[];activeGuest.root.updateWorldMatrix(true,true);body.updateWorldMatrix(true,false);activeGuest.root.traverse(o=>{if(o.isMesh&&o.visible&&!o.material?.transparent)ms.push(o)});
+ const rc=new THREE.Raycaster(),inv=new THREE.Matrix4().copy(body.matrixWorld).invert(),dn=new THREE.Vector3(0,-1,0).transformDirection(body.matrixWorld);
+ baseAt=(x,z)=>{rc.set(new THREE.Vector3(x,4,z).applyMatrix4(body.matrixWorld),dn);const h=rc.intersectObjects(ms,false)[0];return h?h.point.applyMatrix4(inv).y:surface-CH};
+ lightY=Math.max(baseAt(-xMount,frontZ),baseAt(xMount,frontZ))+.10;rackY=Math.max(...[frontZ-.18,rearZ].flatMap(z=>[baseAt(-xMount,z),baseAt(xMount,z)]))+.09;}
 function foot(x,z,top,base){let h=top-base;part(.095,.025,.12,x,base+.012,z,0x202326);if(h>.025)part(.055,h,.065,x,base+h/2,z,0x25292c);}
-if(c.light){for(const x of [-xMount,xMount])foot(x,frontZ,lightY-.045,(trx?1.885:1.81)-CH);part(xMount*2+.12,.09,.13,0,lightY,frontZ,0x151719);for(let i=0;i<8;i++)part(.13,.052,.018,-.56+i*.16,lightY,frontZ+.071,0xfff0c0,true);}
-if(c.rack){let zFront=frontZ-.18,zRear=rearZ,mid=(zFront+zRear)/2,len=zFront-zRear;for(const x of [-xMount,xMount]){for(const z of [zFront,zRear])foot(x,z,rackY-.035,surface-CH);part(.045,.07,len+.12,x,rackY,mid,0x242729);}for(let i=0;i<5;i++)part(xMount*2+.045,.045,.055,0,rackY,zRear+len*i/4,0x242729);}
+if(c.light){for(const x of [-xMount,xMount])foot(x,frontZ,lightY-.045,gr?baseAt(x,frontZ):(trx?1.885:1.81)-CH);part(xMount*2+.12,.09,.13,0,lightY,frontZ,0x151719);for(let i=0;i<8;i++)part(.13,.052,.018,-.56+i*.16,lightY,frontZ+.071,0xfff0c0,true);}
+if(c.rack){let zFront=frontZ-.18,zRear=rearZ,mid=(zFront+zRear)/2,len=zFront-zRear;for(const x of [-xMount,xMount]){for(const z of [zFront,zRear])foot(x,z,rackY-.035,gr?baseAt(x,z):surface-CH);part(.045,.07,len+.12,x,rackY,mid,0x242729);}for(let i=0;i<5;i++)part(xMount*2+.045,.045,.055,0,rackY,zRear+len*i/4,0x242729);}
 try{localStorage.setItem('ht-workshop-v24',JSON.stringify(custom));}catch(e){} }
 function syncCustom(){let c=custom[vehicleIndex];document.querySelectorAll('#seatSwatches button').forEach(b=>{b.style.outline=Number(b.dataset.seat)===c.seat?'2px solid #d3ad68':'';});$('tyreChoice').value=c.tyre;$('powerChoice').value=c.power;$('roofLight').checked=c.light;$('roofRack').checked=c.rack;$('tuneInfo').textContent=['Stock tune','Stage 1: +15% drive force','Stage 2: +30% drive force'][c.power]+' · '+['Balanced grip','Extra mud grip','Extra dry grip'][c.tyre];}
 for(let color of [0x1565a8,0xa61920,0xe8e9e6,0x202326,0x526447,0xb18a54]){let b=document.createElement('button');b.style.background='#'+color.toString(16).padStart(6,'0');b.setAttribute('aria-label','Paint '+b.style.background);b.onclick=()=>{custom[vehicleIndex].paint=color;applyCustom();syncCustom()};$('paintSwatches').appendChild(b);}

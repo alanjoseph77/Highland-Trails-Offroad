@@ -8821,11 +8821,11 @@ for(const s of [-1,1]){
   cushion(0,.02,.045,.04,.12,.01,.008,lens,rearLamp);
   cushion(0,-.182,.046,.13,.034,.01,.008,red,rearLamp);
   cushion(0,0,.058,.165,.445,.008,.03,lensCover,rearLamp);
-  cushion(s*.676,.738,-2.463,.155,.021,.014,.008,red);
+  cushion(s*.676,.738,-2.466,.155,.021,.012,.008,red);
 }
-bumperShell(-1,[[.624,2.20],[.603,2.40],[.651,2.489],[.783,2.486],[.852,2.420],[.872,2.275]],paint);
-bumperShell(-1,[[.526,2.20],[.503,2.368],[.542,2.446],[.615,2.488],[.649,2.470],[.633,2.215]],bumper);
-fascia(-2.498,.902,.058,.034,.608,satin);
+bumperShell(-1,[[.60,2.20],[.585,2.40],[.60,2.458],[.835,2.462],[.862,2.405],[.872,2.28]],paint);
+bumperShell(-1,[[.50,2.20],[.488,2.36],[.515,2.425],[.575,2.438],[.598,2.425],[.598,2.22]],bumper);
+fascia(-2.452,.902,.034,.02,.585,satin);
 rod([.63,.530,-2.31],[.63,.530,-2.479],.034,satin,car,22);
 rod([.63,.530,-2.479],[.63,.530,-2.483],.025,gap,car,22);
 rod([-.17,1.535,-2.171],[.40,1.555,-2.176],.009,dark);
@@ -8844,7 +8844,7 @@ for(const x of [-.44,.44]){
   cushion(x,.667,.48,.56,.50,.028,.048,footwell,car,Math.PI/2);
   for(let i=0;i<8;i++)box(x,.688,.31+i*.045,.43,.005,.005,gap);
   cushion(x,.66,-.58,.58,.49,.026,.035,footwell,car,Math.PI/2);
-  cushion(x,1.904,.502,.39,.11,.035,.036,headliner,car,.30);
+  cushion(x,1.985,.33,.36,.10,.025,.03,headliner,car,Math.PI/2-.08);
 }
 function makeSeat(x,z,w,rear=false){
   if(!rear){
@@ -8876,7 +8876,7 @@ for(const x of [-.51,0,.51]){
   makeSeat(x,-1.087,width,true);
 }
 for(const x of [-.752,.752]){
-  rod([x,1.750,-.260],[x*.66,.851,-.257],.014,gap);
+  rod([x,1.750,-.260],[x*.985,1.02,-.285],.012,gap);
   box(x*.64,.929,.018,.044,.071,.064,dark);
   box(x*.64,.969,.018,.035,.009,.038,red);
 }
@@ -8992,16 +8992,16 @@ const rearLogo=mesh(new THREE.PlaneGeometry(.354,.068),badge);rearLogo.position.
   cushion(0,2.08,-2.07,.80,.04,.10,.02,dark);
   cushion(0,2.062,-2.122,.42,.018,.014,.006,red);
   // number plate in a black recess on the bumper
-  cushion(0,.70,-2.494,.33,.17,.012,.01,blackChrome);
+  cushion(0,.70,-2.466,.33,.17,.012,.01,blackChrome);
   const pc=document.createElement('canvas');pc.width=256;pc.height=128;const px=pc.getContext('2d');
   px.fillStyle='#ecebe2';px.fillRect(0,0,256,128);px.strokeStyle='#1b1d1e';px.lineWidth=6;px.strokeRect(5,5,246,118);
   px.fillStyle='#1b3a8a';px.fillRect(10,10,32,108);px.fillStyle='#fff';px.font='bold 14px sans-serif';px.textAlign='center';px.fillText('IND',26,70);
   px.fillStyle='#16181a';px.font='bold 50px sans-serif';px.fillText('KL 07',150,58);px.font='bold 40px sans-serif';px.fillText('HT 4X4',150,104);
   const pt=new THREE.CanvasTexture(pc);pt.colorSpace=THREE.SRGBColorSpace;pt.anisotropy=4;
   const plateTex=new THREE.Mesh(new THREE.PlaneGeometry(.30,.15),new THREE.MeshStandardMaterial({map:pt,roughness:.4}));
-  plateTex.position.set(0,.70,-2.502);plateTex.rotation.y=Math.PI;car.add(plateTex);
+  plateTex.position.set(0,.70,-2.4735);plateTex.rotation.y=Math.PI;car.add(plateTex);
   // vertical bumper reflectors and fog/reverse pods
-  for(const s of [-1,1]){cushion(s*.58,.70,-2.494,.05,.11,.012,.01,gap);cushion(s*.58,.70,-2.501,.034,.09,.008,.006,red);}
+  for(const s of [-1,1]){cushion(s*.58,.70,-2.466,.05,.11,.012,.01,gap);cushion(s*.58,.70,-2.473,.034,.09,.008,.006,red);}
   // ribbed step pad
   const pad=cushion(0,.866,-2.355,.86,.014,.19,.006,satin);pad.rotation.x=-.14;
   for(let i=0;i<9;i++){const r=box(0,.875-i*.0035,-2.285-i*.0165,.82,.006,.007,blackChrome);r.rotation.x=-.14}
@@ -9028,6 +9028,7 @@ const rearLogo=mesh(new THREE.PlaneGeometry(.354,.068),badge);rearLogo.position.
     return {
       root, wheelAssemblies, paint, rubber, steeringWheel: wheelGroup,
       eye: new THREE.Vector3(-0.433 * car.scale.x, 1.663 * car.scale.y, -.203 * car.scale.z),
+      roof: {front: .40 * car.scale.z, rear: -2.04 * car.scale.z, half: .70 * car.scale.x},
       profile: {mass: 2240, power: 69, drive: 1.04, halfLength: 1.90 * car.scale.z,
         width: wheelAssemblies[0].position.x * -1, r: radius, ch: radius + .27},
       lamps: {headlightLED: lens, taillightLED: red, brakeLightLED: red, amberLED: amber},
@@ -9407,11 +9408,11 @@ for(const s of [-1,1]){
   cushion(0,-.15,.036,.148,.10,.02,.016,lens,rearLamp);
   cushion(0,-.15,.048,.06,.05,.008,.008,alloy,rearLamp);
   cushion(0,0,.056,.162,.43,.008,.022,lensCover,rearLamp);
-  cushion(s*.676,.738,-2.463,.155,.021,.014,.008,red);
+  cushion(s*.676,.738,-2.466,.155,.021,.012,.008,red);
 }
-bumperShell(-1,[[.624,2.20],[.603,2.40],[.651,2.489],[.783,2.486],[.852,2.420],[.872,2.275]],bumper);
-bumperShell(-1,[[.526,2.20],[.503,2.368],[.542,2.446],[.615,2.488],[.649,2.470],[.633,2.215]],bumper);
-fascia(-2.498,.902,.058,.034,.608,satin);
+bumperShell(-1,[[.60,2.20],[.585,2.40],[.60,2.458],[.835,2.462],[.862,2.405],[.872,2.28]],bumper);
+bumperShell(-1,[[.50,2.20],[.488,2.36],[.515,2.425],[.575,2.438],[.598,2.425],[.598,2.22]],bumper);
+fascia(-2.452,.902,.034,.02,.585,satin);
 rod([.63,.530,-2.31],[.63,.530,-2.479],.034,satin,car,22);
 rod([.63,.530,-2.479],[.63,.530,-2.483],.025,gap,car,22);
 rod([-.17,1.535,-2.171],[.40,1.555,-2.176],.009,dark);
@@ -9503,7 +9504,7 @@ for(const x of [-.44,.44]){
   cushion(x,.667,.48,.56,.50,.028,.048,footwell,car,Math.PI/2);
   for(let i=0;i<8;i++)box(x,.688,.31+i*.045,.43,.005,.005,gap);
   cushion(x,.66,-.58,.58,.49,.026,.035,footwell,car,Math.PI/2);
-  cushion(x,1.904,.502,.39,.11,.035,.036,headliner,car,.30);
+  cushion(x,1.985,.33,.36,.10,.025,.03,headliner,car,Math.PI/2-.08);
 }
 function makeSeat(x,z,w,rear=false){
   if(!rear){
@@ -9535,7 +9536,7 @@ for(const x of [-.51,0,.51]){
   makeSeat(x,-1.087,width,true);
 }
 for(const x of [-.752,.752]){
-  rod([x,1.750,-.260],[x*.66,.851,-.257],.014,gap);
+  rod([x,1.750,-.260],[x*.985,1.02,-.285],.012,gap);
   box(x*.64,.929,.018,.044,.071,.064,dark);
   box(x*.64,.969,.018,.035,.009,.038,red);
 }
@@ -9659,10 +9660,9 @@ const rearLogo=mesh(new THREE.PlaneGeometry(.354,.068),badge);rearLogo.position.
   for(let i=0;i<9;i++){const r=box(0,.875-i*.0035,-2.285-i*.0165,.82,.006,.007,blackChrome);r.rotation.x=-.14}
   // silver skid plate and a square hitch receiver
   const silver=mat(0x9ea3a6,.38,.6);
-  cushion(-.33,.60,-2.505,.40,.10,.02,.02,silver);cushion(.33,.60,-2.505,.40,.10,.02,.02,silver);
-  cushion(0,.64,-2.50,.24,.16,.03,.02,bumper);
-  box(0,.55,-2.49,.075,.075,.10,dark);box(0,.55,-2.541,.05,.05,.004,gap);
-  rod([-.03,.55,-2.535],[.03,.55,-2.535],.008,silver,car,8);
+  cushion(-.33,.53,-2.448,.40,.08,.016,.02,silver);cushion(.33,.53,-2.448,.40,.08,.016,.02,silver);
+    box(0,.53,-2.46,.075,.075,.08,dark);box(0,.53,-2.501,.05,.05,.004,gap);
+  rod([-.03,.53,-2.495],[.03,.53,-2.495],.008,silver,car,8);
   // spare tyre slung under the floor
   const spare=mesh(new THREE.CylinderGeometry(.36,.36,.26,28),mat(0x141414,.95));spare.position.set(0,.48,-2.05);
   // exhaust tip
@@ -9692,6 +9692,7 @@ for(const s of [-1,1]){
     return {
       root, wheelAssemblies, paint, rubber, steeringWheel: wheelGroup,
       eye: new THREE.Vector3(-0.433 * car.scale.x, 1.663 * car.scale.y, -.203 * car.scale.z),
+      roof: {front: .40 * car.scale.z, rear: -2.04 * car.scale.z, half: .70 * car.scale.x},
       profile: {mass: 2570, power: 73, drive: 1.08, halfLength: 1.90 * car.scale.z,
         width: wheelAssemblies[0].position.x * -1, r: radius, ch: radius + .27},
       lamps: {headlightLED: lens, taillightLED: red, brakeLightLED: red, amberLED: amber},
@@ -10207,7 +10208,7 @@ for(const x of [-.44,.44]){
   cushion(x,.667,.48,.56,.50,.028,.048,footwell,car,Math.PI/2);
   for(let i=0;i<8;i++)box(x,.688,.31+i*.045,.43,.005,.005,gap);
   cushion(x,.66,-.58,.58,.49,.026,.035,footwell,car,Math.PI/2);
-  cushion(x,1.904,.502,.39,.11,.035,.036,headliner,car,.30);
+  cushion(x,1.985,.33,.36,.10,.025,.03,headliner,car,Math.PI/2-.08);
 }
 function makeSeat(x,z,w,rear=false){
   if(!rear){
@@ -10239,7 +10240,7 @@ for(const x of [-.51,0,.51]){
   makeSeat(x,-1.087,width,true);
 }
 for(const x of [-.752,.752]){
-  rod([x,1.750,-.260],[x*.66,.851,-.257],.014,gap);
+  rod([x,1.750,-.260],[x*.985,1.02,-.285],.012,gap);
   box(x*.64,.929,.018,.044,.071,.064,dark);
   box(x*.64,.969,.018,.035,.009,.038,red);
 }
@@ -10371,6 +10372,7 @@ car.updateMatrixWorld(true);
     return {
       root, wheelAssemblies, paint, rubber, steeringWheel: wheelGroup,
       eye: new THREE.Vector3(0.433 * car.scale.x, 1.663 * car.scale.y, -.203 * car.scale.z),
+      roof: {front: .40 * car.scale.z, rear: -2.04 * car.scale.z, half: .70 * car.scale.x},
       profile: {mass: 2380, power: 84, drive: 1.1, halfLength: 1.90 * car.scale.z,
         width: wheelAssemblies[0].position.x * -1, r: radius, ch: radius + .27},
       lamps: {headlightLED: lens, taillightLED: red, brakeLightLED: red, amberLED: amber},
@@ -10611,6 +10613,7 @@ car.updateMatrixWorld(true);
     return {
       root, wheelAssemblies, paint: red, rubber, steeringWheel: wheelSteer,
       eye: new T.Vector3(-.40, 1.62, -.06),
+      roof: {front: .33, rear: -1.98, half: .66},
       profile: {mass: 2150, power: 72, drive: 1.05, halfLength: 2.0,
         width: wheelAssemblies[0].position.x * -1, r: radius, ch: radius + .27},
       lamps: {headlightLED: headMat, taillightLED: tailRed, brakeLightLED: tailRed, amberLED: turnMat},
@@ -10665,9 +10668,15 @@ while(accessory.children.length){let o=accessory.children[0];accessory.remove(o)
 // Mounts are in each original vehicle's model coordinates, converted to chassis space.
 let trx=vehicleIndex===1, xMount=trx?.65:.668, frontZ=trx?.48:.57, rearZ=trx?-.70:-1.04;
 let surface=trx?1.91:1.82, rackY=(trx?2.005:1.91)-CH, lightY=(trx?1.995:1.90)-CH;
+/* V80: guest vehicles measure their own roof, so the light bar and rack sit ON the roof instead of floating at the Jeep's height */
+const gr=vehicleIndex>1&&activeGuest&&activeGuest.roof;let baseAt=(x,z)=>surface-CH;
+if(gr){xMount=gr.half-.1;frontZ=gr.front-.13;rearZ=gr.rear+.16;const ms=[];activeGuest.root.updateWorldMatrix(true,true);body.updateWorldMatrix(true,false);activeGuest.root.traverse(o=>{if(o.isMesh&&o.visible&&!o.material?.transparent)ms.push(o)});
+ const rc=new THREE.Raycaster(),inv=new THREE.Matrix4().copy(body.matrixWorld).invert(),dn=new THREE.Vector3(0,-1,0).transformDirection(body.matrixWorld);
+ baseAt=(x,z)=>{rc.set(new THREE.Vector3(x,4,z).applyMatrix4(body.matrixWorld),dn);const h=rc.intersectObjects(ms,false)[0];return h?h.point.applyMatrix4(inv).y:surface-CH};
+ lightY=Math.max(baseAt(-xMount,frontZ),baseAt(xMount,frontZ))+.10;rackY=Math.max(...[frontZ-.18,rearZ].flatMap(z=>[baseAt(-xMount,z),baseAt(xMount,z)]))+.09;}
 function foot(x,z,top,base){let h=top-base;part(.095,.025,.12,x,base+.012,z,0x202326);if(h>.025)part(.055,h,.065,x,base+h/2,z,0x25292c);}
-if(c.light){for(const x of [-xMount,xMount])foot(x,frontZ,lightY-.045,(trx?1.885:1.81)-CH);part(xMount*2+.12,.09,.13,0,lightY,frontZ,0x151719);for(let i=0;i<8;i++)part(.13,.052,.018,-.56+i*.16,lightY,frontZ+.071,0xfff0c0,true);}
-if(c.rack){let zFront=frontZ-.18,zRear=rearZ,mid=(zFront+zRear)/2,len=zFront-zRear;for(const x of [-xMount,xMount]){for(const z of [zFront,zRear])foot(x,z,rackY-.035,surface-CH);part(.045,.07,len+.12,x,rackY,mid,0x242729);}for(let i=0;i<5;i++)part(xMount*2+.045,.045,.055,0,rackY,zRear+len*i/4,0x242729);}
+if(c.light){for(const x of [-xMount,xMount])foot(x,frontZ,lightY-.045,gr?baseAt(x,frontZ):(trx?1.885:1.81)-CH);part(xMount*2+.12,.09,.13,0,lightY,frontZ,0x151719);for(let i=0;i<8;i++)part(.13,.052,.018,-.56+i*.16,lightY,frontZ+.071,0xfff0c0,true);}
+if(c.rack){let zFront=frontZ-.18,zRear=rearZ,mid=(zFront+zRear)/2,len=zFront-zRear;for(const x of [-xMount,xMount]){for(const z of [zFront,zRear])foot(x,z,rackY-.035,gr?baseAt(x,z):surface-CH);part(.045,.07,len+.12,x,rackY,mid,0x242729);}for(let i=0;i<5;i++)part(xMount*2+.045,.045,.055,0,rackY,zRear+len*i/4,0x242729);}
 try{localStorage.setItem('ht-quarry07-workshop-v24',JSON.stringify(custom));}catch(e){} }
 function syncCustom(){let c=custom[vehicleIndex];document.querySelectorAll('#seatSwatches button').forEach(b=>{b.style.outline=Number(b.dataset.seat)===c.seat?'2px solid #d3ad68':'';});$('tyreChoice').value=c.tyre;$('powerChoice').value=c.power;$('roofLight').checked=c.light;$('roofRack').checked=c.rack;$('tuneInfo').textContent=['Stock tune','Stage 1: +15% drive force','Stage 2: +30% drive force'][c.power]+' \u00b7 '+['Balanced grip','Extra mud grip','Extra dry grip'][c.tyre];}
 for(let color of [0x1565a8,0xa61920,0xe8e9e6,0x202326,0x526447,0xb18a54]){let b=document.createElement('button');b.style.background='#'+color.toString(16).padStart(6,'0');b.setAttribute('aria-label','Paint '+b.style.background);b.onclick=()=>{custom[vehicleIndex].paint=color;applyCustom();syncCustom()};$('paintSwatches').appendChild(b);}
