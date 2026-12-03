@@ -10571,8 +10571,8 @@ car.updateMatrixWorld(true);
     const rb=new T.Group();rb.position.set(0,1.05,-1.37);rb.rotation.x=-.12;cabin.add(rb);
     box(rb,seatMat,0,.22,0,1.36,.46,.14,.06);for(const x of [-.45,0,.45]){box(rb,seatInset,x,.21,.071,.36,.36,.01,.012);box(rb,seatMat,x,.53,-.01,.22,.12,.12,.035)}
     // steering column and wheel (right-hand drive)
-    rod(cabin,black,[-.41,1.06,.70],[-.41,1.22,.46],.035);
-    const wheelSteer=new T.Group();wheelSteer.name='SteeringWheelAssembly';wheelSteer.position.set(-.41,1.27,.415);wheelSteer.rotation.x=-.35;cabin.add(wheelSteer);
+    rod(cabin,black,[-.41,1.06,.62],[-.41,1.20,.37],.035);
+    const wheelSteer=new T.Group();wheelSteer.name='SteeringWheelAssembly';wheelSteer.position.set(-.41,1.25,.33);wheelSteer.rotation.x=-.35;cabin.add(wheelSteer);
     mesh(new T.TorusGeometry(.17,.018,10,48),black,wheelSteer);
     for(const a of [0,Math.PI,-Math.PI/2])rod(wheelSteer,black,[0,0,0],[Math.cos(a)*.16,Math.sin(a)*.16,0],.016);
     cyl(wheelSteer,dash,0,0,-.01,.06,.06,.04,'z');box(wheelSteer,emblem,0,0,-.032,.03,.03,.004,.002);
@@ -11148,15 +11148,19 @@ function driverFit(){
   const hipL=R.b.Hips.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv);
   const seats=[-.36,-.42].map(dz=>castY(c.x,c.y+.9,c.z+dz,c.y-.6,c.y-.12)).filter(v=>v!==null);
   if(seats.length){const seatY=Math.max(...seats),lift=THREE.MathUtils.clamp(seatY+.075-hipL.y,-.05,.2);pos.y+=lift;R.root.position.copy(pos);R.root.updateMatrixWorld(true);}
+  /* V82: sit back against the backrest. The hands-first placement could leave his back 10-15 cm off the seat. */
+  let pushBack=0;{R.root.updateMatrixWorld(true);const sb=(R.b.Spine1||R.b.Spine||R.b.Hips).getWorldPosition(new THREE.Vector3());
+    const back=new THREE.Vector3(0,0,-1).transformDirection(body.matrixWorld);ray.set(sb,back);ray.far=.7;
+    const hit=ray.intersectObjects(meshes,false)[0];if(hit){const gap=hit.distance-.13*scale*bs;if(gap>.02){pushBack=Math.min(gap,.25);pos.z-=pushBack;R.root.position.copy(pos);}}}
   /* slide the seat forward until both arms reach the grips at every held steering angle (+-0.6 rad) */
-  let slid=0;for(let it=0;it<5;it++){
+  let slid=0;const maxSlide=.12+pushBack*.5;for(let it=0;it<8;it++){
     let excess=0;R.root.updateMatrixWorld(true);wheel.updateWorldMatrix(true,false);
     for(const [arm,fore,hand,g] of [[R.b.LeftArm,R.b.LeftForeArm,R.b.LeftHand,gl],[R.b.RightArm,R.b.RightForeArm,R.b.RightHand,gr]]){
       if(!arm||!fore||!hand)continue;
       const A=arm.getWorldPosition(new THREE.Vector3()),len=A.distanceTo(fore.getWorldPosition(new THREE.Vector3()))+fore.getWorldPosition(new THREE.Vector3()).distanceTo(hand.getWorldPosition(new THREE.Vector3()));
       for(const ang of [-.45,0,.45]){const t=g.clone().applyMatrix4(new THREE.Matrix4().makeRotationZ(ang)).applyMatrix4(wheel.matrixWorld);excess=Math.max(excess,A.distanceTo(t)-len*.95);}
     }
-    if(excess<=.003||slid>=.12)break;const step=Math.min(excess*1.1,.04,.12-slid);slid+=step;pos.z+=step;R.root.position.copy(pos);
+    if(excess<=.003||slid>=maxSlide)break;const step=Math.min(excess*1.1,.04,maxSlide-slid);slid+=step;pos.z+=step;R.root.position.copy(pos);
   }
   R.root.updateMatrixWorld(true);
   const hipW=R.b.Hips.getWorldPosition(new THREE.Vector3()),hipB=hipW.clone().applyMatrix4(inv),feet=[];

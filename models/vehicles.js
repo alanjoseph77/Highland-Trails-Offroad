@@ -2080,8 +2080,8 @@ car.updateMatrixWorld(true);
     const rb=new T.Group();rb.position.set(0,1.05,-1.37);rb.rotation.x=-.12;cabin.add(rb);
     box(rb,seatMat,0,.22,0,1.36,.46,.14,.06);for(const x of [-.45,0,.45]){box(rb,seatInset,x,.21,.071,.36,.36,.01,.012);box(rb,seatMat,x,.53,-.01,.22,.12,.12,.035)}
     // steering column and wheel (right-hand drive)
-    rod(cabin,black,[-.41,1.06,.70],[-.41,1.22,.46],.035);
-    const wheelSteer=new T.Group();wheelSteer.name='SteeringWheelAssembly';wheelSteer.position.set(-.41,1.27,.415);wheelSteer.rotation.x=-.35;cabin.add(wheelSteer);
+    rod(cabin,black,[-.41,1.06,.62],[-.41,1.20,.37],.035);
+    const wheelSteer=new T.Group();wheelSteer.name='SteeringWheelAssembly';wheelSteer.position.set(-.41,1.25,.33);wheelSteer.rotation.x=-.35;cabin.add(wheelSteer);
     mesh(new T.TorusGeometry(.17,.018,10,48),black,wheelSteer);
     for(const a of [0,Math.PI,-Math.PI/2])rod(wheelSteer,black,[0,0,0],[Math.cos(a)*.16,Math.sin(a)*.16,0],.016);
     cyl(wheelSteer,dash,0,0,-.01,.06,.06,.04,'z');box(wheelSteer,emblem,0,0,-.032,.03,.03,.004,.002);
