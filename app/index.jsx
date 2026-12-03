@@ -114,8 +114,9 @@ export default function Game() {
     reload();
   };
   const exitMission = () => {
+    const world = !!missionById(playing)?.world;
     setPlaying(null);
-    setScreen('missions');
+    setScreen(world ? 'game' : 'missions');
     reload();
   };
   const onGameMessage = message => {
@@ -127,7 +128,7 @@ export default function Game() {
   const content = error ? <>
     <Text style={styles.text}>{error}</Text>
     <Pressable style={styles.button} onPress={reload}><Text style={styles.buttonText}>RETRY</Text></Pressable>
-    {playing && <Pressable style={styles.button} onPress={exitMission}><Text style={styles.buttonText}>BACK TO MISSIONS</Text></Pressable>}
+    {playing && <Pressable style={styles.button} onPress={exitMission}><Text style={styles.buttonText}>{missionById(playing)?.world ? 'BACK TO GARAGE' : 'BACK TO MISSIONS'}</Text></Pressable>}
   </> : menu ? <>
     <Pressable style={styles.button} onPress={() => {
       setMenu(false);

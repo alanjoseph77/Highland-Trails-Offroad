@@ -10890,7 +10890,7 @@ function showMissionComplete(cfg){
       else if(window.parent!==window)window.parent.postMessage({source:'highland-trails',type:'nextMission',id:nextM.id},'*');
       else location.href='mission-'+nextM.number+'.html';};}
   else if(window.__HT_IN_MISSION&&window.__HT_NEXT_MISSION===null)$('mcStats').textContent+=' \u00b7 All missions complete!';
-  $('mcExit').textContent=window.__HT_IN_MISSION?'EXIT TO MISSIONS':'SELECT MISSION';
+  $('mcExit').textContent=window.__HT_WORLD?'BACK TO GARAGE':window.__HT_IN_MISSION?'EXIT TO MISSIONS':'SELECT MISSION';
   $('mcExit').onclick=()=>{
     missionCompleteModal.style.display='none';
     if(window.__HT_IN_MISSION){
@@ -11303,7 +11303,7 @@ const MP={url:String(window.__HT_MP_URL||'').replace(/\/+$/,''),ws:null,room:'',
 try{MP.name=localStorage.getItem('ht-quarry07-mp-name')||''}catch(e){}
 if(!MP.name)MP.name='Driver '+Math.floor(100+Math.random()*900);
 MP.group.name='Online players';
-const mpMapName=m=>m==='valley'?'Valley':m.replace(/^mission0?/,'Mission ');
+const mpMapName=m=>m==='valley'?'Valley':m==='mission06'?'Highland Forest':m.replace(/^mission0?/,'Mission ');
 function mpBuild(i){
  const v=i===0?createOriginalJeep(THREE):i===1?createOriginalTRX():extraVehicleBuilders[i-2].create();
  const carR=new THREE.Group(),bodyR=new THREE.Group();carR.add(bodyR);bodyR.add(v.root);
@@ -11805,5 +11805,20 @@ window.addEventListener('load', () => {
   button.textContent = 'MISSIONS \u203a';
   button.onclick = openMissions;
   start.insertAdjacentElement('afterend', button);
+
+  // Open-world maps live on the home screen, not in the Missions list.
+  const openForest = () => {
+    if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage('HT_NEXT_MISSION:mission06');
+    else if (window.__HT_SITE) location.href = 'mission-06.html';
+    else window.parent.postMessage({source: 'highland-trails', type: 'nextMission', id: 'mission06'}, '*');
+  };
+  style.textContent += '#forestOpen{margin:0;background:#2f4a2c!important;color:#e9f3d8!important;border:1px solid #9fc48a!important;letter-spacing:1px}';
+  const forest = document.createElement('button');
+  forest.id = 'forestOpen';
+  forest.className = 'start';
+  forest.textContent = 'HIGHLAND FOREST \u203a';
+  forest.title = 'Open-world forest map';
+  forest.onclick = openForest;
+  button.insertAdjacentElement('afterend', forest);
 });
-</script><style>#htExitMission{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(96px,calc(env(safe-area-inset-left) + 82px));z-index:30;font:700 10px system-ui;padding:5px 8px;opacity:.9;border-radius:7px;border:1px solid #ffffff45;background:#101a1ce0;color:#f1e6cd}</style><button id="htExitMission" onclick="window.ReactNativeWebView?window.ReactNativeWebView.postMessage('HT_EXIT_MISSION'):parent!==window?parent.postMessage({source:'highland-trails',type:'exitMission'},'*'):location.href=window.__HT_SITE?'./missions.html':'./'">Exit</button><script>window.__HT_MISSION_ID="mission01";window.__HT_NEXT_MISSION={"id":"mission02","number":"02","title":"River Crossing"};</script></body></html>
+</script><style>#htExitMission{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(96px,calc(env(safe-area-inset-left) + 82px));z-index:30;font:700 10px system-ui;padding:5px 8px;opacity:.9;border-radius:7px;border:1px solid #ffffff45;background:#101a1ce0;color:#f1e6cd}</style><button id="htExitMission" onclick="window.ReactNativeWebView?window.ReactNativeWebView.postMessage('HT_EXIT_MISSION'):parent!==window?parent.postMessage({source:'highland-trails',type:'exitMission'},'*'):location.href=window.__HT_SITE&&!window.__HT_WORLD?'./missions.html':'./'">Exit</button><script>window.__HT_MISSION_ID="mission01";window.__HT_NEXT_MISSION={"id":"mission02","number":"02","title":"River Crossing"};window.__HT_WORLD=false;</script></body></html>

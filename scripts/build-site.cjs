@@ -36,7 +36,7 @@ const pages = {
 for (const mission of catalogue) {
   if (!mission.href) continue;
   pages[mission.href] = {
-    title: 'Mission ' + mission.number + ' · ' + mission.title + ' | Highland Trails',
+    title: mission.world ? mission.title + ' – Open-World Off-Road Map | Highland Trails' : 'Mission ' + mission.number + ' · ' + mission.title + ' | Highland Trails',
     description: mission.blurb,
     heading: 'Highland Trails Mission ' + mission.number + ' · ' + mission.title,
   };
@@ -96,7 +96,7 @@ fs.writeFileSync(path.join(docs, 'index.html'), withSite(game, 'index.html'));
 for (const {href, build} of catalogue) {
   if (href) fs.writeFileSync(path.join(docs, href), withSite(build(game), href));
 }
-fs.writeFileSync(path.join(docs, 'missions.html'), require('./build-mission-cards.cjs')(catalogue));
+fs.writeFileSync(path.join(docs, 'missions.html'), require('./build-mission-cards.cjs')(catalogue.filter(m => !m.world)));
 fs.writeFileSync(path.join(docs, 'CNAME'), 'keralagames.world\n');
 fs.writeFileSync(path.join(docs, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: ' + SITE + 'sitemap.xml\n');
 const today = new Date().toISOString().slice(0, 10);

@@ -58,10 +58,11 @@ const PLAYABLE = ['mission01', 'mission02', 'mission03', 'mission04', 'mission05
 const catalogueAll = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'mission-catalogue.json'), 'utf8'));
 function missionInfoScript(outFnName) {
   const id = 'mission' + outFnName.slice(-2);
-  const order = catalogueAll.filter(m => PLAYABLE.includes(m.id));
+  const order = catalogueAll.filter(m => PLAYABLE.includes(m.id) && !m.world);
+  const world = !!(catalogueAll.find(m => m.id === id) || {}).world;
   const next = order[order.findIndex(m => m.id === id) + 1];
   return '<script>window.__HT_MISSION_ID=' + JSON.stringify(id) + ';window.__HT_NEXT_MISSION=' +
-    JSON.stringify(next ? {id: next.id, number: next.number, title: next.title} : null) + ';</script>';
+    JSON.stringify(world ? null : next ? {id: next.id, number: next.number, title: next.title} : null) + ';window.__HT_WORLD=' + world + ';</script>';
 }
 function loadMissionBuilder(relPath, makeStart, toolStart, toolEnd, injectExpr, makeFnName, injectName, outFnName) {
   const src = fs.readFileSync(path.join(__dirname, '..', relPath), 'utf8');
@@ -84,7 +85,7 @@ function loadMissionBuilder(relPath, makeStart, toolStart, toolEnd, injectExpr, 
 }
 
 const exitButton = '<style>#htExitMission{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(96px,calc(env(safe-area-inset-left) + 82px));z-index:30;font:700 10px system-ui;padding:5px 8px;opacity:.9;border-radius:7px;border:1px solid #ffffff45;background:#101a1ce0;color:#f1e6cd}</style>' +
-  '<button id="htExitMission" onclick="window.ReactNativeWebView?window.ReactNativeWebView.postMessage(\'HT_EXIT_MISSION\'):parent!==window?parent.postMessage({source:\'highland-trails\',type:\'exitMission\'},\'*\'):location.href=window.__HT_SITE?\'./missions.html\':\'./\'">Exit</button>';
+  '<button id="htExitMission" onclick="window.ReactNativeWebView?window.ReactNativeWebView.postMessage(\'HT_EXIT_MISSION\'):parent!==window?parent.postMessage({source:\'highland-trails\',type:\'exitMission\'},\'*\'):location.href=window.__HT_SITE&&!window.__HT_WORLD?\'./missions.html\':\'./\'">Exit</button>';
 
 const m1 = loadMissionBuilder(
   'missions/mission-1/Mission01_Mud_Quarry_V7_Force_Balance.html',

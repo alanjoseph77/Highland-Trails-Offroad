@@ -17,7 +17,7 @@ export default function MissionsScreen({onPlay, onBack}) {
         <View style={styles.back}/>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-        {missions.map(mission => {
+        {missions.filter(mission => !mission.world).map(mission => {
           const playable = !!mission.build;
           return <View key={mission.id} style={[styles.card, !playable && styles.cardSoon]}>
             <View style={styles.cardTop}>

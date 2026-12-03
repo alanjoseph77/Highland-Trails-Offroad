@@ -211,10 +211,10 @@ function installForestExpedition(){
  function updateUi06(){const meta=$('missionMeta');if(!meta)return;meta.style.color='#d9e6cf';meta.textContent=`${trailAt(pos.x,pos.z)} · ${surface(pos.x,pos.z)} · ${Math.round(pos.y)} m`}
  // ---- Mission flow.
  let start06=performance.now(),done06=false;
- completeActiveMission=()=>{done06=true;updateMarker();hud();showMissionComplete({title:'Mission 06 · Highland Forest Expedition',stats:`${marks.length} / ${marks.length} checkpoints · Time ${formatMissionTime(performance.now()-start06)} · Summit ${Math.round(path(1280,2))} m`,onReplay:()=>{restart06();if(paused)pause();hud()}})};
- function restart06(){if($('missionCompleteModal'))$('missionCompleteModal').style.display='none';start06=performance.now();done06=false;checkpoint=0;freeDrive=false;target=null;$('free').textContent='Free drive';lastSafe.set(startX,0,startZ);lastSafeYaw=yawAt(startX,startZ);reset(lastSafe,lastSafeYaw);setForestWeather();updateMarker();hud();updateUi06();toast('Mission 06 · Drive the forest network to Summit camp')}
+ completeActiveMission=()=>{done06=true;updateMarker();hud();showMissionComplete({title:'Highland Forest · Summit reached',stats:`${marks.length} / ${marks.length} checkpoints · Time ${formatMissionTime(performance.now()-start06)} · Summit ${Math.round(path(1280,2))} m`,onReplay:()=>{restart06();if(paused)pause();hud()}})};
+ function restart06(){if($('missionCompleteModal'))$('missionCompleteModal').style.display='none';start06=performance.now();done06=false;checkpoint=0;freeDrive=false;target=null;$('free').textContent='Free drive';lastSafe.set(startX,0,startZ);lastSafeYaw=yawAt(startX,startZ);reset(lastSafe,lastSafeYaw);setForestWeather();updateMarker();hud();updateUi06();toast('Highland Forest · Drive the forest network to Summit camp')}
  const prevStart06=startDrive;
- startDrive=function(){condition[vehicleIndex].fuel=100;condition[vehicleIndex].damage=0;start06=performance.now();done06=false;checkpoint=0;freeDrive=false;target=null;$('free').textContent='Free drive';lastSafe.set(startX,0,startZ);lastSafeYaw=yawAt(startX,startZ);prevStart06(false);setForestWeather();reset(lastSafe,lastSafeYaw);updateMarker();hud();updateUi06();toast('Mission 06 · Open forest. Use Areas to jump to side trails')};
+ startDrive=function(){condition[vehicleIndex].fuel=100;condition[vehicleIndex].damage=0;start06=performance.now();done06=false;checkpoint=0;freeDrive=false;target=null;$('free').textContent='Free drive';lastSafe.set(startX,0,startZ);lastSafeYaw=yawAt(startX,startZ);prevStart06(false);setForestWeather();reset(lastSafe,lastSafeYaw);updateMarker();hud();updateUi06();toast('Highland Forest · Open world. Use Areas to jump to any trail')};
  $('garageStart').onclick=()=>startDrive();$('garageStart').textContent='Enter Highland Forest';
  resumeBtn.hidden=true;careerTick=()=>{};expeditionTick=()=>{};saveExpedition=()=>{};
  const prevReset06=reset;
@@ -224,7 +224,7 @@ function installForestExpedition(){
  // Hooks for tests and the planned multiplayer convoy (six spawn slots behind base camp).
  const spawnSlots=Array.from({length:6},(_,i)=>{const z=10+i*6;return {x:path(z),z,yaw:yawAt(path(z),z)}});
  window.HighlandTrails.forest6={nearSolid:(x,z)=>solid.map(o=>[+(Math.hypot(o.x-x,o.z-z)-o.r).toFixed(2),+o.r.toFixed(2)]).sort((a,b)=>a[0]-b[0]).slice(0,3),pathX:z=>path(z),carYaw:()=>yaw,gradeReport(){const out={};for(const t of trails){let mxg=0,sum=0,n=0;for(let i=4;i<t.points.length-4;i+=2){const [x,z]=t.points[i],[x2,z2]=t.points[i+2],L=Math.hypot(x2-x,z2-z);if(L<.5)continue;const g=Math.abs(ground(x2,z2)-ground(x,z))/L;mxg=Math.max(mxg,g);sum+=g;n++}out[t.name]=[Math.round(sum/n*100),Math.round(mxg*100)]}return out},trails:trails.map(t=>({name:t.name,kind:t.kind})),areas,spawnSlots,get lod(){return {vis:lod6.filter(l=>l.m.visible).length,total:lod6.length,worldKids:world.children.length}},get state(){return {x:pos.x,z:pos.z,y:pos.y,trail:trailAt(pos.x,pos.z),surface:surface(pos.x,pos.z),checkpoint,done:done06}}};
- document.title='Highland Trails — Mission 06 Highland Forest Expedition';
+ document.title='Highland Trails — Highland Forest (open world)';
  window.HighlandTrails.ground=ground;window.HighlandTrails.surface=surface;window.HighlandTrails.waterDepth=waterDepth;
 }
 const status=document.getElementById('status'),launch=document.getElementById('launch'),frame=document.getElementById('game'),back=document.getElementById('back'),download=document.getElementById('download');let built='',blobURL='';

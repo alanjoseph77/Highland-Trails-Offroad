@@ -63,14 +63,15 @@
   {
     "id": "mission06",
     "number": "06",
-    "title": "Highland Forest Expedition",
-    "blurb": "Open forest network: a 1.3 km mountain route, alternate ridges and nine side trails through mud bogs, rock shelves and a river ford.",
+    "title": "Highland Forest",
+    "blurb": "Open-world forest: a 1.3 km mountain route, alternate ridges and nine side trails through mud bogs, rock shelves, cedar woods and a river ford.",
     "tags": [
       "Open world",
       "Forest",
       "Mud"
     ],
-    "difficulty": "Open",
-    "loading": "Preparing Mission 06 · Highland Forest Expedition…"
+    "difficulty": "Open world",
+    "loading": "Loading Highland Forest…",
+    "world": true
   }
 ]

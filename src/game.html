@@ -8728,7 +8728,7 @@ function showMissionComplete(cfg){
       else if(window.parent!==window)window.parent.postMessage({source:'highland-trails',type:'nextMission',id:nextM.id},'*');
       else location.href='mission-'+nextM.number+'.html';};}
   else if(window.__HT_IN_MISSION&&window.__HT_NEXT_MISSION===null)$('mcStats').textContent+=' · All missions complete!';
-  $('mcExit').textContent=window.__HT_IN_MISSION?'EXIT TO MISSIONS':'SELECT MISSION';
+  $('mcExit').textContent=window.__HT_WORLD?'BACK TO GARAGE':window.__HT_IN_MISSION?'EXIT TO MISSIONS':'SELECT MISSION';
   $('mcExit').onclick=()=>{
     missionCompleteModal.style.display='none';
     if(window.__HT_IN_MISSION){
@@ -9141,7 +9141,7 @@ const MP={url:String(window.__HT_MP_URL||'').replace(/\/+$/,''),ws:null,room:'',
 try{MP.name=localStorage.getItem('ht-mp-name')||''}catch(e){}
 if(!MP.name)MP.name='Driver '+Math.floor(100+Math.random()*900);
 MP.group.name='Online players';
-const mpMapName=m=>m==='valley'?'Valley':m.replace(/^mission0?/,'Mission ');
+const mpMapName=m=>m==='valley'?'Valley':m==='mission06'?'Highland Forest':m.replace(/^mission0?/,'Mission ');
 function mpBuild(i){
  const v=i===0?createOriginalJeep(THREE):i===1?createOriginalTRX():extraVehicleBuilders[i-2].create();
  const carR=new THREE.Group(),bodyR=new THREE.Group();carR.add(bodyR);bodyR.add(v.root);
