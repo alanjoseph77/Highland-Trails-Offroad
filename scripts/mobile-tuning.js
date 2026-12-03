@@ -43,8 +43,12 @@ window.addEventListener('load', () => {
   const isMobileTouch = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && Math.min(window.innerWidth, window.innerHeight) <= 900);
   if (!isMobileTouch) return;
 
-  const game = window.HighlandTrails;
-  if (!game) return;
+  function initMobileGameTuning() {
+    const game = window.HighlandTrails;
+    if (!game) {
+      setTimeout(initMobileGameTuning, 80);
+      return;
+    }
 
   const overlay = document.createElement('div');
   overlay.id = 'mobileBusy';
@@ -101,21 +105,23 @@ window.addEventListener('load', () => {
 
   function setMobileQuality() {
     const setting = quality?.value || 'medium';
-    const ratio = setting === 'high' ? 1.75 : setting === 'medium' ? 1.35 : 1.0;
+    const ratio = setting === 'high' ? 1.45 : setting === 'medium' ? 1.12 : 0.90;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, ratio));
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     renderer.shadowMap.enabled = false;
     game.scene.fog.density = setting === 'low' ? .0022 : .0028;
     renderer.toneMappingExposure = 1.12;
     game.scene.traverse(object => {
-      if (!object.isInstancedMesh || object.userData.htKeepAll) return;
+      if (!object.isInstancedMesh || object.userData.htKeepAll || game.vehicle?.getObjectById?.(object.id)) return;
       if (object.userData.htMobileBaseCount === undefined) object.userData.htMobileBaseCount = object.count;
-      const qualityDetail = setting === 'low' ? .58 : setting === 'medium' ? .78 : .98;
+      const qualityDetail = setting === 'low' ? .55 : setting === 'medium' ? .76 : .98;
       object.count = Math.max(1, Math.floor(object.userData.htMobileBaseCount * qualityDetail * detail));
     });
   }
 
-  quality.onchange = setMobileQuality;
+  if (quality) quality.onchange = setMobileQuality;
   setMobileQuality();
+  }
+  initMobileGameTuning();
 
 });

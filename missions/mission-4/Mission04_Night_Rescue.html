@@ -101,23 +101,33 @@ function installNightRescue(){
  function batch04(g,m,items,tint=false){if(!items.length)return;const mesh=new THREE.InstancedMesh(g,m,items.length),o=new THREE.Object3D();items.forEach((a,i)=>{o.position.set(a.x,a.y,a.z);o.scale.set(a.sx,a.sy,a.sz);o.rotation.set(0,a.rot,0);o.updateMatrix();mesh.setMatrixAt(i,o.matrix);if(tint)mesh.setColorAt(i,a.color)});mesh.receiveShadow=true;landscape.add(mesh)}
  batch04(assets04.leaf.bark,assets04.trunkMat,trees04);batch04(assets04.leaf.leaves,assets04.leafMat,trees04,true);
  batch04(assets04.pine.bark,assets04.trunkMat,pines04);batch04(assets04.pine.leaves,assets04.needleMat,pines04,true);
- // Slim tactical trail delineator bollards with retroreflective amber & silver collars + realistic expedition floodlight tripods.
+ // Instanced tactical trail delineator bollards with retroreflective amber & silver collars + realistic expedition floodlight tripods.
  const postMat=new THREE.MeshStandardMaterial({color:0x1b2025,metalness:.45,roughness:.72});
  const capMat=new THREE.MeshStandardMaterial({color:0x101316,roughness:.85});
  const amberBandMat=new THREE.MeshStandardMaterial({color:0xff9c24,emissive:0xff7b14,emissiveIntensity:1.5,roughness:.25});
  const silverBandMat=new THREE.MeshStandardMaterial({color:0xdce8f0,emissive:0xa6bdd0,emissiveIntensity:.52,roughness:.22});
  const floodFaceMat=new THREE.MeshStandardMaterial({color:0xfff3dc,emissive:0xffb858,emissiveIntensity:2.3,roughness:.2});
- for(const z of [104,88,68,48,28,8,-14,-34,-54,-74,-92]){
-  const fc=center04(z);
-  for(const side of [-1,1]){
-   const px=fc+side*4.8,y=ground(px,z);
-   const g=new THREE.Group();g.position.set(px,y,z);
-   const mast=new THREE.Mesh(new THREE.CylinderGeometry(.034,.042,1.02,8),postMat);mast.position.y=.51;g.add(mast);
-   const cap=new THREE.Mesh(new THREE.CylinderGeometry(.040,.040,.04,8),capMat);cap.position.y=1.03;g.add(cap);
-   const bandA=new THREE.Mesh(new THREE.CylinderGeometry(.042,.042,.11,10),amberBandMat);bandA.position.y=.88;g.add(bandA);
-   const bandS=new THREE.Mesh(new THREE.CylinderGeometry(.039,.039,.055,10),silverBandMat);bandS.position.y=.72;g.add(bandS);
-   landscape.add(g);
+ {
+  const bollardZ=[104,88,68,48,28,8,-14,-34,-54,-74,-92],bCount=bollardZ.length*2;
+  const mastInst=new THREE.InstancedMesh(new THREE.CylinderGeometry(.034,.042,1.02,8),postMat,bCount);mastInst.userData.htKeepAll=true;
+  const capInst=new THREE.InstancedMesh(new THREE.CylinderGeometry(.040,.040,.04,8),capMat,bCount);capInst.userData.htKeepAll=true;
+  const bandAInst=new THREE.InstancedMesh(new THREE.CylinderGeometry(.042,.042,.11,10),amberBandMat,bCount);bandAInst.userData.htKeepAll=true;
+  const bandSInst=new THREE.InstancedMesh(new THREE.CylinderGeometry(.039,.039,.055,10),silverBandMat,bCount);bandSInst.userData.htKeepAll=true;
+  mastInst.userData.htKeepAll=capInst.userData.htKeepAll=bandAInst.userData.htKeepAll=bandSInst.userData.htKeepAll=true;
+  const bo=new THREE.Object3D();let bi=0;
+  for(const z of bollardZ){
+   const fc=center04(z);
+   for(const side of [-1,1]){
+    const px=fc+side*4.8,y=ground(px,z);
+    bo.position.set(px,y+.51,z);bo.updateMatrix();mastInst.setMatrixAt(bi,bo.matrix);
+    bo.position.set(px,y+1.03,z);bo.updateMatrix();capInst.setMatrixAt(bi,bo.matrix);
+    bo.position.set(px,y+.88,z);bo.updateMatrix();bandAInst.setMatrixAt(bi,bo.matrix);
+    bo.position.set(px,y+.72,z);bo.updateMatrix();bandSInst.setMatrixAt(bi,bo.matrix);
+    bi++;
+   }
   }
+  mastInst.userData.htKeepAll=capInst.userData.htKeepAll=bandAInst.userData.htKeepAll=bandSInst.userData.htKeepAll=true;
+  landscape.add(mastInst,capInst,bandAInst,bandSInst);
  }
  // Strategic roadside recovery beacons casting warm amber light at key trail bends (Forest Fork & Creek Entry).
  for(const [bx,bz] of [[8,48],[16,10],[10,-26]]){
@@ -148,10 +158,10 @@ function installNightRescue(){
   const strobe=new THREE.Mesh(new THREE.CylinderGeometry(.030,.034,.04,8),amberBandMat);strobe.position.y=.095;head.add(strobe);
   pod.add(head);
   landscape.add(pod);obstacle(px,pz,.40);
-  const sideLight=new THREE.PointLight(0xffe1b5,24,24,1.3);
-  sideLight.position.set(px-side*.45,y+2.25,pz-.35);
-  landscape.add(sideLight);
  }
+ const trailheadLight=new THREE.PointLight(0xffe1b5,28,28,1.3);
+ trailheadLight.position.set(-12,ground(-12,118)+3.0,117.5);
+ landscape.add(trailheadLight);
  // Stranded SUV in dark forest hollow (-14, -110) with flush blinking amber hazard LEDs & distress light!
  const strandedX=-14,strandedZ=-110;
  const rescueSUV=buildTrafficSUV(0xb85234);

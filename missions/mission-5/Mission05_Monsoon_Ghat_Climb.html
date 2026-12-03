@@ -178,20 +178,28 @@ function installMonsoonGhat(){
   if(s>.88)obstacle(x,z,s*.78);
  }
  batch05(new THREE.DodecahedronGeometry(1,1),new THREE.MeshStandardMaterial({color:0x4b4e49,map:rockTex,roughness:.88}),rockItems05);
- // Yellow/black ghat bend parapet bollards + reflective amber fog beacons on hairpin turns & summit arch.
+ // Instanced yellow/black ghat bend parapet bollards + reflective amber fog beacons on hairpin turns & summit arch.
  const bollardBaseMat=new THREE.MeshStandardMaterial({color:0x1b2022,roughness:.75});
  const bollardAmberMat=new THREE.MeshStandardMaterial({color:0xf3b33a,emissive:0xd9841c,emissiveIntensity:1.15,roughness:.3});
  const bollardPts=curve05.getPoints(42);
- for(let i=1;i<bollardPts.length-1;i++){
-  const p=bollardPts[i],next=bollardPts[i+1],tx=next.x-p.x,tz=next.z-p.z,ln=Math.hypot(tx,tz)||1;
-  const nx=-tz/ln,nz=tx/ln;
-  for(const side of [-1,1]){
-   const bx=p.x+nx*side*5.3,bz=p.z+nz*side*5.3,by=ground(bx,bz);
-   const g=new THREE.Group();g.position.set(bx,by,bz);
-   const post=new THREE.Mesh(new THREE.CylinderGeometry(.085,.10,.82,8),bollardBaseMat);post.position.y=.41;g.add(post);
-   const band=new THREE.Mesh(new THREE.CylinderGeometry(.092,.092,.22,8),bollardAmberMat);band.position.y=.66;g.add(band);
-   landscape.add(g);obstacle(bx,bz,.22);
+ {
+  const bCount=(bollardPts.length-2)*2;
+  const postInst=new THREE.InstancedMesh(new THREE.CylinderGeometry(.085,.10,.82,8),bollardBaseMat,bCount);postInst.userData.htKeepAll=true;
+  const bandInst=new THREE.InstancedMesh(new THREE.CylinderGeometry(.092,.092,.22,8),bollardAmberMat,bCount);bandInst.userData.htKeepAll=true;
+  postInst.userData.htKeepAll=bandInst.userData.htKeepAll=true;
+  const bo=new THREE.Object3D();let bi=0;
+  for(let i=1;i<bollardPts.length-1;i++){
+   const p=bollardPts[i],next=bollardPts[i+1],tx=next.x-p.x,tz=next.z-p.z,ln=Math.hypot(tx,tz)||1;
+   const nx=-tz/ln,nz=tx/ln;
+   for(const side of [-1,1]){
+    const bx=p.x+nx*side*5.3,bz=p.z+nz*side*5.3,by=ground(bx,bz);
+    bo.position.set(bx,by+.41,bz);bo.updateMatrix();postInst.setMatrixAt(bi,bo.matrix);
+    bo.position.set(bx,by+.66,bz);bo.updateMatrix();bandInst.setMatrixAt(bi,bo.matrix);
+    bi++;obstacle(bx,bz,.22);
+   }
   }
+  postInst.userData.htKeepAll=bandInst.userData.htKeepAll=true;
+  landscape.add(postInst,bandInst);
  }
  // Summit Lookout arch with warm beacon lamps at (-8, -112).
  const postMat=new THREE.MeshStandardMaterial({color:0x6e563c,roughness:.9});

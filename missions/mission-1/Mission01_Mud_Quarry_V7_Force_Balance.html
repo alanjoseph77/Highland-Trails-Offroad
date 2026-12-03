@@ -141,7 +141,7 @@ function installMudBasin(){
  const hide01=['dense-forest-test','mud-test','forest-creek-test','water-test','bridge-test','road-test','lake-test','careerStart'];hide01.forEach(id=>{if($(id))$(id).hidden=true});mapBtn.hidden=true;menuBtn.hidden=true;map.onclick=()=>{};map.style.pointerEvents='none';
  worldTick=function(dt){if(rain.visible&&!paused){for(let i=0;i<rainN;i++){let x=pos.x+(hash(i,31)-.5)*50,z=pos.z+(hash(i,22)-.5)*50,y=pos.y+((hash(i,7)*25-performance.now()*.018)%25+25)%25;rainP.set([x,y,z,x+.12,y-.85,z+.08],i*6)}rainG.attributes.position.needsUpdate=true}};
  careerTick=()=>{};expeditionTick=()=>{};saveExpedition=()=>{};
- $('autoDay').checked=false;weather.value='clear';weather.onchange();scene.fog.color.set(0xb2c4dc);scene.fog.density=.0022;sun.intensity=2.65;renderer.toneMappingExposure=1.08;renderer.shadowMap.enabled=!mobile; if(mobile){$('quality').value='medium';renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));} riverTick=()=>{};foam.visible=false;
+ $('autoDay').checked=false;weather.value='clear';weather.onchange();scene.fog.color.set(0xb2c4dc);scene.fog.density=.0022;sun.intensity=2.65;renderer.toneMappingExposure=1.08;renderer.shadowMap.enabled=!mobile; if(mobile){$('quality').value='medium';renderer.setPixelRatio(Math.min(devicePixelRatio,1.12));} riverTick=()=>{};foam.visible=false;
  begin01();
  // V4: bounded local soil deformation, load-sensitive tyre penetration and recovery.
  const initialHeights=hs01.slice(),changed=new Set(),normal01=geo01.attributes.normal;grip["Deep mud"]=.54;grip["Wet mud"]=.68;grip.Water=.52;
