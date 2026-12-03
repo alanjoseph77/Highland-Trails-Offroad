@@ -38,3 +38,19 @@ and shares the 4-letter code; the other taps **Online → Join**. **Go to friend
 
 Durable Objects on the free plan allow 100,000 requests a day. WebSocket messages count 20:1,
 so two players driving use about 4,300 requests an hour, roughly 20 hours of two-player driving a day.
+
+## Use your own domain (mp.keralagames.world)
+
+Cloudflare can only attach a Worker to a domain whose DNS it manages. The domain stays registered
+at GoDaddy; only the nameservers change.
+
+1. Cloudflare dashboard → **Add a domain** → `keralagames.world` → **Free** plan.
+2. Cloudflare imports your DNS records. Check these exist (add any that are missing), all set to
+   **DNS only** (grey cloud), so GitHub Pages keeps working and keeps its HTTPS certificate:
+   - `A  @  185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+   - `CNAME  www  alanjoseph77.github.io`
+3. Cloudflare shows two nameservers. In GoDaddy → keralagames.world → **Nameservers** →
+   **Change** → **I'll use my own nameservers** → paste both → Save.
+4. Wait until Cloudflare says the domain is **Active** (usually under an hour, sometimes up to 24 hours).
+5. In `wrangler.toml`, remove the `#` in front of the `routes = ...` line, then run `npx wrangler deploy`.
+6. Set `multiplayer.json` to `{ "url": "https://mp.keralagames.world" }`, rebuild and publish.

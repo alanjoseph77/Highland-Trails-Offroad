@@ -10,3 +10,8 @@ class_name = "Room"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Room"]
+
+# Optional: serve the relay at mp.keralagames.world instead of *.workers.dev.
+# Only works after keralagames.world's DNS is managed by Cloudflare (see README, "Use your own domain").
+# Remove the # from the next line, then run `npx wrangler deploy`.
+# routes = [{ pattern = "mp.keralagames.world", custom_domain = true }]
