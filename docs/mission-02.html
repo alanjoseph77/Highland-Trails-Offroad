@@ -147,6 +147,9 @@ html,body,#hud,button,canvas{-webkit-user-select:none!important;user-select:none
 #hud.ht-player-ui .center{flex:1 1 auto;min-width:0;display:flex;justify-content:center;align-items:center;gap:6px;position:static;transform:none;margin:0 0 2px;flex-wrap:wrap}
 #hud.ht-player-ui .center button{min-height:46px!important;min-width:0!important;max-width:145px;padding:7px 12px!important;border:1px solid #e8d4a5a0;border-radius:12px!important;background:#152421ed;box-shadow:0 3px 10px #0006;font-size:12px!important;white-space:normal;line-height:1.2}
 #hud.ht-player-ui .center #puRecovery[aria-expanded="true"],#hud.ht-player-ui .center #puRecovery[data-assist="true"]{background:#76582e!important;border-color:#f2cd85}
+/* V81: Recovery no longer sits in the middle of the view. Portrait: small pill above the P/R/D gears on the right. Landscape: smaller and see-through. */
+#hud.ht-player-ui .center #puRecovery{min-height:36px!important;padding:5px 11px!important;font-size:11px!important;background:#15242199!important;border-color:#e8d4a570!important;box-shadow:none!important}
+@media(orientation:portrait){#hud.ht-player-ui .center{position:absolute!important;left:auto!important;right:max(var(--pu-edge,10px),env(safe-area-inset-right))!important;transform:none!important;bottom:calc(var(--pu-bottom,12px) + var(--pu-gash,120px) + 82px)!important;width:auto!important;justify-content:flex-end!important;margin:0!important}}
 #hud.ht-player-ui #shifter{display:block;right:max(var(--pu-edge),env(safe-area-inset-right));bottom:calc(var(--pu-bottom) + var(--pu-gash) + 9px);padding:4px;background:#142020e8;box-shadow:none;border:1px solid #e5ebe480;border-radius:12px;z-index:6}
 #hud.ht-player-ui .shift-labels{display:flex;flex-direction:row;gap:4px!important}
 #hud.ht-player-ui .shift-track{display:none!important}
@@ -10487,15 +10490,15 @@ car.updateMatrixWorld(true);
     // ---- Cabin interior (right-hand drive). The body shell is hollow now, so every surface here is visible.
     const carpet=mat(0x262626,0,.97),trim=mat(0x3b3d3e,0,.82),trimLight=mat(0x55585a,0,.8),headliner=mat(0x8c8a84,0,.96),plasticGrain=mat(0x232526,0,.7);
     // floors: front footwell, raised rear floor over the axle, cargo deck
-    box(cabin,carpet,0,.665,.05,1.52,.06,1.52,.01);
+    box(cabin,carpet,0,.665,.12,1.52,.06,1.66,.01);
     box(cabin,carpet,0,.845,-1.36,1.52,.05,1.28,.01);
     box(cabin,carpet,0,.76,-.72,1.52,.19,.06,.01);
     box(cabin,carpet,0,.775,-.05,.26,.17,1.5,.05);
     box(cabin,trim,0,.875,-1.88,1.52,.012,.50,.004);
     for(let i=0;i<6;i++)box(cabin,trimLight,0,.884,-1.70-i*.07,1.40,.006,.012,.002);
     // firewall and toe board
-    box(cabin,plasticGrain,0,.97,.80,1.56,.60,.04,.01);
-    const toe=box(cabin,carpet,0,.74,.70,1.50,.05,.30,.01);toe.rotation.x=-.55;
+    box(cabin,plasticGrain,0,.97,.95,1.56,.60,.04,.01);
+    const toe=box(cabin,carpet,0,.76,.86,1.50,.05,.26,.01);toe.rotation.x=-.55;
     // door cards with armrests, pulls, speakers and window sill caps
     for(const s of [-1,1]){
       for(const [z0,z1] of [[-.37,.66],[-1.19,-.40]]){
@@ -10524,7 +10527,7 @@ car.updateMatrixWorld(true);
     // dashboard: padded top, instrument binnacle in front of the driver, centre stack, glovebox, vents
     box(cabin,dash,0,1.225,.69,1.52,.20,.41,.065);
     box(cabin,plasticGrain,0,1.338,.64,1.50,.04,.30,.02);
-    box(cabin,plasticGrain,0,1.095,.58,1.48,.09,.16,.03);
+    box(cabin,plasticGrain,0,1.095,.62,1.48,.09,.16,.03);
     const bin=box(cabin,dash,-.41,1.37,.55,.44,.11,.20,.04);
     const gc=document.createElement('canvas');gc.width=512;gc.height=192;const gx=gc.getContext('2d');gx.fillStyle='#08090a';gx.fillRect(0,0,512,192);
     for(const [cx,lab,max] of [[150,'km/h',160],[362,'x1000 rpm',6]]){gx.strokeStyle='#c9ced1';gx.lineWidth=3;gx.beginPath();gx.arc(cx,96,78,0,7);gx.stroke();
@@ -10550,18 +10553,18 @@ car.updateMatrixWorld(true);
     for(const z of [-.05,.04])cyl(cabin,black,.06,1.008,z,.03,.03,.012,'y',16);
     box(cabin,trim,0,1.035,-.33,.24,.06,.30,.03);
     // pedals in the driver footwell
-    for(const [x,w,h] of [[-.30,.07,.07],[-.40,.09,.08],[-.52,.08,.07]]){box(cabin,black,x,.80,.66,w,h,.015,.006);rod(cabin,steel,[x,.80,.665],[x,.95,.72],.006)}
+    for(const [x,w,h] of [[-.30,.07,.07],[-.40,.09,.08],[-.52,.08,.07]]){box(cabin,black,x,.80,.76,w,h,.015,.006);rod(cabin,steel,[x,.80,.765],[x,.95,.84],.006)}
     // seats with bolsters, rails and pedestals
     function seat(x,z){
-      box(cabin,darkMetal,x,.74,z,.36,.10,.38,.02);for(const dx of [-.15,.15])box(cabin,steel,x+dx,.69,z,.025,.02,.50,.005);
-      box(cabin,seatMat,x,.86,z,.48,.14,.48,.06);box(cabin,seatInset,x,.935,z+.01,.32,.03,.38,.015);
-      for(const s of [-1,1])box(cabin,seatMat,x+s*.205,.945,z,.07,.06,.44,.03);
-      const back=new T.Group();back.position.set(x,.93,z-.21);back.rotation.x=-.16;cabin.add(back);
+      box(cabin,darkMetal,x,.70,z,.36,.10,.38,.02);for(const dx of [-.15,.15])box(cabin,steel,x+dx,.69,z,.025,.02,.50,.005);
+      box(cabin,seatMat,x,.82,z,.48,.14,.48,.06);box(cabin,seatInset,x,.895,z+.01,.32,.03,.38,.015);
+      for(const s of [-1,1])box(cabin,seatMat,x+s*.205,.905,z,.07,.06,.44,.03);
+      const back=new T.Group();back.position.set(x,.89,z-.21);back.rotation.x=-.16;cabin.add(back);
       box(back,seatMat,0,.27,0,.48,.56,.13,.055);box(back,seatInset,0,.25,.066,.30,.44,.01,.012);
       for(const s of [-1,1])box(back,seatMat,s*.205,.24,.05,.07,.46,.07,.03);
       box(back,seatMat,0,.66,-.01,.26,.15,.12,.04);for(const s of [-1,1])rod(back,steel,[s*.066,.53,-.01],[s*.066,.59,-.01],.008);
     }
-    seat(-.40,0);seat(.40,0);
+    seat(-.40,-.14);seat(.40,-.14);
     // rear bench and backrest
     box(cabin,darkMetal,0,.89,-1.13,1.30,.06,.40,.015);
     box(cabin,seatMat,0,.98,-1.13,1.36,.14,.48,.065);for(const x of [-.45,0,.45])box(cabin,seatInset,x,1.054,-1.12,.36,.02,.38,.012);
@@ -10612,7 +10615,7 @@ car.updateMatrixWorld(true);
     root.userData.upholstery = [seatMat, seatInset];
     return {
       root, wheelAssemblies, paint: red, rubber, steeringWheel: wheelSteer,
-      eye: new T.Vector3(-.40, 1.62, -.06),
+      eye: new T.Vector3(-.40, 1.56, -.18),
       roof: {front: .33, rear: -1.98, half: .66},
       profile: {mass: 2150, power: 72, drive: 1.05, halfLength: 2.0,
         width: wheelAssemblies[0].position.x * -1, r: radius, ch: radius + .27},
