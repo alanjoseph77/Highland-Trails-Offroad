@@ -231,7 +231,19 @@ for(const s of [-1,1]){
                   [s*.974,wheelY+.622*Math.sin(t),z+.622*Math.cos(t)]]);
     }
     loft(rings,dark);
-
+    // Close the inboard side of the wheel tub, including the gap above a drooping tyre.
+    const lip=rings.map(ring=>ring[0]);
+    const inner=lip.map(([,y,depth])=>[s*.60,y,depth]);
+    poly(inner,gap);
+    const sides=[],indices=[];
+    for(let i=0;i<lip.length;i++){
+      sides.push(...inner[i],...lip[i]);
+      const j=i*2;
+      if(i>0)indices.push(j-2,j-1,j,j-1,j+1,j);
+    }
+    const tub=new THREE.BufferGeometry();
+    tub.setAttribute('position',new THREE.Float32BufferAttribute(sides,3));
+    tub.setIndex(indices);tub.computeVertexNormals();mesh(tub,gap);
   }
 }
 for(const s of [-1,1])for(const z of axle){
@@ -599,7 +611,9 @@ function archEdge(z){
   const distance=Math.min(...axle.map(v=>Math.abs(z-v)));
   const radius=.565;
   const drop=distance<radius ? radius*archHeight(distance/radius) : 0;
-  return Math.max(.462,wheelY+drop);
+  // Raise the rear overhang into the bumper so paint cannot poke through its lower corners.
+  const rearSill=wheelY+.36*THREE.MathUtils.smoothstep(-z,2.015,2.23);
+  return Math.max(rearSill,wheelY+drop);
 }
 function bodyWidth(z){
   const end=Math.max(0,Math.abs(z)-1.73)/.71;
@@ -920,13 +934,19 @@ for(const s of [-1,1]){
   cushion(0,-.15,.036,.148,.10,.02,.016,lens,rearLamp);
   cushion(0,-.15,.048,.06,.05,.008,.008,alloy,rearLamp);
   cushion(0,0,.056,.162,.43,.008,.022,lensCover,rearLamp);
-  cushion(s*.676,.738,-2.466,.155,.021,.012,.008,red);
 }
-bumperShell(-1,[[.60,2.20],[.585,2.40],[.60,2.458],[.835,2.462],[.862,2.405],[.872,2.28]],bumper);
-bumperShell(-1,[[.50,2.20],[.488,2.36],[.515,2.425],[.575,2.438],[.598,2.425],[.598,2.22]],bumper);
-fascia(-2.452,.902,.034,.02,.585,satin);
-rod([.63,.530,-2.31],[.63,.530,-2.479],.034,satin,car,22);
-rod([.63,.530,-2.479],[.63,.530,-2.483],.025,gap,car,22);
+const rearBumper=[];
+for(let i=0;i<=40;i++){
+  const t=i/20-1, corner=THREE.MathUtils.smoothstep(Math.abs(t),.72,1);
+  const back=2.505-.085*corner, front=2.26-.25*corner, x=.957*t;
+  const lift=.028*corner;
+  rearBumper.push([[x,.50+lift,-front],[x,.50+lift,-back+.065],
+    [x,.57+lift,-back],[x,.816+lift,-back],[x,.854+lift,-back+.036],
+    [x,.854+lift,-front]]);
+}
+loft(rearBumper,bumper);
+for(const side of [-1,1])
+  cushion(side*.65,.72,-2.507,.15,.024,.012,.006,red);
 rod([-.17,1.535,-2.171],[.40,1.555,-2.176],.009,dark);
 for(const x of [-.40,.34]){
   rod([x-.12,1.392,1.088],[x,1.489,.984],.0065,dark);
@@ -1168,13 +1188,14 @@ const rearLogo=mesh(new THREE.PlaneGeometry(.354,.068),badge);rearLogo.position.
   cushion(0,2.08,-2.07,.86,.04,.10,.02,dark);
   cushion(0,2.062,-2.122,.46,.018,.014,.006,red);
   // ribbed step pad on the bumper top
-  const pad=cushion(0,.866,-2.355,.86,.014,.19,.006,satin);pad.rotation.x=-.14;
-  for(let i=0;i<9;i++){const r=box(0,.875-i*.0035,-2.285-i*.0165,.82,.006,.007,blackChrome);r.rotation.x=-.14}
-  // silver skid plate and a square hitch receiver
+  cushion(0,.858,-2.431,.92,.012,.068,.006,satin);
+  for(let i=-6;i<=6;i++)box(i*.069,.867,-2.431,.012,.006,.058,blackChrome);
+  // A single lower guard follows the bevel under the bumper face.
   const silver=mat(0x9ea3a6,.38,.6);
-  cushion(-.33,.53,-2.448,.40,.08,.016,.02,silver);cushion(.33,.53,-2.448,.40,.08,.016,.02,silver);
-    box(0,.53,-2.46,.075,.075,.08,dark);box(0,.53,-2.501,.05,.05,.004,gap);
-  rod([-.03,.53,-2.495],[.03,.53,-2.495],.008,silver,car,8);
+  const guard=cushion(0,.545,-2.486,1.02,.075,.021,.013,silver);
+  guard.rotation.x=-.74;
+  box(0,.505,-2.488,.095,.082,.13,dark);
+  box(0,.505,-2.555,.061,.053,.006,gap);
   // spare tyre slung under the floor
   const spare=mesh(new THREE.CylinderGeometry(.36,.36,.26,28),mat(0x141414,.95));spare.position.set(0,.48,-2.05);
   // exhaust tip

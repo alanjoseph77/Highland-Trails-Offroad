@@ -2588,7 +2588,27 @@ if(mobile){
 let driftAmount=0,turnRate=0;let pos=V(),velocity=V(),yaw=0,pitch=0,roll=0,vy=0,pr=0,rr=0,speed=0,steer=0,throttle=0,gear=1,rpm=850,low=false,paused=false,mode=0,checkpoint=0,freeDrive=false,winching=false,winchTarget=null,elapsed=0,dirty=0,lastSafe=V(-22,0,-45),lastSafeYaw=0;const keys=new Set(),keyboardKeys=new Set(),prev={pos:V(),yaw:0,pitch:0,roll:0};let camReady=false,camHeading=0,camY=0,orbitAngle=.7,orbitElev=.38,orbitDist=7.5,lookYaw=0,lookPitch=-.13,camTarget=V(),messageTime=0;
 function toast(t){$('toast').textContent=t;messageTime=2.7}function damp(value,rate,target,k,dt){let x=value-target,e=Math.exp(-k*dt),v=rate+k*x;return[target+(x+v*dt)*e,(rate-k*v*dt)*e]}
 const physicsQ=new THREE.Quaternion(),physicsEuler=new THREE.Euler(0,0,0,'YXZ');
-function support(x,z,yaw,dt,init=false){let s=Math.sin(yaw),c=Math.cos(yaw),mean=0,sx=0,sz=0,xx=0,zz=0;for(let w of contacts){w.wx=x+c*w.x+s*w.z;w.wz=z-s*w.x+c*w.z;let h=contactHeight(w.wx,w.wz)-terrainSink(w.wx,w.wz);w.h=init?h:lerp(w.h,h,1-Math.exp(-dt*24));mean+=w.h/contacts.length;sx+=w.x*w.h;sz+=w.z*w.h;xx+=w.x*w.x;zz+=w.z*w.z;}return {height:mean,pitch:clamp(-Math.atan(sz/zz),-.55,.55),rawRoll:Math.atan(sx/xx),roll:clamp(Math.atan(sx/xx),-.43,.43)}}
+function support(x,z,yaw,dt,init=false){
+ const sin=Math.sin(yaw),cos=Math.cos(yaw),blend=1-Math.exp(-dt*24);
+ let meanX=0,meanZ=0,meanH=0;
+ for(const w of contacts){
+  w.wx=x+cos*w.x+sin*w.z;
+  w.wz=z-sin*w.x+cos*w.z;
+  const h=contactHeight(w.wx,w.wz)-terrainSink(w.wx,w.wz);
+  w.h=init?h:lerp(w.h,h,blend);
+  meanX+=w.x;meanZ+=w.z;meanH+=w.h;
+ }
+ meanX/=contacts.length;meanZ/=contacts.length;meanH/=contacts.length;
+ // Axles are left/right symmetric, but their midpoint can be offset from the chassis origin.
+ let xx=0,zz=0,xh=0,zh=0;
+ for(const w of contacts){
+  const dx=w.x-meanX,dz=w.z-meanZ,dh=w.h-meanH;
+  xx+=dx*dx;zz+=dz*dz;xh+=dx*dh;zh+=dz*dh;
+ }
+ const across=xh/xx,along=zh/zz,rawRoll=Math.atan(across);
+ return {height:meanH-across*meanX-along*meanZ,pitch:clamp(-Math.atan(along),-.55,.55),
+  rawRoll,roll:clamp(rawRoll,-.43,.43)};
+}
 // Use a tyre-sized footprint, rather than a single terrain vertex.  This removes the
 // sharp contact changes at heightfield triangle seams (most noticeable on mobile)
 // while retaining the larger rocks, ruts and bridge profile.
@@ -2936,7 +2956,7 @@ const wakePool=Array.from({length:mobile?24:40},()=>{let g=new THREE.RingGeometr
 function wakeUpdate(dt){wakeTime+=dt;if(wakeTime>.12&&Math.abs(speed)>.35){wakeTime=0;for(const w of contacts){if(!w.contact||waterDepth(w.wx,w.wz)<.10)continue;let a=wakePool[wakeIndex++%wakePool.length];a.age=0;a.m.visible=true;a.m.position.set(w.wx,(forestCreek(w.wx,w.wz)>.15?creekLevel:waterLevel)+.013,w.wz);a.m.rotation.y=yaw;}}for(const a of wakePool){if(!a.m.visible)continue;a.age+=dt;let k=a.age/1.1;if(k>=1){a.m.visible=false;continue}let r=.25+k*.72;a.m.scale.set(r,1,r*1.35);a.m.material.opacity=.20*(1-k);if(waterDepth(a.m.position.x,a.m.position.z)<.06)a.m.visible=false;}}
 function effects(dt,t){waterClock.value=t;wakeUpdate(dt);sprayMat.uniforms.pixelScale.value=renderer.domElement.height/(2*Math.tan(camera.fov*Math.PI/360));for(let i=0;i<pn;i++){let p=particles[i];if(p.life>0){p.life-=dt;let dust=p.kind===0,age=1-p.life/p.maxLife;p.vy+=dt*(dust?.07:-9.81);let drag=Math.exp(-dt*(dust?1.5:.5));p.vx*=drag;p.vz*=drag;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;let floor=ground(p.x,p.z);if(p.kind===2)floor+=waterDepth(p.x,p.z);if(!dust&&p.y<floor)p.life=0;if(dust)p.y=Math.max(floor+.12,p.y);ps[i]=p.size*(dust?1+age*3.2:1);particleAlpha[i]=p.life>0?(dust?.40*Math.min(1,age*8):.84)*Math.pow(Math.max(0,1-age),dust?1.5:.65):0;}else particleAlpha[i]=0;pp.set(p.life>0?[p.x,p.y,p.z]:[0,-1000,0],i*3);}for(const k of ['position','diameter','opacity'])pg.attributes[k].needsUpdate=true;wnormal.offset.set(t*.022%1,t*.012%1);}
 const beacon=new THREE.Group();scene.add(beacon);let ring=new THREE.Mesh(new THREE.TorusGeometry(3.2,.09,8,64),new THREE.MeshBasicMaterial({color:0x80d5df,transparent:true,opacity:.8}));ring.rotation.x=-Math.PI/2;beacon.add(ring);let pole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,3,8),new THREE.MeshBasicMaterial({color:0x84d8e4,transparent:true,opacity:.55}));pole.position.y=1.5;beacon.add(pole);function updateMarker(){const active=!freeDrive&&checkpoint<marks.length&&!!marks[checkpoint];beacon.visible=active;if($('nav'))$('nav').hidden=!active;if(active){let m=marks[checkpoint];beacon.position.set(m.x,ground(m.x,m.z)+.12,m.z)}}updateMarker();
-function cameraUpdate(dt,alpha){let p=prev.pos.clone().lerp(pos,alpha),head=lerp(prev.yaw,yaw,alpha);car.position.copy(p);car.rotation.y=head;body.rotation.set(lerp(prev.pitch,pitch,alpha),0,lerp(prev.roll,roll,alpha));if(!activeGuest)animateRunningGear(alpha);let f=V(Math.sin(head),0,Math.cos(head)),snap=!camReady;camReady=true;camHeading=snap?head:camHeading+Math.atan2(Math.sin(head-camHeading),Math.cos(head-camHeading))*(1-Math.exp(-dt*lerp(4.2,2.4,smooth(4,25,Math.abs(speed)))));camY=snap?p.y:lerp(camY,p.y,1-Math.exp(-dt*2.8));let base=p.clone(),want,target=base.clone().add(V(0,.65,0));if(mode===2){let model=activeGuest?activeGuest.root:originalModel;model.updateWorldMatrix(true,false);let eye=model.localToWorld(activeGuest?(activeGuest.eye?activeGuest.eye.clone().add(V(0,-.02,.42)):V(-.45,1.64,.48)):V(-.34,1.52,.42)),dir=V(Math.sin(lookYaw)*Math.cos(lookPitch),Math.sin(lookPitch),Math.cos(lookYaw)*Math.cos(lookPitch)).applyEuler(new THREE.Euler(lerp(prev.pitch,pitch,alpha)*.4,head,lerp(prev.roll,roll,alpha)*.12,'YXZ'));/* V84 comfort: level horizon in the cockpit */camera.position.copy(eye);camera.lookAt(eye.clone().addScaledVector(dir,10));camera.fov=innerWidth<innerHeight?68:64;}else{camera.fov=mode===3?52:(innerWidth<innerHeight?62:56);if(mode===3){want=base.clone().add(V(0,45,15));}else if(mode===1){want=base.clone().add(V(Math.sin(head+orbitAngle)*Math.cos(orbitElev)*orbitDist,Math.sin(orbitElev)*orbitDist,Math.cos(head+orbitAngle)*Math.cos(orbitElev)*orbitDist));}else{want=base.clone().add(V(-Math.sin(camHeading)*(innerWidth<innerHeight?6.8:5.9),innerWidth<innerHeight?2.9:2.45,-Math.cos(camHeading)*(innerWidth<innerHeight?6.8:5.9)));target.addScaledVector(V(Math.sin(camHeading),0,Math.cos(camHeading)),innerWidth<innerHeight?1.4:2.2)}/* V83: when a hillside blocks the view, lift the camera over it instead of pulling it into the car; if it is still blocked, shorten the boom but stay outside the vehicle. */if(mode!==3){let lift=0;for(let j=2;j<=12;j++){let t=j/12,x=lerp(target.x,want.x,t),z=lerp(target.z,want.z,t),need=(ground(x,z)+.7-lerp(target.y,want.y,t))/t;if(need>lift)lift=need}if(lift>0){want.y+=Math.min(lift,7);if(lift>7){let back=want.clone().sub(target),len=back.length();want.copy(target).addScaledVector(back.normalize(),Math.max(3.4,len*.6))}}}let a=snap||mode===3?1:1-Math.exp(-dt*6);camera.position.lerp(want,a);camera.position.y=Math.max(camera.position.y,ground(camera.position.x,camera.position.z)+.65);camTarget.lerp(target,snap?1:1-Math.exp(-dt*6));camera.lookAt(camTarget)}if(camera.userData.lastFov!==camera.fov){camera.userData.lastFov=camera.fov;camera.updateProjectionMatrix()}const shadowStep=64/2048, sx=Math.round(p.x/shadowStep)*shadowStep, sz=Math.round(p.z/shadowStep)*shadowStep, sy=Math.round(p.y/shadowStep)*shadowStep;sun.position.set(sx-36,sy+65,sz+30);sun.target.position.set(sx,sy,sz);sky.position.copy(p);if(winching&&winchTarget){cable.visible=true;let a=cableGeo.attributes.position;a.setXYZ(0,p.x+f.x*2,p.y+.1,p.z+f.z*2);a.setXYZ(1,winchTarget.x,winchTarget.y,winchTarget.z);a.needsUpdate=true}else cable.visible=false;}
+function cameraUpdate(dt,alpha){let p=prev.pos.clone().lerp(pos,alpha),head=lerp(prev.yaw,yaw,alpha);car.position.copy(p);car.rotation.y=head;body.rotation.set(lerp(prev.pitch,pitch,alpha),0,lerp(prev.roll,roll,alpha));if(activeGuest)animateGuest(alpha);else animateRunningGear(alpha);let f=V(Math.sin(head),0,Math.cos(head)),snap=!camReady;camReady=true;camHeading=snap?head:camHeading+Math.atan2(Math.sin(head-camHeading),Math.cos(head-camHeading))*(1-Math.exp(-dt*lerp(4.2,2.4,smooth(4,25,Math.abs(speed)))));camY=snap?p.y:lerp(camY,p.y,1-Math.exp(-dt*2.8));let base=p.clone(),want,target=base.clone().add(V(0,.65,0));if(mode===2){let model=activeGuest?activeGuest.root:originalModel;model.updateWorldMatrix(true,false);let eye=model.localToWorld(activeGuest?(activeGuest.eye?activeGuest.eye.clone().add(V(0,-.02,.42)):V(-.45,1.64,.48)):V(-.34,1.52,.42)),dir=V(Math.sin(lookYaw)*Math.cos(lookPitch),Math.sin(lookPitch),Math.cos(lookYaw)*Math.cos(lookPitch)).applyEuler(new THREE.Euler(lerp(prev.pitch,pitch,alpha)*.4,head,lerp(prev.roll,roll,alpha)*.12,'YXZ'));/* V84 comfort: level horizon in the cockpit */camera.position.copy(eye);camera.lookAt(eye.clone().addScaledVector(dir,10));camera.fov=innerWidth<innerHeight?68:64;}else{camera.fov=mode===3?52:(innerWidth<innerHeight?62:56);if(mode===3){want=base.clone().add(V(0,45,15));}else if(mode===1){want=base.clone().add(V(Math.sin(head+orbitAngle)*Math.cos(orbitElev)*orbitDist,Math.sin(orbitElev)*orbitDist,Math.cos(head+orbitAngle)*Math.cos(orbitElev)*orbitDist));}else{want=base.clone().add(V(-Math.sin(camHeading)*(innerWidth<innerHeight?6.8:5.9),innerWidth<innerHeight?2.9:2.45,-Math.cos(camHeading)*(innerWidth<innerHeight?6.8:5.9)));target.addScaledVector(V(Math.sin(camHeading),0,Math.cos(camHeading)),innerWidth<innerHeight?1.4:2.2)}/* V83: when a hillside blocks the view, lift the camera over it instead of pulling it into the car; if it is still blocked, shorten the boom but stay outside the vehicle. */if(mode!==3){let lift=0;for(let j=2;j<=12;j++){let t=j/12,x=lerp(target.x,want.x,t),z=lerp(target.z,want.z,t),need=(ground(x,z)+.7-lerp(target.y,want.y,t))/t;if(need>lift)lift=need}if(lift>0){want.y+=Math.min(lift,7);if(lift>7){let back=want.clone().sub(target),len=back.length();want.copy(target).addScaledVector(back.normalize(),Math.max(3.4,len*.6))}}}let a=snap||mode===3?1:1-Math.exp(-dt*6);camera.position.lerp(want,a);camera.position.y=Math.max(camera.position.y,ground(camera.position.x,camera.position.z)+.65);camTarget.lerp(target,snap?1:1-Math.exp(-dt*6));camera.lookAt(camTarget)}if(camera.userData.lastFov!==camera.fov){camera.userData.lastFov=camera.fov;camera.updateProjectionMatrix()}const shadowStep=64/2048, sx=Math.round(p.x/shadowStep)*shadowStep, sz=Math.round(p.z/shadowStep)*shadowStep, sy=Math.round(p.y/shadowStep)*shadowStep;sun.position.set(sx-36,sy+65,sz+30);sun.target.position.set(sx,sy,sz);sky.position.copy(p);if(winching&&winchTarget){cable.visible=true;let a=cableGeo.attributes.position;a.setXYZ(0,p.x+f.x*2,p.y+.1,p.z+f.z*2);a.setXYZ(1,winchTarget.x,winchTarget.y,winchTarget.z);a.needsUpdate=true}else cable.visible=false;}
 const map=$('map'),mc=map.getContext('2d'),mapBase=document.createElement('canvas');mapBase.width=mapBase.height=180;const mb=mapBase.getContext('2d');let im=mb.createImageData(180,180);for(let j=0;j<180;j++)for(let i=0;i<180;i++){let x=i*SIZE/180-HALF,z=j*SIZE/180-HALF,h=ground(x,z),sf=surface(x,z),col=sf==='Asphalt'?[85,85,87]:sf==='Timber'?[137,99,63]:sf==='Water'?[83,124,133]:sf==='Rock'?[134,131,119]:sf==='Deep mud'?[58,43,32]:sf==='Wet mud'?[92,72,50]:sf==='Dirt trail'?[142,117,86]:[83,95,57],shade=clamp(.77+(ground(x-1,z-1)-h)*.15+h*.006,.48,1.3);im.data.set([...col.map(v=>Math.min(255,v*shade)),255],(j*180+i)*4)}mb.putImageData(im,0,0);let mp=(x,z)=>[(x+HALF)*180/SIZE,(z+HALF)*180/SIZE];mb.strokeStyle='#a69b77';mb.lineWidth=1.8;mb.beginPath();for(let i=0;i<route.length;i++){let p=mp(route[i].x,route[i].z);i?mb.lineTo(...p):mb.moveTo(...p)}mb.closePath();mb.stroke();const speedo=$('speedoDial').getContext('2d');
 function drawSpeedo(km,gearLabel){
   const c=speedo,cx=85,cy=80,rad=68;c.clearRect(0,0,170,190);
@@ -8722,7 +8742,19 @@ for(const s of [-1,1]){
                   [s*.974,wheelY+.622*Math.sin(t),z+.622*Math.cos(t)]]);
     }
     loft(rings,dark);
-
+    // Close the inboard side of the wheel tub, including the gap above a drooping tyre.
+    const lip=rings.map(ring=>ring[0]);
+    const inner=lip.map(([,y,depth])=>[s*.60,y,depth]);
+    poly(inner,gap);
+    const sides=[],indices=[];
+    for(let i=0;i<lip.length;i++){
+      sides.push(...inner[i],...lip[i]);
+      const j=i*2;
+      if(i>0)indices.push(j-2,j-1,j,j-1,j+1,j);
+    }
+    const tub=new THREE.BufferGeometry();
+    tub.setAttribute('position',new THREE.Float32BufferAttribute(sides,3));
+    tub.setIndex(indices);tub.computeVertexNormals();mesh(tub,gap);
   }
 }
 for(const s of [-1,1])for(const z of axle){
@@ -9090,7 +9122,9 @@ function archEdge(z){
   const distance=Math.min(...axle.map(v=>Math.abs(z-v)));
   const radius=.565;
   const drop=distance<radius ? radius*archHeight(distance/radius) : 0;
-  return Math.max(.462,wheelY+drop);
+  // Raise the rear overhang into the bumper so paint cannot poke through its lower corners.
+  const rearSill=wheelY+.36*THREE.MathUtils.smoothstep(-z,2.015,2.23);
+  return Math.max(rearSill,wheelY+drop);
 }
 function bodyWidth(z){
   const end=Math.max(0,Math.abs(z)-1.73)/.71;
@@ -9411,13 +9445,19 @@ for(const s of [-1,1]){
   cushion(0,-.15,.036,.148,.10,.02,.016,lens,rearLamp);
   cushion(0,-.15,.048,.06,.05,.008,.008,alloy,rearLamp);
   cushion(0,0,.056,.162,.43,.008,.022,lensCover,rearLamp);
-  cushion(s*.676,.738,-2.466,.155,.021,.012,.008,red);
 }
-bumperShell(-1,[[.60,2.20],[.585,2.40],[.60,2.458],[.835,2.462],[.862,2.405],[.872,2.28]],bumper);
-bumperShell(-1,[[.50,2.20],[.488,2.36],[.515,2.425],[.575,2.438],[.598,2.425],[.598,2.22]],bumper);
-fascia(-2.452,.902,.034,.02,.585,satin);
-rod([.63,.530,-2.31],[.63,.530,-2.479],.034,satin,car,22);
-rod([.63,.530,-2.479],[.63,.530,-2.483],.025,gap,car,22);
+const rearBumper=[];
+for(let i=0;i<=40;i++){
+  const t=i/20-1, corner=THREE.MathUtils.smoothstep(Math.abs(t),.72,1);
+  const back=2.505-.085*corner, front=2.26-.25*corner, x=.957*t;
+  const lift=.028*corner;
+  rearBumper.push([[x,.50+lift,-front],[x,.50+lift,-back+.065],
+    [x,.57+lift,-back],[x,.816+lift,-back],[x,.854+lift,-back+.036],
+    [x,.854+lift,-front]]);
+}
+loft(rearBumper,bumper);
+for(const side of [-1,1])
+  cushion(side*.65,.72,-2.507,.15,.024,.012,.006,red);
 rod([-.17,1.535,-2.171],[.40,1.555,-2.176],.009,dark);
 for(const x of [-.40,.34]){
   rod([x-.12,1.392,1.088],[x,1.489,.984],.0065,dark);
@@ -9659,13 +9699,14 @@ const rearLogo=mesh(new THREE.PlaneGeometry(.354,.068),badge);rearLogo.position.
   cushion(0,2.08,-2.07,.86,.04,.10,.02,dark);
   cushion(0,2.062,-2.122,.46,.018,.014,.006,red);
   // ribbed step pad on the bumper top
-  const pad=cushion(0,.866,-2.355,.86,.014,.19,.006,satin);pad.rotation.x=-.14;
-  for(let i=0;i<9;i++){const r=box(0,.875-i*.0035,-2.285-i*.0165,.82,.006,.007,blackChrome);r.rotation.x=-.14}
-  // silver skid plate and a square hitch receiver
+  cushion(0,.858,-2.431,.92,.012,.068,.006,satin);
+  for(let i=-6;i<=6;i++)box(i*.069,.867,-2.431,.012,.006,.058,blackChrome);
+  // A single lower guard follows the bevel under the bumper face.
   const silver=mat(0x9ea3a6,.38,.6);
-  cushion(-.33,.53,-2.448,.40,.08,.016,.02,silver);cushion(.33,.53,-2.448,.40,.08,.016,.02,silver);
-    box(0,.53,-2.46,.075,.075,.08,dark);box(0,.53,-2.501,.05,.05,.004,gap);
-  rod([-.03,.53,-2.495],[.03,.53,-2.495],.008,silver,car,8);
+  const guard=cushion(0,.545,-2.486,1.02,.075,.021,.013,silver);
+  guard.rotation.x=-.74;
+  box(0,.505,-2.488,.095,.082,.13,dark);
+  box(0,.505,-2.555,.061,.053,.006,gap);
   // spare tyre slung under the floor
   const spare=mesh(new THREE.CylinderGeometry(.36,.36,.26,28),mat(0x141414,.95));spare.position.set(0,.48,-2.05);
   // exhaust tip
@@ -10633,7 +10674,7 @@ function selectVehicle(i){if(!validVehicle(i))return;terrainDirt[vehicleIndex]=d
    ? {mass:2250,drive:1,power:56,halfLength:1.5,width:.83,r:.419,ch:.65,wb:3.01}
    : {mass:2900,drive:1.12,power:130,halfLength:1.82,width:1.02,r:.48,ch:.78,wb:3.6});driveProfile=cfg;R=cfg.r;CH=cfg.ch;WHEEL_Y=R-CH;WB=cfg.wb;originalModel.position.y=-.65;
  if(!next){contacts=wheels;return;}next.root.position.y=-CH;next.root.updateWorldMatrix(true,true);contacts=next.wheelBase.map(a=>{let p=next.root.worldToLocal(a.w.getWorldPosition(V()));return {x:p.x,z:p.z,front:false,h:0,travel:0,prevTravel:0,steer:0,prevSteer:0,spinAngle:0,prevSpin:0,omega:0,contact:true,a};});let front=Math.max(...contacts.map(w=>w.z)),rear=Math.min(...contacts.map(w=>w.z));WB=Math.max(2,front-rear);for(let w of contacts)w.front=w.z>front-.3;}
-function animateGuest(){if(!activeGuest)return;for(const w of contacts){let a=w.a;a.w.position.copy(a.base);a.w.position.y+=w.travel;a.w.quaternion.copy(a.q);if((vehicleIndex===1||activeGuest.profile)&&w.front)a.w.rotateY(w.steer);a.w.rotateX(w.spinAngle);}if(activeGuest.frontSteeringGroups)for(const g of activeGuest.frontSteeringGroups)g.rotation.y=steer*.45;if(activeGuest.steeringWheel)activeGuest.steeringWheel.rotation.z=-steer*.9;}
+function animateGuest(alpha){for(const w of contacts){let a=w.a;a.w.position.copy(a.base);a.w.position.y+=lerp(w.prevTravel,w.travel,alpha);a.w.quaternion.copy(a.q);if((vehicleIndex===1||activeGuest.profile)&&w.front)a.w.rotateY(lerp(w.prevSteer,w.steer,alpha));a.w.rotateX(lerp(w.prevSpin,w.spinAngle,alpha));}if(activeGuest.frontSteeringGroups)for(const g of activeGuest.frontSteeringGroups)g.rotation.y=steer*.45;if(activeGuest.steeringWheel)activeGuest.steeringWheel.rotation.z=-steer*.9;}
 
 
 
@@ -11073,7 +11114,7 @@ function audioTick(){
 for(const ev of ['pointerdown','pointerup','click','keydown','touchstart'])window.addEventListener(ev,ensureAudio,{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{audioTick();});
 window.addEventListener('load',()=>setTimeout(ensureAudio,50));
-window.HighlandTrails={selectVehicle,scene,renderer,camera,vehicle:car,originalJeep:originalModel,ground,surface,waterDepth,reset,get state(){return{position:pos.toArray(),speed:speed*3.6,yaw,steer,turnRate,turnRadius:Math.abs(turnRate)>.001?Math.abs(speed/turnRate):null, lateralAcceleration:speed*turnRate,driftAmount,inputs:[...keys],pitch,roll,checkpoint,low,dirty,lights:{beamMode,braking:brakeNow,reversing:reverseNow,beamIntensity:htBeams[0]?.[0]?.intensity||0,rearGlow:rearGlow.intensity,brakeEmissive:jeep?.lamps?.brakeLightMat?.emissiveIntensity||0,tailEmissive:jeep?.lamps?.taillightMat?.emissiveIntensity||0},wheels:contacts.map(w=>({front:w.front,steering:w.steer,travel:w.travel,contact:w.contact,omega:w.omega}))}},marks};let last=performance.now(),acc=0,ui=0;function frame(now){requestAnimationFrame(frame);if(document.hidden){last=now;acc=0;return}let dt=clamp((now-last)/1000,0,.05);last=now;if(garageOpen){acc=0;cockpitRead.hidden=true;audioTick();renderGarage(dt);return;}if(!paused){acc=Math.min(acc+dt,.08);while(acc>=1/60){if(!overturned){stepPhysics(1/60);careerTick();conditionTick(1/60);}else{prev.roll=roll;prev.pos.copy(pos);prev.yaw=yaw;prev.pitch=pitch;speed=0;releaseInputs();}rolloverTick(1/60);acc-=1/60}effects(dt,now/1000);jeep.updateGate(dt);if(messageTime>0){messageTime-=dt;if(messageTime<=0)$('toast').textContent=''}}else {acc=0;prev.pos.copy(pos);prev.yaw=yaw;prev.pitch=pitch;prev.roll=roll;for(const w of wheels){w.prevTravel=w.travel;w.prevSteer=w.steer;w.prevSpin=w.spinAngle;}}cameraUpdate(dt,paused?1:clamp(acc*60,0,1));animateGuest();visualTick();lightingTick(paused?0:dt);cockpitTick();audioTick();if(!mobile||Math.floor(now/100)%2===0)riverTick();trafficTick(paused?0:dt);towTick(paused?0:dt);waterFxTick(paused?0:dt);if(!paused){expeditionTick(dt);worldTick(dt);}ring.position.y=.10+Math.sin(now*.002)*.13;ui+=dt;if(ui>(mobile?.22:.16)){hud();if(target!==null){let d=dests[target];$('mission').textContent='Navigate to '+d.name;$('status').textContent=Math.round(navDistance)+' m \u00b7 '+visited.size+' discovered';}ui=0}driverTick(dt);mpTick(dt);renderer.render(scene,camera)}/* V76 Sreenath driver. Uses only assets/driver/sreenath_driver.glb (embedded at bundle time) and its own
+window.HighlandTrails={selectVehicle,scene,renderer,camera,vehicle:car,originalJeep:originalModel,ground,surface,waterDepth,reset,get state(){return{position:pos.toArray(),speed:speed*3.6,yaw,steer,turnRate,turnRadius:Math.abs(turnRate)>.001?Math.abs(speed/turnRate):null, lateralAcceleration:speed*turnRate,driftAmount,inputs:[...keys],pitch,roll,checkpoint,low,dirty,lights:{beamMode,braking:brakeNow,reversing:reverseNow,beamIntensity:htBeams[0]?.[0]?.intensity||0,rearGlow:rearGlow.intensity,brakeEmissive:jeep?.lamps?.brakeLightMat?.emissiveIntensity||0,tailEmissive:jeep?.lamps?.taillightMat?.emissiveIntensity||0},wheels:contacts.map(w=>({front:w.front,steering:w.steer,travel:w.travel,contact:w.contact,omega:w.omega}))}},marks};let last=performance.now(),acc=0,ui=0;function frame(now){requestAnimationFrame(frame);if(document.hidden){last=now;acc=0;return}let dt=clamp((now-last)/1000,0,.05);last=now;if(garageOpen){acc=0;cockpitRead.hidden=true;audioTick();renderGarage(dt);return;}if(!paused){acc=Math.min(acc+dt,.08);while(acc>=1/60){if(!overturned){stepPhysics(1/60);careerTick();conditionTick(1/60);}else{prev.roll=roll;prev.pos.copy(pos);prev.yaw=yaw;prev.pitch=pitch;speed=0;releaseInputs();}rolloverTick(1/60);acc-=1/60}effects(dt,now/1000);jeep.updateGate(dt);if(messageTime>0){messageTime-=dt;if(messageTime<=0)$('toast').textContent=''}}else {acc=0;prev.pos.copy(pos);prev.yaw=yaw;prev.pitch=pitch;prev.roll=roll;for(const w of wheels){w.prevTravel=w.travel;w.prevSteer=w.steer;w.prevSpin=w.spinAngle;}}cameraUpdate(dt,paused?1:clamp(acc*60,0,1));visualTick();lightingTick(paused?0:dt);cockpitTick();audioTick();if(!mobile||Math.floor(now/100)%2===0)riverTick();trafficTick(paused?0:dt);towTick(paused?0:dt);waterFxTick(paused?0:dt);if(!paused){expeditionTick(dt);worldTick(dt);}ring.position.y=.10+Math.sin(now*.002)*.13;ui+=dt;if(ui>(mobile?.22:.16)){hud();if(target!==null){let d=dests[target];$('mission').textContent='Navigate to '+d.name;$('status').textContent=Math.round(navDistance)+' m \u00b7 '+visited.size+' discovered';}ui=0}driverTick(dt);mpTick(dt);renderer.render(scene,camera)}/* V76 Sreenath driver. Uses only assets/driver/sreenath_driver.glb (embedded at bundle time) and its own
    "Drive" pose. Seated from each vehicle's real steering wheel; both hands follow the wheel (CCD IK);
    torso leans with cornering/braking, head looks into turns. Hidden in the garage and in Driver camera. */
 const driverRig={state:0,root:null,mixer:null,b:{},fit:new Map(),wheel:null,vi:-1,lean:0,pitch:0,look:0,
