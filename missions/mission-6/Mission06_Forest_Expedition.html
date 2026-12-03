@@ -1,0 +1,262 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Highland Trails | Mission 06 Highland Forest Expedition</title><style>
+*{box-sizing:border-box}body{margin:0;background:#0e1719;color:#e7eee6;font:15px system-ui;min-height:100dvh;display:grid;place-items:center}main{width:min(94vw,580px);padding:30px 22px;border:1px solid #41555a;border-radius:15px;background:linear-gradient(140deg,#1a2b2f,#0d1517)}small{color:#f0be72;letter-spacing:2px;font-weight:bold}h1{font-size:clamp(26px,6vw,42px);margin:8px 0}p{line-height:1.55;color:#c0cfc0}button,a.file{font:inherit;border:1px solid #7f896f;border-radius:8px;padding:12px 16px;color:#e7eee6;background:#1e3034;cursor:pointer;text-decoration:none;display:inline-block}button.primary{background:#c4a675;color:#142019;font-weight:800;width:100%;border:0;font-size:17px}button:disabled{opacity:.45;cursor:default}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#status{font-size:13px;min-height:35px}#download{display:none}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0e1719;display:none}#back{display:none;position:fixed;top:3px;left:calc(50% - 120px);transform:translateX(-50%);z-index:10;font-size:10px;padding:4px 7px;opacity:.8}input{display:none}</style><main><small>HIGHLAND TRAILS / MISSION 06 · OPEN FOREST NETWORK</small><h1>Mission 06<br>Highland Forest Expedition</h1><p>A 1.3 km open forest: a main mountain route from Base camp to Summit camp, two alternate ridges and nine side trails through mud bogs, rock shelves, cedar woods and a river ford. Every vehicle drives with its full physics. Use Areas to jump to any trail.</p><button id="launch" class="primary">Load vehicles &amp; enter the forest</button><div class="actions"><button id="pick">Use local game.html</button><a class="file" href="https://raw.githubusercontent.com/alanjoseph77/Highland-Trails-Offroad/main/src/game.html" target="_blank" rel="noopener">Original source</a><button id="download">Save generated HTML</button></div><input type="file" id="file" accept=".html,text/html"><p id="status">Internet and WebGL required. Landscape orientation recommended.</p></main><iframe id="game" title="Mission 06 Highland Forest Expedition" allow="fullscreen; autoplay" allowfullscreen></iframe><button id="back">Exit mission</button><script>
+
+function createForestPhysics6(){
+ // Maps the forest network's trail kinds onto the engine's surface model (grip, mud sink, water drag).
+ function surfaceFor(kind,ratio,mud,water){
+  if(water>.06)return 'Water';
+  if(mud>.58)return 'Deep mud';
+  if(mud>.26)return 'Wet mud';
+  if(ratio<1.05)return kind===1||kind===3?'Rock':'Dirt trail';
+  if(ratio<1.7)return kind===2?'Wet mud':'Dirt trail';
+  return 'Grass';
+ }
+ return {surfaceFor};
+}
+function installForestExpedition(){
+ const fp6=createForestPhysics6();
+ const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),mx=(a,b,t)=>a+(b-a)*t,sm=t=>{t=cl(t,0,1);return t*t*(3-2*t)},fr=n=>n-Math.floor(n);
+ const hh=(a,b)=>fr(Math.sin(a*127.1+b*311.7+17.23)*43758.5453123);
+ function nn(x,z){const a=Math.floor(x),b=Math.floor(z),u=sm(x-a),v=sm(z-b);return mx(mx(hh(a,b),hh(a+1,b),u),mx(hh(a,b+1),hh(a+1,b+1),u),v)}
+ function fbm(x,z){return nn(x,z)*.57+nn(x*2.07+19,z*2.07)*.28+nn(x*4.13,z*4.13+30)*.15}
+ let seed6=1274;const rnd=()=>{seed6=(Math.imul(seed6,1664525)+1013904223)>>>0;return seed6/4294967296};
+ const rr=(a,b)=>a+(b-a)*rnd();
+ if(typeof reportProgress==='function')reportProgress(88,'Surveying the forest trail network…');
+ // ---- Trail network (from Highland Forest Expedition V4). Units: metres, +Z north.
+ const route=[[0,0,8],[60,10,10],[120,-65,25],[180,-130,49],[225,-40,69],[270,80,92],[320,135,116],[365,30,138],[410,-90,150],[460,-150,141],[500,-45,116],[550,50,82],[600,125,53],[630,65,35.5],[650,55,34.45],[675,40,35.5],[710,-15,48],[760,-120,80],[815,-160,108],[860,-45,135],[910,95,165],[960,155,183],[1010,50,196],[1060,-75,202],[1110,-150,184],[1160,-25,167],[1210,95,180],[1270,130,209],[1300,100,216],[1340,80,218]];
+ // Elevations scaled to 62 % and blended with an even (Catmull-Rom) curve: the V4 smoothstep doubled up to 55 % grades mid-segment.
+ const ES=.62;for(const r of route)r[2]=4+(r[2]-4)*ES;
+ function path(z,k=1){let j=0;while(j<route.length-2&&z>route[j+1][0])j++;const a=route[j],b=route[j+1],u=cl((z-a[0])/(b[0]-a[0]),0,1);
+  if(k===1)return mx(a[1],b[1],sm(u));const p0=route[Math.max(0,j-1)][2],p1=a[2],p2=b[2],p3=route[Math.min(route.length-1,j+2)][2],u2=u*u,u3=u2*u;
+  return .5*(2*p1+(-p0+p2)*u+(2*p0-5*p1+4*p2-p3)*u2+(-p0+3*p1-3*p2+p3)*u3)}
+ const branches=[{a:125,b:395,offset:70,name:'Rocky bypass'},{a:730,b:1015,offset:-78,name:'Forest ridge alternate'}];
+ const branchX=(z,b)=>path(z)+b.offset*Math.pow(Math.sin(Math.PI*cl((z-b.a)/(b.b-b.a),0,1)),2);
+ const trails=[{name:'Main mountain route',kind:'dirt',width:3.0,points:[]}],roadBins=new Map(),roadCell=24,segs=[];
+ function addSeg(x,z,x2,z2,h,h2,id){const s={x,z,x2,z2,h,h2,id};segs.push(s);for(let i=Math.floor((Math.min(x,x2)-23)/roadCell);i<=Math.floor((Math.max(x,x2)+23)/roadCell);i++)for(let j=Math.floor((Math.min(z,z2)-23)/roadCell);j<=Math.floor((Math.max(z,z2)+23)/roadCell);j++){const k=i+','+j;if(!roadBins.has(k))roadBins.set(k,[]);roadBins.get(k).push(s)}}
+ function buildRoad(a,b,fn,id){for(let z=a;z<b;z+=2){const z2=Math.min(z+2,b);addSeg(fn(z),z,fn(z2),z2,path(z,2),path(z2,2),id);trails[id].points.push([fn(z),z])}trails[id].points.push([fn(b),b])}
+ buildRoad(-20,1340,z=>path(z),0);branches.forEach((b,i)=>{trails.push({name:b.name,kind:'rock',width:2.35,points:[]});buildRoad(b.a,b.b,z=>branchX(z,b),i+1)});
+ const M=z=>[path(z),z];
+ const designs=[
+  ['Blackwater forest loop','mud',2.8,[M(60),[50,65],[100,48],[151,70],[170,111],[132,145],[85,130],[55,167],[12,185],M(225)]],
+  ['Western woodland track','dirt',2.8,[M(120),[-110,105],[-164,82],[-215,110],[-245,165],[-218,205],[-175,225],[-190,270],[-151,300],[-96,295],M(270)]],
+  ['Rockfall cliff shelf','risk',2.05,[M(320),[188,310],[221,342],[205,383],[150,401],[102,390],[45,432],[-25,448],M(460)]],
+  ['Fern gully mud run','mud',2.65,[M(500),[-92,523],[-155,514],[-207,553],[-200,588],[-145,607],[-77,590],[-15,570],M(550)]],
+  ['West river ford','rock',2.7,[M(600),[55,600],[-20,612],[-92,629],[-122,650],[-115,678],[-67,701],M(710)]],
+  ['Cedar forest circuit','mud',2.8,[M(760),[-182,740],[-241,764],[-266,810],[-235,862],[-179,890],[-108,875],M(860)]],
+  ['Eagle ridge scramble','risk',2.05,[M(910),[162,890],[215,916],[242,955],[205,995],[138,1022],M(1010)]],
+  ['Summit bog circuit','mud',2.65,[M(1110),[-201,1092],[-252,1125],[-232,1177],[-175,1204],[-109,1178],M(1160)]],
+  ['Eastern summit descent','risk',2.2,[M(1270),[195,1255],[242,1212],[211,1165],[151,1145],[85,1157],M(1160)]]];
+ function networkHeight(x,z){const dx=x-path(z);return path(z,2)+Math.min(1,Math.abs(dx)/65)**2*(2.6*Math.sin(x*.018+z*.014)+1.6*Math.sin(z*.04))}
+ function nearRoad(x,z){let best={d:Infinity,h:path(z,2),z,id:0,side:x-path(z),x:path(z)};for(const s of roadBins.get(Math.floor(x/roadCell)+','+Math.floor(z/roadCell))||[]){const dx=s.x2-s.x,dz=s.z2-s.z,t=cl(((x-s.x)*dx+(z-s.z)*dz)/(dx*dx+dz*dz),0,1),xx=s.x+dx*t,zz=s.z+dz*t,d=Math.hypot(x-xx,z-zz);if(d<best.d)best={d,h:mx(s.h,s.h2,t),z:zz,id:s.id,side:((x-xx)*dz-(z-zz)*dx)>=0?d:-d,x:xx}}return best}
+ for(const [name,kind,width,pts] of designs){const id=trails.length,tr={name,kind,width,points:[]};trails.push(tr);
+  for(let k=0;k<pts.length-1;k++){const a=pts[Math.max(0,k-1)],b=pts[k],c=pts[k+1],d=pts[Math.min(pts.length-1,k+2)],N=Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1])/1.5);for(let i=0;i<N;i++){const t=i/N,t2=t*t,t3=t2*t;tr.points.push([0,1].map(j=>.5*((2*b[j])+(-a[j]+c[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t2+(-a[j]+3*b[j]-3*c[j]+d[j])*t3)))}}
+  tr.points.push(pts.at(-1));const dist=[0];for(let i=1;i<tr.points.length;i++)dist.push(dist[i-1]+Math.hypot(tr.points[i][0]-tr.points[i-1][0],tr.points[i][1]-tr.points[i-1][1]));
+  const hs=tr.points.map(([x,z])=>networkHeight(x,z));
+  if(kind!=='risk'&&name!=='West river ford'){const an=[0];for(let i=1;i<tr.points.length-1;i++){const [x,z]=tr.points[i],r=nearRoad(x,z);if(r.d<2.5){hs[i]=r.h;an.push(i)}}an.push(tr.points.length-1);
+   for(let j=1;j<an.length;j++){const a=an[j-1],b=an[j],D=dist[b]-dist[a];for(let i=a+1;i<b;i++){const t=(dist[i]-dist[a])/D;hs[i]=mx(hs[a],hs[b],t)+Math.min(kind==='mud'?1.1:2.5,D*.017)*Math.sin(2*Math.PI*t)}}}
+  for(let i=1;i<tr.points.length;i++){const [x,z]=tr.points[i-1],[x2,z2]=tr.points[i];addSeg(x,z,x2,z2,hs[i-1],hs[i],id)}}
+ const kindFor=r=>trails[r.id].kind==='dirt'&&r.id===0?(r.z>1050&&r.z<1200?'mud':r.z>150&&r.z<425||r.z>755&&r.z<1000?'rock':'dirt'):trails[r.id].kind;
+ const riverMask=z=>sm((z-609)/23)*sm((694-z)/23),waterY6=path(651.5,2)+.42;
+ const campMask=z=>Math.max(sm((60-z)/20)*sm((z+20)/15),sm((z-690)/12)*sm((733-z)/12),sm((z-1250)/25));
+ const halfWidth=z=>3.0+campMask(z)*8+(z>635&&z<672?1.1:0);
+ const widthFor=r=>r.id?trails[r.id].width:halfWidth(r.z);
+ function heightAt(x,z,r){const w=widthFor(r),d=r.d,off=sm((d-w-1.5)/16),base=path(z,2),river=riverMask(z);const rough=fbm(x*.75,z*.75)-.5;const kind=kindFor(r),rockZone=kind==='rock'||kind==='risk',wet=kind==='mud';
+  let track=r.h+rough*(.12+rockZone*.24)+Math.sin(x*.61+z*.84)*.05;if(wet)track-=.20*(.5+.5*Math.sin(x*.12+z*.17))*Math.exp(-((d/w)**2));if(kind==='risk')track+=cl(r.side,-w,w)*.10;if(!Number.isFinite(d))track=base;
+  let land=base+Math.sin(x*.018+z*.010)*18+Math.sin(x*.036-z*.021)*8+(fbm(x*.012,z*.012)-.48)*77+(fbm(x*.085,z*.085)-.5)*8;
+  const cliff=sm((z-110)/40)*sm((430-z)/45)+sm((z-740)/40)*sm((1070-z)/45);land+=cliff*(Math.sin(x*.012-z*.013)*15+Math.sin(x*.068+z*.056)*3);
+  const h=mx(track,land,off),bed=waterY6-.40+(fbm(x*.18,z*.21)-.5)*.26-.50*sm((d-4)/12);return mx(h,bed,river*.97)}
+ // ---- Clear the stock valley and park every global system.
+ const keep=new Set([sky,sun,sun.target,car,beacon,tracks,spray,cable,rain,towLine,contactShadow,...wakePool.map(a=>a.m),...bowPool]);
+ for(const o of [...scene.children])if(!keep.has(o)&&!o.isLight)scene.remove(o);
+ spatialBatches.length=0;solid.length=0;collisionGrid.clear();traffic.length=0;target=null;career.active=null;
+ if($('garageMissionBtn'))$('garageMissionBtn').style.display='none';
+ if(typeof missionsModal!=='undefined')missionsModal.style.display='none';
+ applyMissionSetup=()=>{};
+ htBounds=[-294,294,-24,1324];
+ const world=new THREE.Group();world.name='Mission06 Highland Forest Expedition';scene.add(world);
+ const lod6=[];const vr=v=>mobile?v*.8:v;
+ // ---- Height / surface grids. Physics and visuals share the same samples so the wheels sit exactly on what you see.
+ if(typeof reportProgress==='function')reportProgress(90,'Raising ridges, mud and river ford…');
+ const X0=-300,Z0=-30,W6=600,L6=1360,st=mobile?2.5:2,NX=Math.round(W6/st),NZ=Math.round(L6/st),SX=NX+1,cnt=SX*(NZ+1);
+ const Hg=new Float32Array(cnt),Rg=new Float32Array(cnt),Kg=new Uint8Array(cnt),Mg=new Float32Array(cnt),Wg=new Float32Array(cnt),Ig=new Uint8Array(cnt);
+ const kcode={dirt:0,rock:1,mud:2,risk:3};
+ for(let j=0;j<=NZ;j++)for(let i=0;i<=NX;i++){const x=X0+i*st,z=Z0+j*st,k=j*SX+i,r=nearRoad(x,z),w=widthFor(r),kind=kindFor(r),h=heightAt(x,z,r);
+  Hg[k]=h;Rg[k]=Number.isFinite(r.d)?r.d/w:99;Kg[k]=kcode[kind];Ig[k]=r.id;
+  let m=0;if(kind==='mud'){const core=1-sm((Rg[k]-.85)/.75),wave=.5+.5*Math.sin(x*.12+z*.17),pocket=sm((fbm(x*.09+3,z*.09)-.55)/.12);m=core*(.30+.16*wave+.30*pocket)}
+  else if(Rg[k]<1.2)m=.18*sm((fbm(x*.21+4,z*.21)-.62)/.12);
+  Mg[k]=cl(m,0,1);const rv=riverMask(z);Wg[k]=rv>.35&&h<waterY6?waterY6-h:0}
+ const fld=(a,x,z)=>{const u=cl((x-X0)/st,0,NX-1e-4),v=cl((z-Z0)/st,0,NZ-1e-4),i=Math.floor(u),j=Math.floor(v),s=u-i,t=v-j,k=j*SX+i;
+  return s+t<=1?a[k]+(a[k+1]-a[k])*s+(a[k+SX]-a[k])*t:a[k+SX+1]+(a[k+SX]-a[k+SX+1])*(1-s)+(a[k+1]-a[k+SX+1])*(1-t)};
+ const near=(x,z)=>{const i=Math.round(cl((x-X0)/st,0,NX)),j=Math.round(cl((z-Z0)/st,0,NZ));return j*SX+i};
+ ground=(x,z)=>fld(Hg,x,z);terrainGround=ground;
+ mudMask=(x,z)=>fld(Mg,x,z);
+ waterDepth=(x,z)=>{const d=fld(Wg,x,z);return d>.01?d:0};
+ forestCreek=()=>0;mesa=()=>0;
+ surface=(x,z)=>{const k=near(x,z);return fp6.surfaceFor(Kg[k],fld(Rg,x,z),fld(Mg,x,z),waterDepth(x,z))};
+ const trailAt=(x,z)=>{const k=near(x,z);return Rg[k]<2.2?trails[Ig[k]].name:'Deep forest'};
+ // ---- Terrain: chunked so off-screen tiles are culled, colours baked from trail kind, slope, moisture and litter.
+ if(typeof reportProgress==='function')reportProgress(92,'Painting forest floor, needles and moss…');
+ const cDirt=new THREE.Color(0x6a4a2f),cGravel=new THREE.Color(0x777163),cMud=new THREE.Color(0x2c2018),cWet=new THREE.Color(0x3a2a1d),cLitter=new THREE.Color(0x4b3a25),cMoss=new THREE.Color(0x3a4d26),cGrass=new THREE.Color(0x56692f),cStone=new THREE.Color(0x66655c),cSand=new THREE.Color(0x7d7058),cc=new THREE.Color();
+ const terrainMat=new THREE.MeshStandardMaterial({vertexColors:true,map:rockTex,roughness:.96,metalness:0});
+ const CR=mobile?48:64,CC=mobile?2:3;
+ for(let j0=0;j0<NZ;j0+=CR)for(let c=0;c<CC;c++){const i0=Math.floor(c*NX/CC),i1=Math.floor((c+1)*NX/CC),j1=Math.min(NZ,j0+CR),w=i1-i0+1,h=j1-j0+1;
+  const P=new Float32Array(w*h*3),N=new Float32Array(w*h*3),C=new Float32Array(w*h*3),U=new Float32Array(w*h*2),idx=[];
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*SX+i,q=(j-j0)*w+(i-i0),x=X0+i*st,z=Z0+j*st,y=Hg[k];
+   P.set([x,y,z],q*3);U.set([x*.28,z*.28],q*2);
+   const hl=Hg[j*SX+Math.max(0,i-1)],hr=Hg[j*SX+Math.min(NX,i+1)],hd=Hg[Math.max(0,j-1)*SX+i],hu=Hg[Math.min(NZ,j+1)*SX+i];
+   const nx=hl-hr,nz=hd-hu,ny=2*st,ln=Math.hypot(nx,ny,nz);N.set([nx/ln,ny/ln,nz/ln],q*3);
+   const slope=Math.hypot(hr-hl,hu-hd)/(2*st),R=Rg[k],kind=Kg[k],n1=fbm(x*.09,z*.09),n2=fbm(x*.45+3,z*.45-7);
+   // trail surface
+   if(kind===2)cc.copy(cMud).lerp(cWet,n2);else if(kind===0)cc.copy(cDirt).lerp(cGravel,.25*n2);else cc.copy(cGravel).lerp(cDirt,.3*n1);
+   const rut=Math.exp(-(((R*3)-2.3)**2)/.5);cc.multiplyScalar(1-rut*.18);
+   // forest floor: needle litter, moss and grass meadows
+   const floor=cc.clone().copy(cLitter).lerp(cMoss,sm((n1-.38)/.3)).lerp(cGrass,sm((fbm(x*.03+9,z*.03)-.55)/.15)*.8);
+   cc.lerp(floor,sm((R-.95)/.7));
+   cc.lerp(cStone,cl((slope-.55)*1.2,0,.9)*(R>1.2?1:.4));
+   if(kind===1||kind===3)cc.lerp(cStone,.35*(1-sm((R-1)/.8)));
+   cc.lerp(cSand,riverMask(z)*.65*(Hg[k]<waterY6+1.2?1:.3));
+   cc.lerp(cWet,Mg[k]*.55);
+   cc.multiplyScalar(.80+.36*n2);C.set([cc.r,cc.g,cc.b],q*3)}
+  for(let j=0;j<h-1;j++)for(let i=0;i<w-1;i++){const a=j*w+i,b=a+w;idx.push(a,b,a+1,b,b+1,a+1)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(idx);g.computeBoundingSphere();
+  const m=new THREE.Mesh(g,terrainMat);m.receiveShadow=true;world.add(m);const bs=g.boundingSphere;lod6.push({m,x:bs.center.x,z:bs.center.z,r:bs.radius,range:mobile?420:620})}
+ // Far ridges so the map edge never shows.
+ const hz=new THREE.PlaneGeometry(2400,3000,mobile?40:70,mobile?50:90);hz.rotateX(-Math.PI/2);hz.translate(0,0,650);
+ {const hp=hz.attributes.position,hc=new Float32Array(hp.count*3),c0=new THREE.Color(0x24382a),c1=new THREE.Color(0x3d5340);for(let i=0;i<hp.count;i++){const x=hp.getX(i),z=hp.getZ(i),r=Math.max(Math.abs(x)/290,Math.abs(z-650)/670),f=sm((r-1)/.6);hp.setY(i,f>0?mx(20,path(cl(z,0,1300),2)+40+120*fbm(x*.006+5,z*.006),f):-60);cc.copy(c0).lerp(c1,fbm(x*.02,z*.02));hc.set([cc.r,cc.g,cc.b],i*3)}hz.setAttribute('color',new THREE.BufferAttribute(hc,3));hz.computeVertexNormals();world.add(new THREE.Mesh(hz,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1})))}
+ // ---- River ford water and mud puddles.
+ const fordMat=new THREE.MeshStandardMaterial({color:0x3a5850,roughness:.1,metalness:.12,transparent:true,opacity:.78,depthWrite:false,normalMap:wnormal});
+ const ford=new THREE.Mesh(new THREE.PlaneGeometry(600,50),fordMat);ford.rotation.x=-Math.PI/2;ford.position.set(0,waterY6,651.5);ford.renderOrder=3;world.add(ford);
+ const puddleMat=new THREE.MeshStandardMaterial({color:0x3b3127,roughness:.06,metalness:.25,transparent:true,opacity:.86,depthWrite:false,normalMap:wnormal,polygonOffset:true,polygonOffsetFactor:-3});
+ const pudGeo=new THREE.CircleGeometry(1,18);pudGeo.rotateX(-Math.PI/2);const puddles=[];
+ for(const tr of trails)for(let i=4;i<tr.points.length-4;i+=7){const [x,z]=tr.points[i];if(riverMask(z)>.2)continue;const k=near(x,z);if(Mg[k]<.45||rnd()>.55)continue;const [x2,z2]=tr.points[i+1],a=Math.atan2(x2-x,z2-z),s=rr(.7,1.9);puddles.push({x:x+rr(-.6,.6),z:z+rr(-.6,.6),s,a})}
+ if(puddles.length){const pm=new THREE.InstancedMesh(pudGeo,puddleMat,puddles.length),o=new THREE.Object3D();puddles.forEach((p,i)=>{o.position.set(p.x,ground(p.x,p.z)+.035,p.z);o.rotation.set(0,p.a,0);o.scale.set(p.s*.7,1,p.s*1.5);o.updateMatrix();pm.setMatrixAt(i,o.matrix)});pm.computeBoundingSphere();pm.renderOrder=2;world.add(pm)}
+ // ---- Tyre ruts: thin ribbons that follow every trail (wet and glossy in mud, dusty on dirt).
+ if(typeof reportProgress==='function')reportProgress(93,'Cutting tyre ruts…');
+ for(const wetPass of [true,false]){const P=[],C=[];
+  for(const tr of trails){const mud=tr.kind==='mud';if(mud!==wetPass&&!(wetPass&&tr===trails[0]))continue;
+   for(let i=1;i<tr.points.length-2;i++){const [x,z]=tr.points[i],[x2,z2]=tr.points[i+1],dx=x2-x,dz=z2-z,L=Math.hypot(dx,dz);if(L<.05||riverMask(z)>.4)continue;
+    const kk=near(x,z),wet=Mg[kk]>.3;if(wet!==wetPass)continue;const px=dz/L,pz=-dx/L;
+    for(const sd of [-1,1]){if(hh(i,sd+13)<.12)continue;const w=.20+hh(i,sd)*.12,o=sd*.80,q=[[x+px*(o-w),z+pz*(o-w)],[x+px*(o+w),z+pz*(o+w)],[x2+px*(o-w),z2+pz*(o-w)],[x2+px*(o+w),z2+pz*(o+w)]];
+     for(const t of [0,1,2,2,1,3]){const [a,b]=q[t];P.push(a,ground(a,b)+.03,b);const v=.55+hh(i,t)*.2;wetPass?C.push(v*.85,v*.66,v*.48):C.push(v*.9,v*.8,v*.68)}}}}
+  if(!P.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();
+  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:wetPass?0x2b1e15:0x3b2a1c,vertexColors:true,roughness:wetPass?.42:1,metalness:0,envMapIntensity:wetPass?.35:1,side:THREE.DoubleSide,transparent:!wetPass,opacity:wetPass?1:.55,depthWrite:wetPass,polygonOffset:true,polygonOffsetFactor:-2}));m.receiveShadow=true;world.add(m)}
+ // ---- Collision + chunked instancing helpers.
+ function obstacle(x,z,r){const o={x,z,r};solid.push(o);const k=Math.floor(x/8)+','+Math.floor(z/8);if(!collisionGrid.has(k))collisionGrid.set(k,[]);collisionGrid.get(k).push(o)}
+ // Each kind of detail is cut into cells and hidden beyond its own view range (grass close, trees far); fog covers the rest.
+ function chunked(geo,mat,items,tint=false,cell=170,range=320){const cells=new Map();for(const a of items){const k=Math.floor(a.x/cell)+','+Math.floor(a.z/cell);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(a)}
+  const o=new THREE.Object3D();for(const list of cells.values()){const m=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((a,i)=>{o.position.set(a.x,a.y,a.z);o.rotation.set(a.rx||0,a.rot||0,a.rz||0);o.scale.set(a.sx,a.sy,a.sz);o.updateMatrix();m.setMatrixAt(i,o.matrix);if(tint&&a.color)m.setColorAt(i,a.color)});m.computeBoundingSphere();m.receiveShadow=true;world.add(m);
+   const c=m.boundingSphere.center;lod6.push({m,x:c.x,z:c.z,r:m.boundingSphere.radius,range:vr(range)})}}
+ function lodTick6(){const cx=camera.position.x,cz=camera.position.z;for(const L of lod6){const d=Math.hypot(L.x-cx,L.z-cz)-L.r;L.m.visible=d<L.range}}
+ // ---- Forest: mixed conifers and broadleaf trees with height, lean and colour variation; dense along trails, thinner beyond.
+ if(typeof reportProgress==='function')reportProgress(95,'Growing pines, cedars and broadleaf trees…');
+ const A=quarryTreeAssets,pines=[],leafy=[],bushes=[];
+ const treeN=mobile?1700:4800;
+ for(let i=0;i<treeN;i++){const tr=trails[Math.floor(rnd()*trails.length)],[cx,cz]=tr.points[Math.floor(rnd()*tr.points.length)];const far=rnd()<.25,spread=far?160:55;
+  const x=far?rr(-295,295):cx+rr(-spread,spread),z=far?rr(-20,1320):cz+rr(-spread,spread);if(z<-25||z>1325||Math.abs(x)>296)continue;const k=near(x,z);if(Rg[k]<2.6||Wg[k]>0||riverMask(z)>.55||campMask(z)>.35)continue;
+  const slope=Math.abs(fld(Hg,x+1,z)-fld(Hg,x-1,z))+Math.abs(fld(Hg,x,z+1)-fld(Hg,x,z-1));if(slope>2.4&&rnd()<.6)continue;
+  const pine=z>200?rnd()<.8:rnd()<.55,h=pine?rr(8,19):rr(7,14),lean=rr(-.05,.05),tone=rr(.68,1);
+  const a={x,y:ground(x,z)-.15,z,sx:h*rr(.85,1.12),sy:h,sz:h*rr(.85,1.12),rot:rr(0,6.283),rx:lean,rz:rr(-.05,.05),color:new THREE.Color().setRGB(tone*rr(.82,.95),tone,tone*rr(.78,.92))};
+  (pine?pines:leafy).push(a);obstacle(x,z,h*.03+.16)}
+ chunked(A.pine.bark,A.trunkMat,pines,false,150,300);chunked(A.pine.leaves,A.needleMat,pines,true,150,300);
+ chunked(A.leaf.bark,A.trunkMat,leafy,false,150,260);chunked(A.leaf.leaves,A.leafMat,leafy,true,150,260);
+ // Undergrowth bushes: leafy crowns sunk into the ground at knee-to-head height.
+ for(let i=0;i<(mobile?650:2200);i++){const tr=trails[Math.floor(rnd()*trails.length)],[cx,cz]=tr.points[Math.floor(rnd()*tr.points.length)],x=cx+rr(-16,16),z=cz+rr(-16,16),k=near(x,z);if(Rg[k]<1.7||Wg[k]>0||campMask(z)>.4)continue;
+  const s=rr(.9,1.9);bushes.push({x,y:ground(x,z)-s*.38,z,sx:s*rr(.9,1.3),sy:s*rr(.7,1),sz:s*rr(.9,1.3),rot:rr(0,6.283),color:new THREE.Color().setRGB(rr(.62,.85),rr(.78,1),rr(.55,.8))})}
+ chunked(A.leaf.leaves,A.leafMat,bushes,true,90,150);
+ // Grass clumps hugging the trail shoulders and meadow clearings.
+ const gGeo=grassGeo(),grass=[];
+ for(let i=0;i<(mobile?6000:20000);i++){const tr=trails[Math.floor(rnd()*trails.length)],[cx,cz]=tr.points[Math.floor(rnd()*tr.points.length)],x=cx+rr(-11,11),z=cz+rr(-11,11),k=near(x,z);if(Rg[k]<1.05||Wg[k]>0||Mg[k]>.35||fbm(x*.22,z*.22)<.3)continue;
+  const s=rr(.7,1.5);grass.push({x,y:ground(x,z)-.03,z,sx:s,sy:s*rr(.8,1.4),sz:s,rot:rr(0,6.283),color:new THREE.Color().setHSL(.15+rr(0,.07),rr(.18,.34),rr(.34,.55))})}
+ chunked(gGeo,grassMat,grass,true,60,85);
+ // Rocks: mossy boulders off trail (solid), scree on rocky trails (drive over).
+ const rockMat6=new THREE.MeshStandardMaterial({color:0xffffff,map:rockTex,roughness:.92});const boulders=[[],[],[]],scree=[];
+ for(let i=0;i<(mobile?450:1300);i++){const tr=trails[Math.floor(rnd()*trails.length)],[cx,cz]=tr.points[Math.floor(rnd()*tr.points.length)],x=cx+rr(-40,40),z=cz+rr(-40,40),k=near(x,z);const s=.35+rnd()**2*2.6;if(Rg[k]<1.3+s/2||Wg[k]>0||campMask(z)>.4)continue;
+  boulders[i%3].push({x,y:ground(x,z)-s*.25,z,sx:s*rr(.8,1.25),sy:s*rr(.45,.85),sz:s*rr(.8,1.25),rot:rr(0,6.283),color:new THREE.Color(0x7a7a6e).lerp(new THREE.Color(0x46523d),rr(0,.6)).multiplyScalar(rr(.82,1.12))});if(s>.75)obstacle(x,z,s*.85)}
+ for(const tr of trails){if(tr.kind==='mud')continue;for(let i=0;i<tr.points.length;i+=tr.kind==='dirt'?6:3){const [x,z]=tr.points[i],k=near(x,z);if(Kg[k]===0&&rnd()<.6)continue;const s=rr(.1,.28);scree.push({x:x+rr(-2.2,2.2),y:0,z:z+rr(-2.2,2.2),sx:s,sy:s*rr(.4,.7),sz:s*rr(.7,1.2),rot:rr(0,6.283),color:new THREE.Color(0x8a8578).multiplyScalar(rr(.75,1.1))})}}
+ scree.forEach(a=>a.y=ground(a.x,a.z)-a.sy*.3);
+ boulders.forEach((b,i)=>chunked(rockGeometry(i*7+3),rockMat6,b,true,120,200));chunked(rockGeometry(29),rockMat6,scree,true,70,80);
+ // Fallen logs along the trails (solid, steer round them).
+ const logs=[],logGeo=new THREE.CylinderGeometry(.5,.5,1,9);logGeo.rotateZ(Math.PI/2);
+ for(let i=0;i<(mobile?70:150);i++){const tr=trails[Math.floor(rnd()*trails.length)],[cx,cz]=tr.points[Math.floor(rnd()*tr.points.length)],x=cx+rr(-14,14),z=cz+rr(-14,14),k=near(x,z);if(Rg[k]<2.2||Wg[k]>0||campMask(z)>.3)continue;
+  const L=rr(3,7),r=rr(.18,.34),a=rr(0,6.283);logs.push({x,y:ground(x,z)+r*.6,z,sx:L,sy:r*2,sz:r*2,rot:a,rz:rr(-.06,.06)});for(const f of [-.35,0,.35])obstacle(x+Math.cos(a)*L*f,z-Math.sin(a)*L*f,r+.15)}
+ chunked(logGeo,A.trunkMat,logs,false,120,180);
+ // ---- Camps with timber shelters, cargo and signs.
+ const timber=new THREE.MeshStandardMaterial({color:0x6a4c31,roughness:.95,map:rockTex}),roofMat=new THREE.MeshStandardMaterial({color:0x3d4942,roughness:.86});
+ const block=(x,y,z,w,h,d,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);world.add(o);return o};
+ for(const [cz,label] of [[32,'BASE CAMP'],[712,'RIVER OUTPOST'],[1280,'SUMMIT CAMP']]){const cx=path(cz)+19,cy=ground(cx,cz);
+  for(const sx of [-1,1])for(const sz of [-1,1]){block(cx+sx*2.5,cy+1.25,cz+sz*3,.18,2.5,.18,timber);obstacle(cx+sx*2.5,cz+sz*3,.25)}
+  const roof=block(cx,cy+2.6,cz,5.6,.15,6.6,roofMat);roof.rotation.z=.09;
+  for(let i=0;i<3;i++){block(cx-1.5+i*1.45,cy+.36,cz+2,1.2,.72,1.1,timber);obstacle(cx-1.5+i*1.45,cz+2,.85)}
+  const sc=document.createElement('canvas');sc.width=512;sc.height=128;const g=sc.getContext('2d');g.fillStyle='#263b2c';g.fillRect(0,0,512,128);g.strokeStyle='#e6dfbd';g.lineWidth=8;g.strokeRect(6,6,500,116);g.fillStyle='#efe8cb';g.font='bold 40px sans-serif';g.textAlign='center';g.fillText(label,256,78);
+  const tx=new THREE.CanvasTexture(sc);tx.colorSpace=THREE.SRGBColorSpace;const sx2=path(cz)+15,sy=ground(sx2,cz);block(sx2,sy+1.1,cz,.12,2.2,.12,timber);block(sx2,sy+1.9,cz,2.7,.67,.10,new THREE.MeshStandardMaterial({map:tx}));obstacle(sx2,cz,.2)}
+ // ---- Expedition checkpoints along the main route; side trails are free exploration (Areas menu).
+ const cpNames=[[120,'Foothill ascent'],[225,'Rocky switchbacks'],[365,'High ridge traverse'],[460,'Steep descent'],[642,'River ford'],[712,'River outpost'],[760,'Mountain climb'],[910,'Pine ridge'],[1060,'Summit traverse'],[1160,'Muddy valley'],[1280,'Summit camp']];
+ marks=cpNames.map(([z,name])=>({x:path(z),z,name}));window.HighlandTrails.marks=marks;
+ const areas=[{name:'Base camp',x:path(14),z:14}].concat(marks.map(m=>({name:m.name,x:m.x,z:m.z})));
+ for(let id=3;id<trails.length;id++){const t=trails[id],i=Math.floor(t.points.length*.4),[x,z]=t.points[i];areas.push({name:t.name,x,z,next:t.points[i+2]})}
+ const yawAt=(x,z,n)=>n?Math.atan2(n[0]-x,n[1]-z):Math.atan2(path(z+2)-path(z-2),4);
+ checkpoint=0;freeDrive=false;target=null;$('free').textContent='Free drive';
+ const startX=path(14),startZ=14;lastSafe.set(startX,0,startZ);lastSafeYaw=yawAt(startX,startZ);
+ // Minimap: whole network on the 180 px canvas.
+ mp=(x,z)=>[(x-X0)*180/W6,(z-Z0)*180/L6];
+ function drawForestMap(){const im=mb.createImageData(180,180);for(let j=0;j<180;j++)for(let i=0;i<180;i++){const x=X0+i*W6/180,z=Z0+j*L6/180,k=near(x,z),R=Rg[k],col=Wg[k]>0?[72,110,118]:R<1.2?(Kg[k]===2?[92,66,48]:Kg[k]===0?[176,150,108]:[150,146,132]):[38+Hg[k]*.12,62+Hg[k]*.1,40];im.data.set([col[0],col[1],col[2],255],(j*180+i)*4)}mb.putImageData(im,0,0)}
+ drawForestMap();
+ // ---- Weather: hazy morning forest light.
+ function setForestWeather(){$('autoDay').checked=false;weather.value='clear';weather.onchange();scene.background.set(0x93aebd);scene.fog.color.set(0x9fb3b4);scene.fog.density=mobile?.0042:.0030;renderer.toneMappingExposure=.95}
+ // ---- Areas quick-travel menu and live trail readout.
+ const panel6=document.createElement('div');panel6.style.cssText='position:absolute;right:12px;top:58px;display:none;flex-direction:column;gap:4px;pointer-events:auto;z-index:6;max-height:min(60vh,420px);overflow:auto;padding:6px;background:#132022ee;border:1px solid #ffffff2a;border-radius:10px;width:min(230px,62vw)';
+ $('hud').appendChild(panel6);
+ const areasBtn=document.createElement('button');areasBtn.textContent='Areas';areasBtn.onclick=()=>{const open=panel6.style.display==='none';panel6.style.display=open?'flex':'none';if(open){const tb=document.querySelector('#hud .toolbar'),hd=$('hud').getBoundingClientRect();if(tb){const b=tb.getBoundingClientRect();panel6.style.top=Math.round(b.bottom-hd.top+6)+'px'}}};document.querySelector('.toolbar').appendChild(areasBtn);
+ for(const ar of areas){const b=document.createElement('button');b.textContent=ar.name;b.style.cssText='text-align:left;font-size:12px;padding:8px 10px;min-height:34px;background:#1b2c2be6';b.onclick=()=>{panel6.style.display='none';lastSafe.set(ar.x,0,ar.z);lastSafeYaw=yawAt(ar.x,ar.z,ar.next);reset(lastSafe,lastSafeYaw);toast(ar.name)};panel6.appendChild(b)}
+ function updateUi06(){const meta=$('missionMeta');if(!meta)return;meta.style.color='#d9e6cf';meta.textContent=`${trailAt(pos.x,pos.z)} · ${surface(pos.x,pos.z)} · ${Math.round(pos.y)} m`}
+ // ---- Mission flow.
+ let start06=performance.now(),done06=false;
+ completeActiveMission=()=>{done06=true;updateMarker();hud();showMissionComplete({title:'Mission 06 · Highland Forest Expedition',stats:`${marks.length} / ${marks.length} checkpoints · Time ${formatMissionTime(performance.now()-start06)} · Summit ${Math.round(path(1280,2))} m`,onReplay:()=>{restart06();if(paused)pause();hud()}})};
+ function restart06(){if($('missionCompleteModal'))$('missionCompleteModal').style.display='none';start06=performance.now();done06=false;checkpoint=0;freeDrive=false;target=null;$('free').textContent='Free drive';lastSafe.set(startX,0,startZ);lastSafeYaw=yawAt(startX,startZ);reset(lastSafe,lastSafeYaw);setForestWeather();updateMarker();hud();updateUi06();toast('Mission 06 · Drive the forest network to Summit camp')}
+ const prevStart06=startDrive;
+ startDrive=function(){condition[vehicleIndex].fuel=100;condition[vehicleIndex].damage=0;start06=performance.now();done06=false;checkpoint=0;freeDrive=false;target=null;$('free').textContent='Free drive';lastSafe.set(startX,0,startZ);lastSafeYaw=yawAt(startX,startZ);prevStart06(false);setForestWeather();reset(lastSafe,lastSafeYaw);updateMarker();hud();updateUi06();toast('Mission 06 · Open forest. Use Areas to jump to side trails')};
+ $('garageStart').onclick=()=>startDrive();$('garageStart').textContent='Enter Highland Forest';
+ resumeBtn.hidden=true;careerTick=()=>{};expeditionTick=()=>{};saveExpedition=()=>{};
+ const prevReset06=reset;
+ reset=function(...args){if(args.length===0){const k=near(pos.x,pos.z);if(Rg[k]<1.6&&Wg[k]<=0){lastSafe.set(pos.x,0,pos.z)}else{const back=checkpoint>0?marks[checkpoint-1]:{x:startX,z:startZ};lastSafe.set(back.x,0,back.z)}const t=marks[Math.min(checkpoint,marks.length-1)];lastSafeYaw=t?Math.atan2(t.x-lastSafe.x,t.z-lastSafe.z):lastSafeYaw;return prevReset06(lastSafe,lastSafeYaw)}return prevReset06(...args)};
+ let clk06=0;const oldStep06=stepPhysics;stepPhysics=function(dt){oldStep06(dt);clk06+=dt;if(clk06>=.25){clk06=0;updateUi06();lodTick6()}};
+ reset(lastSafe,lastSafeYaw);setForestWeather();lodTick6();beacon.position.set(marks[0].x,ground(marks[0].x,marks[0].z)+.12,marks[0].z);updateMarker();updateUi06();
+ // Hooks for tests and the planned multiplayer convoy (six spawn slots behind base camp).
+ const spawnSlots=Array.from({length:6},(_,i)=>{const z=10+i*6;return {x:path(z),z,yaw:yawAt(path(z),z)}});
+ window.HighlandTrails.forest6={nearSolid:(x,z)=>solid.map(o=>[+(Math.hypot(o.x-x,o.z-z)-o.r).toFixed(2),+o.r.toFixed(2)]).sort((a,b)=>a[0]-b[0]).slice(0,3),pathX:z=>path(z),carYaw:()=>yaw,gradeReport(){const out={};for(const t of trails){let mxg=0,sum=0,n=0;for(let i=4;i<t.points.length-4;i+=2){const [x,z]=t.points[i],[x2,z2]=t.points[i+2],L=Math.hypot(x2-x,z2-z);if(L<.5)continue;const g=Math.abs(ground(x2,z2)-ground(x,z))/L;mxg=Math.max(mxg,g);sum+=g;n++}out[t.name]=[Math.round(sum/n*100),Math.round(mxg*100)]}return out},trails:trails.map(t=>({name:t.name,kind:t.kind})),areas,spawnSlots,get lod(){return {vis:lod6.filter(l=>l.m.visible).length,total:lod6.length,worldKids:world.children.length}},get state(){return {x:pos.x,z:pos.z,y:pos.y,trail:trailAt(pos.x,pos.z),surface:surface(pos.x,pos.z),checkpoint,done:done06}}};
+ document.title='Highland Trails — Mission 06 Highland Forest Expedition';
+ window.HighlandTrails.ground=ground;window.HighlandTrails.surface=surface;window.HighlandTrails.waterDepth=waterDepth;
+}
+const status=document.getElementById('status'),launch=document.getElementById('launch'),frame=document.getElementById('game'),back=document.getElementById('back'),download=document.getElementById('download');let built='',blobURL='';
+function makeTest06(s){
+ const anchor='trafficTick(0);hud();cameraUpdate(.016,1);';
+ const treeAnchor='const PN=pineTree(true),PF=pineTree(false);';
+ const moduleAnchor='<scr'+'ipt type="module">';
+ if(!s.includes(anchor)||!s.includes('window.HighlandTrails=')||!s.includes(treeAnchor)||!s.includes(moduleAnchor))throw Error('Select compatible src/game.html source.');
+ s=s.replace(moduleAnchor,moduleAnchor+'\nlet quarryTreeAssets;\n');
+ // The stock engine keeps the car inside its 950 m valley; this map is 600 x 1360 m, so the limits become variables.
+ const bx=s.split('clamp(pos.x+velocity.x*dt,-HALF+5,HALF-5)').length-1,bz=s.split('clamp(pos.z+velocity.z*dt,-HALF+5,HALF-5)').length-1;
+ if(bx!==2||bz!==2)throw Error('Forest06 engine mismatch: world clamp');
+ s=s.split('clamp(pos.x+velocity.x*dt,-HALF+5,HALF-5)').join('clamp(pos.x+velocity.x*dt,htBounds[0],htBounds[1])').split('clamp(pos.z+velocity.z*dt,-HALF+5,HALF-5)').join('clamp(pos.z+velocity.z*dt,htBounds[2],htBounds[3])');
+ s=s.replace(moduleAnchor,moduleAnchor+'\nlet htBounds=[-1e9,1e9,-1e9,1e9];\n');
+ const snd='https://raw.githubusercontent.com/alanjoseph77/Highland-Trails-Offroad/main/sounds/',sf=n=>snd+encodeURIComponent(n);
+ const soundMap={music:sf('alex-morgan-car-car-music-545487.mp3'),start:sf('-car-engine-start-44357.mp3'),rev:sf('engine-start-and-rev-28544.mp3'),gravel:sf('freesound_community-gravel-road-6747.mp3'),mud:sf('freesound_community-squelch-106250.mp3'),brake:sf('universfield-car-braking-153305.mp3'),water:sf('universfield-water-splash-199583.mp3')};
+ s=s.replace(moduleAnchor,'<scr'+'ipt>window.__HT_IN_MISSION=true;window.__HT_SOUNDS=window.__HT_SOUNDS||'+JSON.stringify(soundMap)+';</scr'+'ipt>'+moduleAnchor);
+ s=s.replace(treeAnchor,treeAnchor+'\nquarryTreeAssets={leaf:LN[0],pine:PN,trunkMat,leafMat,needleMat};\n');
+ return s.replace(/(localStorage\.(?:getItem|setItem|removeItem)\(\s*)(["'])ht-/g,'$1$2ht-forest06-').replace(anchor,createForestPhysics6.toString()+'\n('+installForestExpedition.toString()+')();'+anchor);
+}
+function runSource(s){built=makeTest06(s);if(blobURL)URL.revokeObjectURL(blobURL);blobURL=URL.createObjectURL(new Blob([built],{type:'text/html'}));frame.src=blobURL;frame.style.display='block';back.style.display='block';download.style.display='inline-block';status.textContent='Mission 06 generated from source.';launch.disabled=false;}
+launch.onclick=async()=>{launch.disabled=true;status.textContent='Loading engine and vehicles…';try{const res=await fetch('https://raw.githubusercontent.com/alanjoseph77/Highland-Trails-Offroad/main/src/game.html',{cache:'no-store'});if(!res.ok)throw Error('GitHub returned '+res.status);runSource(await res.text())}catch(e){status.textContent=e.message+' — use the local game.html option.';launch.disabled=false}};
+document.getElementById('pick').onclick=()=>document.getElementById('file').click();document.getElementById('file').onchange=async e=>{try{if(e.target.files[0])runSource(await e.target.files[0].text())}catch(err){status.textContent=err.message}};back.onclick=()=>{frame.src='about:blank';frame.style.display='none';back.style.display='none'};download.onclick=()=>{if(!built)return;let a=document.createElement('a');a.href=blobURL;a.download='Highland_Trails_Forest_Expedition.html';a.click()};
+
+// In-app mode: receives offline game HTML via window.__HT_GAME_SRC.
+(function(){
+ const post=t=>{try{if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(t);else if(window.parent!==window){if(t.startsWith('HT_PROG:')){const parts=t.split(':');window.parent.postMessage({source:'highland-trails',type:'progress',pct:Number(parts[1])||0,label:parts.slice(2).join(':')},'*');}else window.parent.postMessage({source:'highland-trails',type:t==='HT_READY'?'ready':t==='HT_EXIT_MISSION'?'exitMission':'error'},'*');}}catch(e){}};
+ if(typeof window.__HT_GAME_SRC!=='string')return;
+ const card=document.querySelector('main');card.style.display='none';
+ back.textContent='Exit mission';back.onclick=()=>post('HT_EXIT_MISSION');
+ window.addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data?.source==='highland-trails'&&e.data.type==='progress')post('HT_PROG:'+e.data.pct+':'+e.data.label);});
+ try{runSource(window.__HT_GAME_SRC);window.__HT_GAME_SRC=null;}catch(e){card.style.display='';status.textContent=e.message;post('HT_ERROR');return}
+ const t=setInterval(()=>{try{const el=frame.contentDocument&&frame.contentDocument.getElementById('loading');if(el&&el.hidden){clearInterval(t);post('HT_READY')}}catch(e){}},250);
+})();
+</script></html>
