@@ -9189,7 +9189,7 @@ function installPlayerControls(){
  const lights=find(/^(HIGH BEAM|LOW BEAM|LIGHTS OFF)/);if(lights)action('Headlights','Switch beams for night driving.',()=>lights.click(),()=>nameOf(lights));
  const wipe=find(/^WIPE/);if(wipe)action('Wipe windshield','Clear mud from the glass.',()=>wipe.click(),()=>'');
  const tow=find(/^TOW SUV/);if(tow)action('Tow SUV','Connect to a nearby stranded vehicle.',()=>{tow.click();setOpen(false);},()=>'');
- action('Recover to checkpoint','Return to the last safe position.',()=>{if(!confirm('Return to the last safe checkpoint?'))return;$('reset').click();setOpen(false);},()=>'');
+ action('Recover to checkpoint','Return to the last safe position.',()=>{const now=performance.now();if(now-(panel._arm||0)>2600){panel._arm=now;panel.dataset.armed='1';setTimeout(()=>{if(performance.now()-panel._arm>=2500)delete panel.dataset.armed},2600);toast('Tap Recover again to return to the last safe point');return}panel._arm=0;delete panel.dataset.armed;$('reset').click();setOpen(false);},()=>'');
  for(const b of root.querySelectorAll('.pedal')){const label=b.classList.contains('gas')?'GAS':'BRAKE';b.appendChild(mk('span','',label));}
  const shiftButtons=[...root.querySelectorAll('[data-shift]')];
  for(const b of shiftButtons){const mode=b.dataset.shift;b.replaceChildren(mk('span','',mode),mk('small','',({P:'Park',R:'Reverse',D:'Drive'})[mode]));b.setAttribute('aria-label',({P:'Park',R:'Reverse',D:'Drive'})[mode]);}
@@ -9211,9 +9211,99 @@ function installPlayerControls(){
   for(const b of shiftButtons)b.setAttribute('aria-pressed',String(b.dataset.shift===driveMode));
  }
  // An open drawer must not accidentally leave a pedal held or pass taps to the camera.
- panel.addEventListener('pointerdown',e=>e.stopPropagation());panel.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
+ panel.addEventListener('pointerdown',e=>e.stopPropagation());document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!panel.contains(e.target)&&e.target!==menuButton&&!menuButton.contains(e.target))setOpen(false)},true);panel.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.preventDefault();setOpen(false);}});
  const baseHud=hud;hud=function(...args){baseHud.apply(this,args);sync();};sync();
+}
+
+
+/* V79 game HUD skin: round glass icon controls, round minimap, tilt gauges and a quick recovery dock. It restyles the
+   existing controls only (every button keeps its original handler), so all modes, missions and maps keep working. */
+function installGameSkin(){
+ const root=$('hud');if(!root||root.classList.contains('ht-game'))return;root.classList.add('ht-game');
+ const svg=d=>'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>')+'")';
+ const ICON={camera:'<path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2"/>',pause:'<path d="M9 5v14M15 5v14" stroke-width="3"/>',play:'<path d="M7 5l12 7-12 7z" fill="#000"/>',map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',online:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.5c3 0 5.5 1.6 5.5 4.5"/>',garage:'<path d="M14.7 6.3a4 4 0 0 0 5 5L22 14l-8 8-2.6-2.4a4 4 0 0 0-5-5L4 12l8-8z" transform="scale(.9) translate(1 1)"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',hook:'<path d="M12 3v7"/><path d="M12 10a5 5 0 1 0 5 5"/><path d="M17 15l-2.5-1.5M17 15l1.5-2.5"/><circle cx="12" cy="3" r="1"/>',winch:'<circle cx="8" cy="12" r="5"/><circle cx="8" cy="12" r="1.5"/><path d="M13 12h8M19 10l2 2-2 2"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',tyre:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>',light:'<path d="M4 9h5l3-3h4a5 5 0 0 1 0 12h-4l-3-3H4z"/><path d="M1 8l3 1M1 12h3M1 16l3-1"/>',wipe:'<path d="M3 18a12 12 0 0 1 18 0"/><path d="M12 18L6 8"/>',tow:'<rect x="2" y="9" width="8" height="6" rx="1"/><rect x="14" y="9" width="8" height="6" rx="1"/><path d="M10 12h4"/>',reset:'<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/>',tc:'<path d="M5 19l4-14M19 19l-4-14M12 6v2M12 11v2M12 16v2"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>'};
+ const css=`
+ html body #hud.ht-game .hint{display:none!important}
+ html body #hud.ht-game .top .panel{width:118px!important;height:118px!important;padding:0!important;border-radius:50%!important;overflow:hidden!important;background:#0c1613!important;border:0!important;box-shadow:0 0 0 3px #e2bd72,0 0 0 5px #0008,0 8px 22px #000a!important;position:relative}
+ html body #hud.ht-game .top .panel canvas#map{width:118px!important;height:118px!important;border-radius:50%!important;display:block}
+ html body #hud.ht-game .top .panel .label{display:none!important}
+ html body #hud.ht-game .top .panel::after{content:"N";position:absolute;top:3px;left:50%;transform:translateX(-50%);font:900 10px system-ui;color:#1b140a;background:#e2bd72;border-radius:8px;padding:0 4px;line-height:13px}
+ @media (orientation:landscape){html body #hud.ht-game.ht-player-ui .mission{top:calc(max(10px,env(safe-area-inset-top)) + 134px)!important}}
+ html body #hud.ht-game .mission.panel{background:linear-gradient(90deg,#08110fe0 0%,#08110fa8 70%,#08110f00 100%)!important;border:0!important;border-left:3px solid #e2bd72!important;border-radius:4px 14px 14px 4px!important;box-shadow:none!important;backdrop-filter:none!important}
+ html body #hud.ht-game .toolbar{gap:8px!important;background:none!important;border:0!important;box-shadow:none!important}
+ html body #hud.ht-game .toolbar button:not(.pu-retired){width:50px!important;height:54px!important;min-width:0!important;min-height:0!important;padding:30px 0 0!important;border-radius:26px 26px 18px 18px!important;font:700 8.5px/1.1 system-ui!important;letter-spacing:.3px;text-transform:uppercase;color:#f1ead8!important;background:radial-gradient(circle at 50% 30%,#2c3a36f0,#0d1513f0 70%)!important;border:1.5px solid #ffffff2e!important;box-shadow:0 4px 12px #0009,inset 0 1px 0 #ffffff26!important;position:relative;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ html body #hud.ht-game .toolbar button:not(.pu-retired)::before{content:"";position:absolute;left:50%;top:6px;width:22px;height:22px;transform:translateX(-50%);background:#f3e2b8;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+ html body #hud.ht-game .toolbar button:not(.pu-retired):active{transform:scale(.93)}
+ html body #hud.ht-game .toolbar button.active,html body #hud.ht-game .toolbar button[aria-pressed=true]{border-color:#e2bd72!important}
+ html body #hud.ht-game.ht-player-ui .steer button[data-key]{width:86px!important;height:86px!important;min-width:0!important;border-radius:50%!important;background:radial-gradient(circle at 50% 35%,#ffffff26,#0b1210c8 68%)!important;border:2px solid #ffffff3a!important;box-shadow:0 6px 16px #0009,inset 0 2px 0 #ffffff1f!important;padding:0!important}
+ html body #hud.ht-game.ht-player-ui .steer button[data-key] svg{width:46px!important;height:46px!important;max-width:none!important}
+ html body #hud.ht-game.ht-player-ui .steer button[data-key]:active,html body #hud.ht-game.ht-player-ui .steer button[data-key].held,html body #hud.ht-game.ht-player-ui .steer button[data-key].on{background:radial-gradient(circle at 50% 35%,#f3d58f55,#0b1210d8 70%)!important;border-color:#e2bd72!important;transform:scale(.95)}
+ html body #hud.ht-game .pedal{background:none!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 6px 10px #000c)}
+ html body #hud.ht-game .pedal span{font:800 11px system-ui!important;letter-spacing:1.5px;color:#f3ead6!important;text-shadow:0 1px 3px #000}
+ html body #hud.ht-game .pedal:active,html body #hud.ht-game .pedal.held,html body #hud.ht-game .pedal.on{transform:translateY(2px) scale(.97);filter:drop-shadow(0 0 10px #e2bd72aa)}
+ html body #hud.ht-game #shifter .shift-labels{background:#08110fcc!important;border:1.5px solid #ffffff26!important;border-radius:30px!important;padding:5px!important;gap:5px!important;box-shadow:0 6px 16px #0009!important}
+ html body #hud.ht-game #shifter .shift-labels button{width:46px!important;height:46px!important;min-width:0!important;border-radius:50%!important;padding:0!important;background:radial-gradient(circle at 50% 35%,#2e3b37,#0e1614)!important;border:1.5px solid #ffffff2a!important;color:#e9e2cf!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center}
+ html body #hud.ht-game #shifter .shift-labels button span{font:900 17px/1 system-ui!important}
+ html body #hud.ht-game #shifter .shift-labels button small{font:700 7px/1 system-ui!important;letter-spacing:.4px;text-transform:uppercase;opacity:.8}
+ html body #hud.ht-game #shifter .shift-labels button[aria-pressed=true]{background:radial-gradient(circle at 50% 35%,#ffe1a0,#c48f3c)!important;color:#1d1408!important;border-color:#fff3d0!important;box-shadow:0 0 14px #e2bd7288!important}
+ html body #hud.ht-game #speedoBox{filter:drop-shadow(0 6px 12px #000b)}
+ #htTilt{position:fixed;display:flex;gap:8px;z-index:3;pointer-events:none}
+ #htTilt .tg{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#1d2925f2,#070d0bf2 72%);border:2px solid #ffffff30;box-shadow:0 5px 12px #000a;position:relative;color:#f3ead6}
+ #htTilt .tg svg{position:absolute;inset:6px 6px 14px;width:42px;height:38px}
+ #htTilt .tg b{position:absolute;bottom:4px;left:0;right:0;text-align:center;font:800 11px/1 system-ui}
+ #htTilt .tg.warn{border-color:#f0b54d}#htTilt .tg.warn b{color:#ffd27a}#htTilt .tg.danger{border-color:#ff5a45;box-shadow:0 0 12px #ff5a4588}#htTilt .tg.danger b{color:#ff8f7e}
+ html body #hud.ht-game.ht-player-ui #puRecovery{width:64px!important;height:64px!important;min-width:0!important;border-radius:50%!important;padding:0 0 9px!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;line-height:1!important;font:800 7.5px/1 system-ui!important;letter-spacing:.4px;text-transform:uppercase;color:#f3ead6!important;background:radial-gradient(circle at 50% 30%,#3a3324,#120f0a 72%)!important;border:2px solid #e2bd72!important;box-shadow:0 6px 16px #000a,inset 0 1px 0 #ffffff26!important;position:relative;white-space:nowrap;overflow:visible}
+ html body #hud.ht-game #puRecovery::before{content:"";position:absolute;left:50%;top:9px;width:26px;height:26px;transform:translateX(-50%);background:#f3d58f;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+ html body #hud.ht-game #puRecovery[data-assist=true]{border-color:#7ee08a!important;animation:htPulse 1.6s ease-in-out infinite}
+ html body #hud.ht-game #puRecovery[aria-expanded=true]{background:radial-gradient(circle at 50% 30%,#f3d58f,#a7782f 75%)!important;color:#1d1408!important}html body #hud.ht-game #puRecovery[aria-expanded=true]::before{background:#1d1408}
+ @keyframes htPulse{0%,100%{box-shadow:0 0 0 0 #7ee08a88,0 6px 16px #000a}50%{box-shadow:0 0 0 9px #7ee08a00,0 6px 16px #000a}}
+ html body #hud.ht-game #puPanel{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(96px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;width:auto!important;max-width:min(96vw,760px)!important;max-height:none!important;padding:10px 12px 8px!important;border-radius:22px!important;background:linear-gradient(180deg,#0b1412ec,#060c0aec)!important;border:1.5px solid #ffffff22!important;box-shadow:0 12px 30px #000b!important;overflow-x:auto!important;overflow-y:visible!important;display:flex;align-items:flex-start;gap:8px}
+ html body #hud.ht-game #puPanel[hidden]{display:none!important}
+ html body #hud.ht-game #puPanel #puHelp,html body #hud.ht-game #puPanel .pu-head strong{display:none!important}
+ html body #hud.ht-game #puPanel .pu-head{order:2;margin:0!important;padding:0!important;border:0!important;display:block!important}
+ html body #hud.ht-game #puPanel #puClose{width:40px!important;height:40px!important;min-width:0!important;margin-top:8px;border-radius:50%!important;font-size:0!important;padding:0!important;background:#ffffff14!important;border:1.5px solid #ffffff2a!important;position:relative}
+ html body #hud.ht-game #puPanel #puClose::before{content:"";position:absolute;inset:11px;background:#f3ead6;-webkit-mask:${svg(ICON.close)} center/contain no-repeat;mask:${svg(ICON.close)} center/contain no-repeat}
+ html body #hud.ht-game #puPanel .pu-grid{display:flex!important;flex-wrap:nowrap!important;gap:8px!important;grid-template-columns:none!important;margin:0!important}
+ html body #hud.ht-game #puPanel .pu-action{width:64px!important;min-width:64px!important;height:auto!important;min-height:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important;color:#f3ead6!important;text-align:center!important}
+ html body #hud.ht-game #puPanel .pu-action[hidden],html body #hud.ht-game #puPanel .pu-action[style*="display: none"]{display:none!important}
+ html body #hud.ht-game #puPanel .pu-action > b,html body #hud.ht-game #puPanel .pu-action > small{display:none!important}
+ html body #hud.ht-game #puPanel .pu-action .gi{width:54px;height:54px;border-radius:50%;position:relative;background:radial-gradient(circle at 50% 32%,#2e3b37,#0d1513 72%);border:2px solid #ffffff2e;box-shadow:0 4px 10px #0009,inset 0 1px 0 #ffffff22;display:flex;align-items:center;justify-content:center;font:900 15px/1 system-ui;color:#f3e2b8}
+ html body #hud.ht-game #puPanel .pu-action .gi i{width:26px;height:26px;background:#f3e2b8;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+ html body #hud.ht-game #puPanel .pu-action .gv{position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);font:800 8px/1 system-ui;background:#0b1412;border:1px solid #ffffff33;border-radius:7px;padding:2px 4px;white-space:nowrap;color:#f3ead6}
+ html body #hud.ht-game #puPanel .pu-action .gc{font:700 8.5px/1.15 system-ui;letter-spacing:.2px;text-transform:uppercase;opacity:.9;max-width:64px}
+ html body #hud.ht-game #puPanel .pu-action[data-on=true] .gi{border-color:#7ee08a;box-shadow:0 0 0 2px #7ee08a55,0 0 14px #7ee08a66}
+ html body #hud.ht-game #puPanel .pu-action[data-on=true] .gv{background:#1f5b2a;border-color:#7ee08a;color:#e9ffe9}
+ html body #hud.ht-game #puPanel .pu-action:active .gi{transform:scale(.92)}
+ html body #hud.ht-game #puPanel .pu-action:disabled{opacity:.35}
+ html body #hud.ht-game #puPanel[data-armed] .pu-action[data-icon=reset] .gi{border-color:#ff5a45;background:radial-gradient(circle at 50% 32%,#7a2a20,#2a0d09 72%);animation:htPulseR 1s infinite}
+ html body #hud.ht-game #puPanel[data-armed] .pu-action[data-icon=reset] .gc::after{content:" \\2022 TAP AGAIN";color:#ff8f7e}
+ @keyframes htPulseR{0%,100%{box-shadow:0 0 0 0 #ff5a4588}50%{box-shadow:0 0 0 8px #ff5a4500}}
+ html body #hud.ht-game #puTip{border-radius:16px!important;background:#08110fe6!important;border:1.5px solid #7ee08a88!important}
+ `;
+ let st=document.getElementById('htGameSkin');if(!st){st=document.createElement('style');st.id='htGameSkin';}st.textContent=css;document.head.appendChild(st);
+ // keep this sheet last, after any late styling (phone tuning runs on load)
+ for(const t of [0,600,2000])setTimeout(()=>document.head.appendChild(st),t);window.addEventListener('load',()=>document.head.appendChild(st));
+ // toolbar icons follow each button's (changing) caption
+ const pick=t=>/^(cam|orbit|chase|cockpit|hood|drone|overview|cinema|free cam|follow)/i.test(t)?'camera':/^pause/i.test(t)?'pause':/^(resume|play)/i.test(t)?'play':/map/i.test(t)?'map':/^menu/i.test(t)?'menu':/online|room|connect|friends/i.test(t)?'online':/garage|workshop/i.test(t)?'garage':/mission/i.test(t)?'flag':/setting/i.test(t)?'gear':/exit|leave|quit/i.test(t)?'close':'gear';
+ const iconFor=b=>{const k=pick(b.textContent.trim());if(b.dataset.ic!==k){b.dataset.ic=k;b.style.setProperty('--ic',svg(ICON[k]))}};
+ const watch=b=>{iconFor(b);new MutationObserver(()=>iconFor(b)).observe(b,{childList:true,characterData:true,subtree:true})};
+ const tb=root.querySelector('.toolbar');if(tb){tb.querySelectorAll('button').forEach(watch);new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(n=>{if(n.tagName==='BUTTON')watch(n)})}).observe(tb,{childList:true})}
+ const rec=$('puRecovery');if(rec)rec.style.setProperty('--ic',svg(ICON.hook));
+ // recovery tools become round quick-action chips
+ const CHIP=[[/^Low gear/,'4L','Low gear',null],[/^Rear wheel lock/,'RL','Rear lock','lock'],[/^Front wheel lock/,'FL','Front lock','lock'],[/^Winch/,'','Winch','winch'],[/^Traction/,'TC','Traction',null],[/^Tyre/,'','Tyres','tyre'],[/^Headlights/,'','Lights','light'],[/^Wipe/,'','Wipe','wipe'],[/^Tow/,'','Tow SUV','tow'],[/^Recover/,'','Recover','reset']];
+ for(const b of root.querySelectorAll('#puPanel .pu-action')){if(b.querySelector('.gi'))continue;const title=(b.querySelector('b span')||b).textContent.trim(),c=CHIP.find(x=>x[0].test(title))||[null,title.slice(0,2).toUpperCase(),title,null];
+  const gi=document.createElement('span');gi.className='gi';if(c[3]){const i=document.createElement('i');i.style.setProperty('--ic',svg(ICON[c[3]]));gi.appendChild(i);b.dataset.icon=c[3]}else gi.textContent=c[1];
+  if(c[3]==='lock'){const t=document.createElement('span');t.style.cssText='position:absolute;font:900 9px system-ui;top:5px;right:6px;color:#f3e2b8';t.textContent=c[1][0];gi.appendChild(t)}
+  const gv=document.createElement('span');gv.className='gv';gi.appendChild(gv);const gc=document.createElement('em');gc.className='gc';gc.style.fontStyle='normal';gc.textContent=c[2];b.prepend(gi);b.appendChild(gc);
+  const st2=b.querySelector('b span:last-child');const upd=()=>{const v=st2?st2.textContent.trim():'';gv.textContent=v;gv.style.display=v?'':'none'};if(st2)new MutationObserver(upd).observe(st2,{childList:true,characterData:true,subtree:true});upd()}
+ // tilt gauges (pitch / roll) beside the speedometer
+ const tilt=document.createElement('div');tilt.id='htTilt';tilt.innerHTML='<div class="tg" id="tgP"><svg viewBox="-24 -20 48 40"><path d="M-22 6H22" stroke="#ffffff30" stroke-width="1"/><g id="tgPc"><path d="M-17 3V-4l4-1 4-7h12l3 7h9v8z" fill="#e2bd72" stroke="#1a140b" stroke-width="1.2"/><circle cx="-10" cy="4" r="4" fill="#1a1a1a" stroke="#e8e0cc" stroke-width="1.2"/><circle cx="11" cy="4" r="4" fill="#1a1a1a" stroke="#e8e0cc" stroke-width="1.2"/></g></svg><b>0°</b></div><div class="tg" id="tgR"><svg viewBox="-24 -20 48 40"><path d="M-22 6H22" stroke="#ffffff30" stroke-width="1"/><g id="tgRc"><path d="M-12 2v-9l3-6h18l3 6v9z" fill="#e2bd72" stroke="#1a140b" stroke-width="1.2"/><rect x="-15" y="0" width="6" height="8" rx="1.5" fill="#1a1a1a" stroke="#e8e0cc"/><rect x="9" y="0" width="6" height="8" rx="1.5" fill="#1a1a1a" stroke="#e8e0cc"/></g></svg><b>0°</b></div>';root.appendChild(tilt);
+ const tp=tilt.querySelector('#tgP'),tr=tilt.querySelector('#tgR'),pc=tilt.querySelector('#tgPc'),rc=tilt.querySelector('#tgRc');
+ const place=()=>{const sb=$('speedoBox');if(!sb||sb.offsetParent===null&&getComputedStyle(sb).position!=='fixed'){tilt.style.display='none';return}const r=sb.getBoundingClientRect();if(!r.width){tilt.style.display='none';return}tilt.style.display='flex';const portrait=innerHeight>innerWidth;if(portrait){tilt.style.left=Math.round(r.left+r.width/2-62)+'px';tilt.style.top=Math.round(r.top-66)+'px'}else{tilt.style.left=Math.round(r.right+8)+'px';tilt.style.top=Math.round(r.top+r.height/2-34)+'px'}};
+ const set=(el,g,deg)=>{const a=Math.round(Math.abs(deg));g.setAttribute('transform','rotate('+(-deg).toFixed(1)+')');el.querySelector('b').textContent=a+'°';el.classList.toggle('warn',a>=20&&a<30);el.classList.toggle('danger',a>=30)};
+ const baseHud=hud;hud=function(...args){baseHud.apply(this,args);if(root.hidden){tilt.style.display='none';return}place();set(tp,pc,-pitch*57.2958);set(tr,rc,roll*57.2958)};
+ window.addEventListener('resize',place);hud();
 }
 
 /* V85 Online multiplayer. Rooms live on a small Cloudflare relay (server/multiplayer). Each phone runs its own
@@ -9339,5 +9429,5 @@ mpq('mpGoto').onclick=()=>{const p=[...MP.peers.values()].find(q=>q.cur);if(!p)r
 setTimeout(()=>window.HighlandTrails&&Object.defineProperty(window.HighlandTrails,'online',{get(){return {room:MP.room,id:MP.id,status:MP.status,peers:[...MP.peers.values()].map(p=>({name:p.name,vehicle:p.want,map:p.map,cur:p.cur}))}},configurable:true}),0);
 window.__htOnline={connect:mpConnect,leave:mpLeave,open:mpOpen,MP};
 
-trafficTick(0);hud();cameraUpdate(.016,1);installPlayerControls();reportProgress(100,'Ready to drive!');$('loading').hidden=true;openGarage();requestAnimationFrame(frame);
+trafficTick(0);hud();cameraUpdate(.016,1);installPlayerControls();installGameSkin();reportProgress(100,'Ready to drive!');$('loading').hidden=true;openGarage();requestAnimationFrame(frame);
 </script><script>window.addEventListener('error',e=>{const t=document.getElementById('loadText');if(!document.getElementById('loading').hidden)t.textContent='Could not initialize: '+(e.message||'Check WebGL and internet connection.')});setTimeout(()=>{if(!document.getElementById('loading').hidden)document.getElementById('loadText').textContent='Still loading. Check internet access to the Three.js CDN and browser WebGL support.'},25000);</script></body></html>
