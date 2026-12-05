@@ -1245,6 +1245,8 @@ const body=component('Body'), chassis=component('Chassis'), wheels=component('Wh
   doors=component('Doors'), interior=component('Interior'), lights=component('Lights'),
   suspension=component('Suspension'), hardtop=component('Removable_Hardtop');
 let assembly=body;
+const offroadStock={car,roof:hardtop,front:component('StockFront',car),rear:component('StockRear',car),spare:component('StockSpareMount',car),sliders:component('StockSliders',car),flares:component('StockFlares',car)};
+function captureStock(key,fn){const parents=[car,body,chassis,lights,doors];const counts=parents.map(p=>p.children.length);fn();for(let i=0;i<parents.length;i++)for(const o of parents[i].children.slice(counts[i]))offroadStock[key].add(o)}
 
 const mat=(color,roughness=.55,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const paint = new THREE.MeshPhysicalMaterial({color:0x979e9f,metalness:.57,roughness:.24,clearcoat:1,clearcoatRoughness:.145});
@@ -1508,7 +1510,7 @@ for(const s of [-1,1]){
   const frontPost=(u,v)=>sidePoint(s,u,v);
   poly([frontPost(.933,.03),frontPost(1,0),frontPost(1,.96),frontPost(.933,.945)],dark);
   cushion(s*.912,.549,-.111,1.848,.086,.111,.020,paint,body,0,Math.PI/2);
-  cushion(s*.965,.527,-.13,1.79,.036,.105,.014,dark,body,0,Math.PI/2);
+  cushion(s*.965,.527,-.13,1.79,.036,.105,.014,dark,offroadStock.sliders,0,Math.PI/2);
   for(const z of [-.78,.56])rod([s*.796,.519,z],[s*.974,.519,z],.017,under,chassis);
   cushion(s*.803,.484,-1.42,.066,.065,.056,.015,paint,body);
   for(const z of [.842,-1.267]){
@@ -1535,7 +1537,7 @@ for(const s of [-1,1]){
                   [s*1.023,wheelY+.598*a,z+.598*Math.cos(t)],
                   [s*.974,wheelY+.651*a,z+.651*Math.cos(t)]]);
     }
-    loft(rings,dark);
+    captureStock("flares",()=>loft(rings,dark));
     const liner=rings.map((r,i)=>{
       const t=Math.PI*i/(rings.length-1), rise=archHeight(Math.abs(Math.cos(t)));
       const [x,y,zz]=r[0];
@@ -1607,9 +1609,11 @@ function bumperShell(direction,sections,material){
   }
   loft(rings,material);
 }
+captureStock("front",()=>{
 bumperShell(1,[[.585,2.223],[.544,2.333],[.575,2.476],[.684,2.549],[.813,2.527],[.878,2.432],[.851,2.262]],bumper);
 cushion(0,.688,2.533,.778,.099,.034,.025,gap);
 for(const y of [.660,.689,.719])box(0,y,2.555,.728,.010,.009,grille);
+});
 cushion(0,1.106,2.402,1.790,.392,.088,.101,paint);
 cushion(0,1.119,2.447,1.718,.310,.070,.082,grille);
 const grilleScreen=new THREE.Shape();
@@ -1641,12 +1645,14 @@ for(const s of [-1,1]){
   rod([x,1.122,2.552],[x,1.122,2.561],.111,lampGlass,car,48);
   cushion(x-s*.080,1.122,2.565,.273,.019,.013,.006,lens);
   cushion(s*.848,1.116,2.465,.022,.093,.023,.009,amber,car,0,-s*.24);
+  captureStock("front",()=>{
   cushion(s*.716,.726,2.492,.184,.099,.040,.030,gap,car,0,-s*.23);
   rod([s*.714,.723,2.511],[s*.714,.723,2.522],.028,lens,car,28);
   cushion(s*.451,.685,2.525,.197,.081,.025,.023,gap);
   const tow=mesh(new THREE.TorusGeometry(.037,.009,9,24,Math.PI*1.65),blackChrome,chassis);
   tow.position.set(s*.451,.673,2.544);tow.rotation.z=.68*Math.PI;
   cushion(s*.376,.602,2.508,.122,.024,.018,.007,grille);
+  });
   cushion(s*.807,1.337,2.151,.071,.047,.159,.015,grille,car,.08,s*.12);
   cushion(s*.807,1.359,2.154,.031,.019,.088,.009,dark,car,.08,s*.12);
 }
@@ -1668,11 +1674,13 @@ function rearBumper(){
   }
   loft(rings,rearPlastic);
 }
-rearBumper();
+captureStock("rear",()=>rearBumper());
 for(const side of [-1,1]){
+  captureStock("rear",()=>{
   cushion(side*.657,.753,-2.445,.339,.023,.174,.026,gap);
   for(let i=0;i<7;i++)box(side*.657+(i-3)*.041,.768,-2.45,.012,.006,.120,rearPlastic);
   cushion(side*.735,.624,-2.534,.112,.026,.012,.009,red,car,0,-side*.16);
+  });
   const lamp=component(side>0?"Tail_Lamp_Left":"Tail_Lamp_Right",lights);
   lamp.position.set(side*.800,1.067,-2.390);
   lamp.rotation.y=Math.PI+side*.215;
@@ -1708,6 +1716,7 @@ cushion(.668,1.181,-2.445,.086,.019,.017,.009,rearPlastic);
 cushion(.650,.674,-2.580,.251,.091,.018,.017,gap,body);
 
 const spare=component("Full_Size_Spare",gate);
+offroadStock.spare=spare;
 spare.position.set(0,1.085,-2.594);spare.rotation.y=Math.PI/2;
 buildWheel(1,spare);
 rod([.032,1.134,-2.395],[.032,1.134,-2.636],.135,rearPlastic,gate,32);
@@ -1881,8 +1890,8 @@ function statePlate(x,y,z,rear){
   const board=mesh(new THREE.PlaneGeometry(.244,.120),new THREE.MeshBasicMaterial({map:texture}));
   board.position.set(x,y,z);if(rear)board.rotation.y=Math.PI;
 }
-statePlate(0,.689,2.571,false);
-statePlate(.639,.674,-2.605,true);
+captureStock("front",()=>statePlate(0,.689,2.571,false));
+captureStock("rear",()=>statePlate(.639,.674,-2.605,true));
 // Reference-sheet fit. This is a composite reference, not a factory trim specification.
 car.scale.set(1.685/(2*.914),.900,.901);
 car.updateMatrixWorld(true);
@@ -1902,6 +1911,7 @@ car.updateMatrixWorld(true);
     if (wheelAssemblies.length !== 4) throw Error('Expected four road wheels');
     const radius = wheelY * car.scale.y;
     root.userData.upholstery = [leather, seatInsert];
+    root.userData.offroadStock=offroadStock;
     return {
       root, wheelAssemblies, paint, rubber, steeringWheel: wheelGroup,
       eye: new THREE.Vector3(0.433 * car.scale.x, 1.663 * car.scale.y, -.203 * car.scale.z),
