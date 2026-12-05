@@ -73,5 +73,19 @@
     "difficulty": "Open world",
     "loading": "Loading Highland Forest…",
     "world": true
+  },
+  {
+    "id": "cliffside",
+    "number": "07",
+    "title": "Cliffside Expedition",
+    "blurb": "Open-world mountain map: a 2.1 km cliff-road ascent to a 505 m summit, ravine bridge, hairpins, ten side trails, Pinewood camp, Dune quarry and a lake.",
+    "tags": [
+      "Open world",
+      "Cliffs",
+      "4L"
+    ],
+    "difficulty": "Open world",
+    "loading": "Loading Cliffside Expedition…",
+    "world": true
   }
 ]

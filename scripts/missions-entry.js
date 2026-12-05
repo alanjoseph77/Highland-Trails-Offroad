@@ -39,6 +39,15 @@ const mountMissionsEntry = () => {
   forest.title = 'Open-world forest map';
   forest.onclick = openForest;
   button.insertAdjacentElement('afterend', forest);
+
+  // CLIFFSIDE (the game's garage button for the Cliffside extension): in the app it opens Cliffside as its own map,
+  // which loads faster because the valley is not built. Cliffside stays joined to the valley by the Flooded forest
+  // trail for driving across. The game asks this hook when the button is pressed (it may be created after load).
+  if (!window.__HT_SITE) window.__htOpenWorld = id => {
+    if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage('HT_NEXT_MISSION:' + id);
+    else window.parent.postMessage({source: 'highland-trails', type: 'nextMission', id}, '*');
+    return true;
+  };
 };
 if (document.readyState === 'complete') mountMissionsEntry();
 else window.addEventListener('load', mountMissionsEntry);

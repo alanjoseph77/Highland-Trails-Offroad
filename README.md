@@ -21,3 +21,6 @@ npx eas-cli update --channel production --message "what changed"
   quarry, lake and about 4,000 trees. It uses the game's own vehicle physics: beyond the valley edge the game asks the
   extension for ground height, surface, water depth and cliff faces, and its colliders join `solid`. The last climb
   of the Lake rim road needs 4L. `SIDE` at the top of the module picks the west (-1) or east (+1) edge.
+  It is also its own map: in the app, **CLIFFSIDE ›** in the garage opens Cliffside alone (catalogue entry
+  `cliffside`, built by `buildMission07` in separate-map mode: the valley is skipped, so it loads faster and the link
+  road ends at a TRAIL END barrier).

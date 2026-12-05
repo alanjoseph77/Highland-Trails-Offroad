@@ -162,3 +162,11 @@ export function buildMission06(gameHtml) {
   const at = page.lastIndexOf('</body>');
   return at < 0 ? page + extra : page.slice(0, at) + extra + page.slice(at);
 }
+
+const SOLO_07 = "<script>window.__HT_IN_MISSION=true;window.__HT_WORLD=true;window.__HT_SOLO_EXT=\"cliffside\";window.__HT_MISSION_ID=\"cliffside\";window.__HT_NEXT_MISSION=null;</script>";
+export function buildMission07(gameHtml) {
+  const head = gameHtml.indexOf('<head>');
+  const page = head < 0 ? SOLO_07 + gameHtml : gameHtml.slice(0, head + 6) + SOLO_07 + gameHtml.slice(head + 6);
+  const at = page.lastIndexOf('</body>');
+  return at < 0 ? page + EXIT_BTN : page.slice(0, at) + EXIT_BTN + page.slice(at);
+}
