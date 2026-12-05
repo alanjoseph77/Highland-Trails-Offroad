@@ -2600,8 +2600,18 @@ function support(x,z,yaw,dt,init=false){
   const dx=w.x-meanX,dz=w.z-meanZ,dh=w.h-meanH;
   xx+=dx*dx;zz+=dz*dz;xh+=dx*dh;zh+=dz*dh;
  }
- const across=xh/xx,along=zh/zz,rawRoll=Math.atan(across);
- return {height:meanH-across*meanX-along*meanZ,pitch:clamp(-Math.atan(along),-.55,.55),
+ let across=xh/xx,along=zh/zz,height=meanH-across*meanX-along*meanZ;
+ // V78: body contact. The body extends past the wheels, so on road edges, banks, crests and ruts the ground can rise
+ // above the bumpers or sills while the wheels still fit. Ground higher than the body's underside now lifts and tilts
+ // the chassis (it rides on its bumpers/skid plates) instead of the body sinking into the road or mountainside.
+ const bodyL=driveProfile.halfLength*.92,bodyW=driveProfile.width*.46,underside=.42,body=[];
+ for(const [px,pz] of [[-bodyW,bodyL],[bodyW,bodyL],[-bodyW,-bodyL],[bodyW,-bodyL],[-bodyW,0],[bodyW,0],[0,bodyL],[0,-bodyL]])body.push([px,pz,ground(x+cos*px+sin*pz,z-sin*px+cos*pz)-underside]);
+ for(let it=0;it<3;it++){let pen=false,S=[0,0,0,0,0,0,0,0,0,0];const add=(px,pz,h,wt)=>{S[0]+=wt;S[1]+=wt*px;S[2]+=wt*pz;S[3]+=wt*px*px;S[4]+=wt*px*pz;S[5]+=wt*pz*pz;S[6]+=wt*h;S[7]+=wt*px*h;S[8]+=wt*pz*h};
+  for(const w of contacts)add(w.x,w.z,w.h,1);for(const [px,pz,gh] of body){const ph=height+across*px+along*pz;if(gh>ph+.01){pen=true;add(px,pz,gh,4)}else add(px,pz,ph,.5)}
+  if(!pen)break;const a11=S[0],a12=S[1],a13=S[2],a22=S[3],a23=S[4],a33=S[5],det=a11*(a22*a33-a23*a23)-a12*(a12*a33-a23*a13)+a13*(a12*a23-a22*a13);if(Math.abs(det)<1e-9)break;
+  height=(S[6]*(a22*a33-a23*a23)-a12*(S[7]*a33-a23*S[8])+a13*(S[7]*a23-a22*S[8]))/det;across=(a11*(S[7]*a33-a23*S[8])-S[6]*(a12*a33-a23*a13)+a13*(a12*S[8]-S[7]*a13))/det;along=(a11*(a22*S[8]-S[7]*a23)-a12*(a12*S[8]-S[7]*a13)+S[6]*(a12*a23-a22*a13))/det}
+ const rawRoll=Math.atan(across);
+ return {height,pitch:clamp(-Math.atan(along),-.55,.55),
   rawRoll,roll:clamp(rawRoll,-.43,.43)};
 }
 // Use a tyre-sized footprint, rather than a single terrain vertex.  This removes the
@@ -2640,6 +2650,8 @@ function constrainPose(dt,target,allowCompliance=false){
  const compliance=allowCompliance&&lower<=target+.04&&Math.abs(pos.y-goal)<=.16?smooth(3,10,Math.abs(speed)):0;
  const zeta=lerp(1,.78,compliance);
  [pos.y,vy]=chassisDamp(pos.y,vy,goal,12,zeta,dt);
+ // V78: the spring may smooth bumps but never lets the chassis lag into the ground on steep climbs and crests.
+ if(pos.y<goal-.06){pos.y=goal-.06;if(vy<0)vy=0;}
 }
 // V71: Filtered vehicle acceleration
 let tyreLoadAx=0;
