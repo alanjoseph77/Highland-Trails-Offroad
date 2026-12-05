@@ -302,10 +302,16 @@ function bumperShell(direction,sections,material){
   loft(rings,material);
 }
 bumperShell(1,[[.686,2.23],[.666,2.42],[.709,2.517],[.839,2.522],[.935,2.475],[.973,2.334]],paint);
+// Ridge X4 accessory visibility anchors (identity transforms, stock visible by default).
+const ridgeStock={front:new THREE.Group(),rear:new THREE.Group(),spare:new THREE.Group()};
+for(const [key,g] of Object.entries(ridgeStock)){g.name='RidgeStock_'+key;car.add(g)}
+let ridgeStart=car.children.length;
+const ridgeCapture=key=>{for(const o of car.children.slice(ridgeStart))ridgeStock[key].add(o)};
 bumperShell(1,[[.563,2.224],[.542,2.405],[.573,2.473],[.666,2.518],[.713,2.513],[.677,2.224]],bumper);
 fascia(2.514,.911,.101,.023,.711,gap);
 fascia(2.492,.704,.037,.034,.605,satin);
 for(const y of [.680,.711,.741])box(0,y,2.530,.838,.009,.013,blackChrome);
+ridgeCapture("front");
 fascia(2.452,.988,.270,.043,1.082,blackChrome);
 fascia(2.475,.934,.224,.017,1.082,gap);
 for(let i=0;i<17;i++){
@@ -315,8 +321,10 @@ for(let i=0;i<17;i++){
     cushion(x,y,2.488,.039,.021,.015,.006,blackChrome);
   }
 }
+ridgeStart=car.children.length;
 fascia(2.523,.303,.088,.014,.828,gap);
 fascia(2.535,.266,.061,.009,.828,plate);
+ridgeCapture("front");
 for(const s of [-1,1]){
   const x=s*.698;
   const head=cushion(x,1.139,2.435,.317,.139,.071,.023,gap,car,0,-s*.16);
@@ -331,8 +339,8 @@ for(const s of [-1,1]){
   }
   cushion(s*.092,-.036,.040,.04,.011,.012,.004,amber,lamp);
   cushion(0,0,.056,.302,.131,.013,.022,lensCover,lamp);
-  cushion(s*.692,.762,2.474,.158,.098,.046,.029,gap,car,0,-s*.22);
-  cushion(s*.686,.765,2.505,.101,.013,.015,.006,lens,car,0,-s*.22);
+  cushion(s*.692,.762,2.474,.158,.098,.046,.029,gap,ridgeStock.front,0,-s*.22);
+  cushion(s*.686,.765,2.505,.101,.013,.015,.006,lens,ridgeStock.front,0,-s*.22);
 
   // V78 tall smoked LED tail cluster with a light-pipe outline
   const rearLamp=new THREE.Group();car.add(rearLamp);
@@ -345,11 +353,13 @@ for(const s of [-1,1]){
   cushion(0,.02,.045,.04,.12,.01,.008,lens,rearLamp);
   cushion(0,-.182,.046,.13,.034,.01,.008,red,rearLamp);
   cushion(0,0,.058,.165,.445,.008,.03,lensCover,rearLamp);
-  cushion(s*.676,.738,-2.466,.155,.021,.012,.008,red);
+  cushion(s*.676,.738,-2.466,.155,.021,.012,.008,red,ridgeStock.rear);
 }
+ridgeStart=car.children.length;
 bumperShell(-1,[[.60,2.20],[.585,2.40],[.60,2.458],[.835,2.462],[.862,2.405],[.872,2.28]],paint);
 bumperShell(-1,[[.50,2.20],[.488,2.36],[.515,2.425],[.575,2.438],[.598,2.425],[.598,2.22]],bumper);
 fascia(-2.452,.902,.034,.02,.585,satin);
+ridgeCapture("rear");
 rod([.63,.530,-2.31],[.63,.530,-2.479],.034,satin,car,22);
 rod([.63,.530,-2.479],[.63,.530,-2.483],.025,gap,car,22);
 rod([-.17,1.535,-2.171],[.40,1.555,-2.176],.009,dark);
@@ -504,18 +514,21 @@ const rearLogo=mesh(new THREE.PlaneGeometry(.354,.068),badge);rearLogo.position.
   // grab handle on the opening edge
   cushion(.54,1.08,-2.418,.035,.16,.03,.012,blackChrome);
   // hard square spare-wheel cover with a smoked window
+  ridgeStart=car.children.length;
   cushion(.06,1.11,-2.43,.52,.52,.06,.05,blackChrome);
   cushion(.06,1.11,-2.50,.58,.58,.16,.09,paint);
   cushion(.06,1.11,-2.552,.545,.545,.06,.08,satin);
   cushion(.06,1.11,-2.588,.525,.525,.02,.075,paint);
   cushion(.06,1.13,-2.598,.32,.34,.012,.045,smoke);
   const em=mesh(new THREE.PlaneGeometry(.12,.06),(()=>{const c=document.createElement('canvas');c.width=128;c.height=64;const g=c.getContext('2d');g.fillStyle='#e8ecef';g.font='bold 44px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('HT',64,32);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false})})());em.position.set(.06,1.22,-2.606);em.rotation.y=Math.PI;
+  ridgeCapture("spare");
   // model badge low on the tailgate
   rearLogo.scale.setScalar(.45);rearLogo.position.set(-.40,.93,-2.407);
   // third brake lamp in the roof spoiler
   cushion(0,2.08,-2.07,.80,.04,.10,.02,dark);
   cushion(0,2.062,-2.122,.42,.018,.014,.006,red);
   // number plate in a black recess on the bumper
+  ridgeStart=car.children.length;
   cushion(0,.70,-2.466,.33,.17,.012,.01,blackChrome);
   const pc=document.createElement('canvas');pc.width=256;pc.height=128;const px=pc.getContext('2d');
   px.fillStyle='#ecebe2';px.fillRect(0,0,256,128);px.strokeStyle='#1b1d1e';px.lineWidth=6;px.strokeRect(5,5,246,118);
@@ -529,6 +542,7 @@ const rearLogo=mesh(new THREE.PlaneGeometry(.354,.068),badge);rearLogo.position.
   // ribbed step pad
   const pad=cushion(0,.866,-2.355,.86,.014,.19,.006,satin);pad.rotation.x=-.14;
   for(let i=0;i<9;i++){const r=box(0,.875-i*.0035,-2.285-i*.0165,.82,.006,.007,blackChrome);r.rotation.x=-.14}
+  ridgeCapture("rear");
   // exhaust tip under the right side
   rod([-.52,.47,-2.30],[-.52,.47,-2.52],.034,satin,car,18);rod([-.52,.47,-2.519],[-.52,.47,-2.523],.026,gap,car,18);
 }
@@ -549,6 +563,7 @@ const rearLogo=mesh(new THREE.PlaneGeometry(.354,.068),badge);rearLogo.position.
     if (wheelAssemblies.length !== 4) throw Error('Expected four road wheels');
     const radius = wheelY * car.scale.y;
     root.userData.upholstery = [leather, seatInsert];
+    root.userData.ridgeStock = ridgeStock;
     return {
       root, wheelAssemblies, paint, rubber, steeringWheel: wheelGroup,
       eye: new THREE.Vector3(-0.433 * car.scale.x, 1.663 * car.scale.y, -.203 * car.scale.z),
