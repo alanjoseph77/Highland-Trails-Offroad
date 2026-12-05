@@ -564,6 +564,8 @@ const rearLogo=mesh(new THREE.PlaneGeometry(.354,.068),badge);rearLogo.position.
   create() {
     const roadWheels = [];
     const car = new THREE.Group();
+const offroadStock={car};for(const key of ['front','rear','spare','sliders','flares']){const g=new THREE.Group();g.name='Stock_'+key;car.add(g);offroadStock[key]=g}
+function captureStock(key,fn){const count=car.children.length;fn();for(const o of car.children.slice(count))offroadStock[key].add(o)}
 
 const mat=(color,roughness=.55,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const paint = new THREE.MeshPhysicalMaterial({color:0xd3bb99,metalness:.57,roughness:.24,clearcoat:1,clearcoatRoughness:.145});
@@ -810,8 +812,8 @@ for(const s of [-1,1]){
   };
   poly([frontPost(.933,.03),frontPost(1,0),frontPost(1,.96),frontPost(.933,.945)],dark);
   box(s*.835,.522,-.233,.177,.145,2.12,dark);
-  box(s*.991,.462,.011,.091,.082,1.77,dark);
-  box(s*1.043,.475,.011,.016,.026,1.68,rim);
+  box(s*.991,.462,.011,.091,.082,1.77,dark,offroadStock.sliders);
+  box(s*1.043,.475,.011,.016,.026,1.68,rim,offroadStock.sliders);
   rod([s*.858,1.431,.748],[s*1.012,1.476,.77],.025,dark,front);
   cushion(s*1.073,1.503,.796,.210,.103,.164,.044,paint,front,0,-s*.15);
   cushion(s*1.075,1.503,.736,.205,.098,.061,.042,dark,front,0,-s*.15);
@@ -831,7 +833,7 @@ for(const s of [-1,1]){
                   [s*1.023,wheelY+.598*a,z+.598*Math.cos(t)],
                   [s*.974,wheelY+.622*a,z+.622*Math.cos(t)]]);
     }
-    loft(rings,dark);
+    captureStock("flares",()=>loft(rings,dark));
     const liner=rings.map((r,i)=>{
       const t=Math.PI*i/(rings.length-1), rise=archHeight(Math.abs(Math.cos(t)));
       const [x,y,zz]=r[0];
@@ -900,11 +902,13 @@ function bumperShell(direction,sections,material){
   }
   loft(rings,material);
 }
+captureStock("front",()=>{
 bumperShell(1,[[.686,2.23],[.666,2.43],[.709,2.521],[.849,2.528],[.969,2.480],[1.034,2.334]],bumper);
 bumperShell(1,[[.563,2.224],[.542,2.405],[.573,2.473],[.666,2.518],[.713,2.513],[.677,2.224]],bumper);
 fascia(2.514,.911,.101,.023,.711,gap);
 fascia(2.492,.704,.037,.034,.605,satin);
 for(const y of [.680,.711,.741])box(0,y,2.530,.838,.009,.013,blackChrome);
+});
 fascia(2.452,1.054,.256,.043,1.151,satin);
 fascia(2.475,.994,.212,.017,1.151,gap);
 for(let i=0;i<=18;i++)box((i-9)*.053,1.151,2.489,.006,.204,.010,blackChrome);
@@ -922,8 +926,8 @@ for(const s of [-1,1]){
     cushion(dx,-.012,.055,.023,.021,.010,.005,lens,lamp);
   }
   cushion(0,0,.063,.315,.142,.013,.022,lensCover,lamp);
-  cushion(s*.696,.846,2.485,.202,.139,.042,.031,gap,car,0,-s*.22);
-  cushion(s*.683,.833,2.509,.074,.037,.015,.008,lens,car,0,-s*.22);
+  cushion(s*.696,.846,2.485,.202,.139,.042,.031,gap,offroadStock.front,0,-s*.22);
+  cushion(s*.683,.833,2.509,.074,.037,.015,.008,lens,offroadStock.front,0,-s*.22);
 
   // V78 LC250-style tall corner lamp
   const rearLamp=new THREE.Group();car.add(rearLamp);
@@ -944,9 +948,9 @@ for(let i=0;i<=40;i++){
     [x,.57+lift,-back],[x,.816+lift,-back],[x,.854+lift,-back+.036],
     [x,.854+lift,-front]]);
 }
-loft(rearBumper,bumper);
+captureStock("rear",()=>loft(rearBumper,bumper));
 for(const side of [-1,1])
-  cushion(side*.65,.72,-2.507,.15,.024,.012,.006,red);
+  cushion(side*.65,.72,-2.507,.15,.024,.012,.006,red,offroadStock.rear);
 rod([-.17,1.535,-2.171],[.40,1.555,-2.176],.009,dark);
 for(const x of [-.40,.34]){
   rod([x-.12,1.392,1.088],[x,1.489,.984],.0065,dark);
@@ -961,6 +965,7 @@ function guardPath(){
   path.add(new THREE.CatmullRomCurve3(points,false,'centripetal'));
   return path;
 }
+captureStock("front",()=>{
 mesh(new THREE.TubeGeometry(guardPath(),76,.035,12,false),rail);
 cushion(0,.779,2.573,.655,.111,.098,.029,rail);
 cushion(0,.774,2.631,.280,.067,.025,.022,winchMetal);
@@ -978,8 +983,9 @@ for(const x of [-.37,.37]){
 strap([[.37,.513,2.560],[.313,.452,2.594],[.338,.374,2.575]],.008,safetyRed);
 cushion(0,.589,2.465,.883,.049,.282,.022,winchMetal,car,-.19);
 for(const x of [-.343,-.17,.17,.343])cushion(x,.589,2.563,.036,.011,.020,.005,rim,car,-.19);
+});
 
-const gear=new THREE.Group();car.add(gear);
+const gear=new THREE.Group();car.add(gear);offroadStock.rack=gear;
 const powdercoat=mat(0x282b29,.58,.33), cargo=mat(0x343a32,.86), webbing=mat(0x1d211e,.93);
 const traction=mat(0xc74e20,.66), canoePaint=new THREE.MeshPhysicalMaterial({color:0xc79b63,metalness:.08,roughness:.36,clearcoat:.53});
 for(const s of [-1,1]){
@@ -1187,6 +1193,7 @@ const rearLogo=mesh(new THREE.PlaneGeometry(.354,.068),badge);rearLogo.position.
   // roof spoiler third brake lamp
   cushion(0,2.08,-2.07,.86,.04,.10,.02,dark);
   cushion(0,2.062,-2.122,.46,.018,.014,.006,red);
+  captureStock("rear",()=>{
   // ribbed step pad on the bumper top
   cushion(0,.858,-2.431,.92,.012,.068,.006,satin);
   for(let i=-6;i<=6;i++)box(i*.069,.867,-2.431,.012,.006,.058,blackChrome);
@@ -1196,8 +1203,9 @@ const rearLogo=mesh(new THREE.PlaneGeometry(.354,.068),badge);rearLogo.position.
   guard.rotation.x=-.74;
   box(0,.505,-2.488,.095,.082,.13,dark);
   box(0,.505,-2.555,.061,.053,.006,gap);
+  });
   // spare tyre slung under the floor
-  const spare=mesh(new THREE.CylinderGeometry(.36,.36,.26,28),mat(0x141414,.95));spare.position.set(0,.48,-2.05);
+  const spare=mesh(new THREE.CylinderGeometry(.36,.36,.26,28),mat(0x141414,.95),offroadStock.spare);spare.position.set(0,.48,-2.05);
   // exhaust tip
   rod([-.55,.46,-2.25],[-.55,.46,-2.47],.032,satin,car,18);rod([-.55,.46,-2.469],[-.55,.46,-2.473],.024,gap,car,18);
 }
@@ -1222,6 +1230,7 @@ for(const s of [-1,1]){
     if (wheelAssemblies.length !== 4) throw Error('Expected four road wheels');
     const radius = wheelY * car.scale.y;
     root.userData.upholstery = [leather, seatInsert];
+    root.userData.offroadStock=offroadStock;
     return {
       root, wheelAssemblies, paint, rubber, steeringWheel: wheelGroup,
       eye: new THREE.Vector3(-0.433 * car.scale.x, 1.663 * car.scale.y, -.203 * car.scale.z),
