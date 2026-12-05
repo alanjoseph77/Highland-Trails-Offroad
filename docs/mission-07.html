@@ -3672,7 +3672,59 @@ function buildRearBumper(THREE, HW = .93, rz = -2.225) {
   return { group: g };
 }
 
-return {createMudTerrainWheel,RIMS,buildWheel,buildFrontBumper,buildRoofRack,buildSnorkel,buildFenderFlares,buildKickoutSliders,buildFlatSliders,buildSoftTop,buildHardTop,buildSpareCarrier,buildRearBumper,bevelBox};})();
+// Part 9 \u2014 Underbody skid plates (sheet): aluminium 5052, 6 mm, three overlapping plates covering the engine/oil pan,
+// transmission and transfer case, 16.2 kg set. Bent-up side flanges, angled front lip, vent slots, countersunk bolts,
+// hung from the frame rails on cross-member brackets. Jeep model coordinates (metres, forward +z):
+// frame rails x \u00b10.42 (bottom y \u2248 0.36), axles at z \u00b11.505, front diff bottom y \u2248 0.29.
+function buildSkidPlates(THREE) {
+  const g = new THREE.Group(); g.name = 'SkidPlates';
+  const alu = new THREE.MeshStandardMaterial({ color: 0x9ea4a8, roughness: .42, metalness: .85 });
+  const alu2 = new THREE.MeshStandardMaterial({ color: 0x80868b, roughness: .5, metalness: .8 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x151719, roughness: .7, metalness: .3 });
+  const bolt = new THREE.MeshStandardMaterial({ color: 0x2a2d30, roughness: .4, metalness: .8 });
+  const part = (name, ex) => { const p = new THREE.Group(); p.name = name; p.userData.explode = new THREE.Vector3(...ex); g.add(p); return p };
+  const add = (p, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; p.add(m); return m };
+  const T = .006, Y = .335, HW = .4;                                    // 6 mm plate, plate bottom height, half width at the flat
+  // cross-section in (x,y): flat belly + bent-up side flanges, extruded along z
+  const section = (w, up = .07) => { const s = new THREE.Shape(), a = w, b = w + .05;
+    s.moveTo(-b, up); s.lineTo(-a, 0); s.lineTo(a, 0); s.lineTo(b, up); s.lineTo(b - T * 1.4, up); s.lineTo(a - T * .4, T); s.lineTo(-a + T * .4, T); s.lineTo(-b + T * 1.4, up); s.closePath(); return s };
+  const plate = (p, z0, z1, w, lipFront) => {
+    const geo = new THREE.ExtrudeGeometry(section(w), { depth: z1 - z0, bevelEnabled: false }); const m = add(p, geo, alu, 0, Y, z0);
+    if (lipFront) { const lip = add(p, new THREE.BoxGeometry(w * 2 + .02, T, .22), alu, 0, Y + .05, z1 + .1); lip.rotation.x = -.5 }   // ramps up toward the bumper
+    // vent slots (dark recesses on the belly)
+    const slots = new THREE.InstancedMesh(new THREE.BoxGeometry(.13, .002, .026), dark, 24), m4 = new THREE.Matrix4(); let n = 0;
+    for (let z = z0 + .1; z < z1 - .08 && n < 24; z += .075) for (const x of [-.16, 0, .16]) if (n < 24) slots.setMatrixAt(n++, m4.makeTranslation(x, Y - .0012, z));
+    slots.count = n; p.add(slots);
+    // countersunk bolts along both sides and the ends
+    const bolts = new THREE.InstancedMesh(new THREE.CylinderGeometry(.011, .008, .004, 10), bolt, 16); n = 0;
+    for (const z of [z0 + .04, (z0 + z1) / 2, z1 - .04]) for (const x of [-w + .03, w - .03]) bolts.setMatrixAt(n++, m4.makeTranslation(x, Y - .002, z));
+    for (const x of [-.2, .2]) for (const z of [z0 + .04, z1 - .04]) bolts.setMatrixAt(n++, m4.makeTranslation(x, Y - .002, z));
+    bolts.count = n; p.add(bolts);
+    // stiffening ribs pressed lengthwise
+    for (const x of [-.27, .27]) add(p, new THREE.BoxGeometry(.012, .006, z1 - z0 - .12), alu2, x, Y - .003, (z0 + z1) / 2);
+  };
+  // \u2460 Engine / oil-pan plate: front axle area back past the engine, lip up to the bumper
+  const eng = part('Engine skid plate', [0, -.12, .25]); plate(eng, .55, 1.25, HW, true);
+  // \u2461 Transmission plate, overlapping the engine plate by 30 mm
+  const tr = part('Transmission skid plate', [0, -.18, 0]); plate(tr, -.08, .58, HW - .02, false); tr.position.y = -.004;
+  // \u2462 Transfer-case plate with a rear kick-up so it slides off rocks in reverse
+  const tc = part('Transfer-case skid plate', [0, -.12, -.25]); plate(tc, -.7, -.05, HW - .04, false); tc.position.y = -.008;
+  { const k = add(tc, new THREE.BoxGeometry((HW - .04) * 2 + .02, T, .14), alu, 0, Y + .025, -.76); k.rotation.x = .45 }
+  // Cross-member brackets hanging the plates from the frame rails
+  const br = part('Frame brackets', [0, .12, 0]);
+  for (const z of [1.15, .55, -.05, -.65]) {
+    add(br, new THREE.BoxGeometry(.9, .03, .05), dark, 0, Y + .045, z);
+    for (const k of [-1, 1]) { add(br, new THREE.BoxGeometry(.05, .06, .06), dark, k * .42, Y + .075, z); add(br, new THREE.CylinderGeometry(.01, .01, .012, 6), bolt, k * .42, Y + .108, z) }
+  }
+  for (const p of g.children) p.userData.home = p.position.clone();
+  return {
+    group: g,
+    explode(t) { for (const p of g.children) p.position.copy(p.userData.home).addScaledVector(p.userData.explode, t * 1.6) },
+    spec: [['Material', 'Aluminium 5052'], ['Thickness', '6 mm'], ['Coverage', 'Engine, transmission, transfer case'], ['Plates', '3, overlapping'], ['Mounting', 'Frame cross-member brackets'], ['Weight (set)', '16.2 kg']]
+  };
+}
+
+return {createMudTerrainWheel,RIMS,buildWheel,buildFrontBumper,buildRoofRack,buildSnorkel,buildFenderFlares,buildKickoutSliders,buildFlatSliders,buildSoftTop,buildHardTop,buildSpareCarrier,buildRearBumper,buildSkidPlates,bevelBox};})();
 const JP={stock:{bumper:[],flares:[],rails:[],spare:[]}};
 {
   const wipers=[];originalModel.traverse(o=>{if(o.userData?.htWiper)wipers.push(o);if(mobile&&o.isMesh){o.castShadow=false;o.receiveShadow=false;}});
@@ -11810,7 +11862,7 @@ const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanv
 const platform=new THREE.Mesh(new THREE.CylinderGeometry(4.7,4.8,.16,96),new THREE.MeshStandardMaterial({color:0x242a2d,metalness:.35,roughness:.6}));platform.position.y=.03;showroom.add(platform);
 const rim=new THREE.Mesh(new THREE.TorusGeometry(4.55,.025,8,96),new THREE.MeshBasicMaterial({color:0xc4a675}));rim.rotation.x=-Math.PI/2;rim.position.y=.12;showroom.add(rim);
 let garageOpen=true,garageAngle=.8,garageElev=.32,garageZoom=1,garageManual=0;
-const stockCustom=()=>({paint:null,seat:null,tyre:0,power:0,light:false,rack:false,gear:0,lift:0,size:0,armor:false,snorkel:false,top:0,topPaint:0,rims:0,flares:0,sliders:0,spare:0});var custom=vehicleNames.map(stockCustom);try{const saved=JSON.parse(localStorage.getItem('ht-workshop-v24'));if(Array.isArray(saved))custom=custom.map((v,i)=>({...v,...saved[i]}));}catch(e){};
+const stockCustom=()=>({paint:null,seat:null,tyre:0,power:0,light:false,rack:false,gear:0,lift:0,size:0,armor:false,snorkel:false,skids:false,top:0,topPaint:0,rims:0,flares:0,sliders:0,spare:0});var custom=vehicleNames.map(stockCustom);try{const saved=JSON.parse(localStorage.getItem('ht-workshop-v24'));if(Array.isArray(saved))custom=custom.map((v,i)=>({...v,...saved[i]}));}catch(e){};
 function customGrip(mud,depth){let t=custom[vehicleIndex].tyre;return t===1?(mud>.1||depth>.03?1.26:.92):t===2?(mud>.1||depth>.03?.68:1.08):1;}
 const paintCache=vehicleNames.map(()=>null),accessory=new THREE.Group();body.add(accessory);const rubberCache=new WeakMap();
 /* V88 workshop parts (Jeep Rubicon first): every part changes the physics, not only the look. */
@@ -11819,7 +11871,7 @@ var MOD={lift:[0,.064,.102],size:[1,1.061,1.121],gear:[1,1.19,1.25],travel:[0,.0
 function modSummary(){const c=custom[0],L=MOD.lift[c.lift||0],k=MOD.size[c.size||0];return {clear:Math.round(27+(L+.419*(k-1))*100),wade:c.snorkel?150:76,torque:Math.round(MOD.gear[c.gear||0]/k*100)}}
 function applyMods(){const c=custom[vehicleIndex];if(vehicleIndex!==0||activeGuest){modL=0;modClear=0;modDrive=1;modTop=1;modGrip=1;modTip=0;modArmor=false;modIntake=9;modTyreK=1;modTravelDown=.29;modTravelUp=.16;return}
  const L=MOD.lift[c.lift||0],k=MOD.size[c.size||0],g=MOD.gear[c.gear||0];modL=L;modTyreK=k;R=.419*k;CH=.65+L+(R-.419);WHEEL_Y=R-CH;originalModel.position.y=-.65;
- modClear=L+(R-.419);modDrive=g/k*(1+.03*(c.lvE||0));modTop=Math.min(1,k/g*1.02)*(1+.015*(c.lvG||0));modGrip=1+(k-1)*.55;modTip=L*1.15+(k-1)*.35;modArmor=!!c.armor;modIntake=c.snorkel?1.5:.76;
+ modClear=L+(R-.419);modDrive=g/k*(1+.03*(c.lvE||0));modTop=Math.min(1,k/g*1.02)*(1+.015*(c.lvG||0));modGrip=1+(k-1)*.55;modTip=L*1.15+(k-1)*.35;modArmor=!!c.armor||!!c.skids;modIntake=c.snorkel?1.5:.76;
  modTravelDown=.29+MOD.travel[c.lift||0];modTravelUp=.16+MOD.travel[c.lift||0]*.5;
  driveProfile.mass=2250+(c.armor?105:0)+(c.size||0)*22+(c.snorkel?6:0);driveProfile.r=R;driveProfile.ch=CH;
  for(const w of wheels)w.spin.scale.setScalar(k)}
@@ -11832,12 +11884,12 @@ function addModParts(c,part){if(vehicleIndex!==0)return;const hw=Math.max(...whe
 let JPP=null;window.__jpp=()=>JPP;
 const JP_RIMS=['stock','ht','m6','bl','bz','mesh','steel','split'],JP_TOP=[null,[0x1d1f21,0x1b1c1d],[0xe8e9e6,0xcfccc4],[0x6b6f73,0x55585b],[0xb18a54,0x9c8662],[0x526447,0x4a5638],[0xa61920,0x5e1a1c]];
 function jeepPartsApply(c){if(typeof HTParts==='undefined')return;const on=vehicleIndex===0&&!activeGuest,T=THREE,P=HTParts;
- if(!JPP){JPP={fb:P.buildFrontBumper(T),rb:P.buildRearBumper(T,.93,-2.225),rk:P.buildRoofRack(T),sn:P.buildSnorkel(T),ff:P.buildFenderFlares(T),s1:P.buildKickoutSliders(T),s2:P.buildFlatSliders(T),st:P.buildSoftTop(T),ht:P.buildHardTop(T)};
+ if(!JPP){JPP={fb:P.buildFrontBumper(T),rb:P.buildRearBumper(T,.93,-2.225),rk:P.buildRoofRack(T),sn:P.buildSnorkel(T),ff:P.buildFenderFlares(T),s1:P.buildKickoutSliders(T),s2:P.buildFlatSliders(T),st:P.buildSoftTop(T),ht:P.buildHardTop(T),sk:P.buildSkidPlates(T)};
   for(const k in JPP){const g=JPP[k].group;g.traverse(o=>{if(o.isMesh&&mobile){o.castShadow=false;o.receiveShadow=false}});const skip=new Set();g.traverse(o=>{if(o!==g&&!o.visible)skip.add(o)});mergeStaticGroup(g,skip);g.visible=false;originalModel.add(g)}  /* V91: each part merged into a few meshes per material */
   JPP.wheels=[];JPP.wkey='';JPP.sc=null;JPP.skey='';JPP.stPaint=JPP.st.paint.color.getHex()}
  const armor=!!c.armor,spare=on&&armor&&c.spare===1;
  JPP.fb.group.visible=on&&armor;JPP.rb.group.visible=on&&armor;JPP.rk.group.visible=on&&!!c.rack;JPP.sn.group.visible=on&&!!c.snorkel;JPP.ff.group.visible=on&&c.flares===1;
- JPP.s1.group.visible=on&&c.sliders===1;JPP.s2.group.visible=on&&c.sliders===2;JPP.st.group.visible=on&&c.top===1;JPP.ht.group.visible=on&&c.top===2;
+ JPP.s1.group.visible=on&&c.sliders===1;JPP.s2.group.visible=on&&c.sliders===2;JPP.sk.group.visible=on&&!!c.skids;JPP.st.group.visible=on&&c.top===1;JPP.ht.group.visible=on&&c.top===2;
  const tp=JP_TOP[c.topPaint||0];JPP.ht.paint.color.setHex(tp?tp[0]:(c.paint??0x1565a8));JPP.st.paint.color.setHex(tp?tp[1]:JPP.stPaint);
  for(const m of JP.stock.bumper)m.visible=!(on&&armor);for(const m of JP.stock.flares)m.visible=!(on&&c.flares===1);for(const m of JP.stock.rails)m.visible=!(on&&c.sliders>0);for(const m of JP.stock.spare)m.visible=!spare;
  // wheels: custom rim and/or the mud-terrain tyre on all four road wheels
@@ -12772,6 +12824,7 @@ const WS_CATS=[
  {id:'armor',name:'Armour',ang:.6,el:.09,slots:[
   {id:'armor',name:'Bumpers',opts:[wo(false,'Stock bumpers',0,0),wo(true,'Steel bull bar + winch + rear',2,2400,{prot:30,weight:73},{note:'12,000 lb winch, D-rings'})]},
   {id:'sliders',name:'Rock sliders',opts:[wo(0,'Stock rock rails',0,0),wo(1,'Kick-out sliders \u00d860',2,1100,{prot:20,weight:21}),wo(2,'Flat step sliders 2"',2,1250,{prot:22,weight:26})]},
+  {id:'skids',name:'Skid plates',opts:[wo(false,'Stock skids',0,0),wo(true,'Aluminium skid plates 6 mm',2,1800,{prot:25,weight:16},{note:'Engine, gearbox, transfer case'})]},
   {id:'flares',name:'Fender flares',opts:[wo(0,'Stock flares',0,0),wo(1,'High-clearance flares',1,900,{prot:3,weight:-4},{note:'+50 mm, fits 37"'})]},
   {id:'spare',name:'Spare carrier',opts:[wo(0,'Tailgate mount',0,0),wo(1,'Swing-out carrier',2,1400,{weight:14},{req:['armor',true,'Needs steel bumpers']})]}]},
  {id:'util',name:'Utility',ang:.8,el:.16,slots:[
@@ -12858,7 +12911,7 @@ body.ws-open #hg .top,body.ws-open #hg .left,body.ws-open #hg .side,body.ws-open
  const fmt=n=>Math.round(n).toLocaleString('en-US'),esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const S={cat:WS_CATS[0],slot:WS_CATS[0].slots[0],sel:null,fitted:null};wsState=S;
  const slotOf=id=>WS_CATS.flatMap(c=>c.slots).find(s=>s.id===id);
- const cur=()=>custom[0],val=(c,id)=>id==='armor'||id==='rack'||id==='snorkel'||id==='light'?!!c[id]:(c[id]??(id==='paint'||id==='seat'?null:0));
+ const cur=()=>custom[0],val=(c,id)=>id==='skids'||id==='armor'||id==='rack'||id==='snorkel'||id==='light'?!!c[id]:(c[id]??(id==='paint'||id==='seat'?null:0));
  const same=(a,b)=>a===b||(a==null&&b==null);
  const isOwned=(s,v)=>same(v,s.opts[0].v)||wsOwned()[s.id+':'+v]||same(v,val(S.fitted,s.id));
  const statsOf=c=>{const r={...WS_BASE};for(const cat of WS_CATS)for(const s of cat.slots){if(!s.opts)continue;const op=s.opts.find(o=>same(o.v,val(c,s.id)));if(op)for(const k in op.fx)r[k]+=op.fx[k]}r.power=Math.round(r.power*(1+.03*(c.lvE||0)));r.top=Math.round(r.top*(1+.015*(c.lvG||0)));return r};
@@ -12889,7 +12942,7 @@ body.ws-open #hg .top,body.ws-open #hg .left,body.ws-open #hg .side,body.ws-open
  }
  function pickCat(id){S.cat=WS_CATS.find(c=>c.id===id)||WS_CATS[0];pickSlot(S.cat.slots[0].id,true)}
  function pickSlot(id,keepCam){S.slot=slotOf(id);if(S.cat.slots.indexOf(S.slot)<0)S.cat=WS_CATS.find(c=>c.slots.includes(S.slot));S.sel=S.slot.opts?val(S.fitted,id):undefined;revert();
-  garageAngle=S.cat.ang;garageElev=S.cat.el;render();$('wsCards').scrollTo({left:0})}
+  garageAngle=S.cat.ang;garageElev=id==='skids'?.03:S.cat.el;render();$('wsCards').scrollTo({left:0})}
  W.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.cat){pickCat(t.dataset.cat);return}if(t.dataset.slot){pickSlot(t.dataset.slot);return}
   if(t.dataset.lv){const L=WS_LEVELS.find(x=>x.id===t.dataset.lv),lv=S.fitted[L.id]||0,cost=Math.round(L.base*Math.pow(L.grow,lv)/50)*50;if(lv>=L.max||cost>career.cash)return;career.cash-=cost;saveCareer();S.fitted[L.id]=lv+1;Object.assign(cur(),S.fitted);applyCustom();bump();toast(L.name+' \u2192 level '+(lv+1));render();return}
