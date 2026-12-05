@@ -12752,9 +12752,9 @@ function hg3dBuild(){if(hg3.built||hg3.fail)return hg3.built;if(typeof buildGara
 function hg3dTick(){if(!hg3dBuild())return false;const W=innerWidth,H=innerHeight,a=W/H,land=a>1.05;
  const L=2*(driveProfile.halfLength||1.5)+1.9,k=L/5.6;hg3.G.scale.setScalar(k);hg3.G.position.set(-.65*k,.11-.237*k,0);
  hg3.P.rotation.y=garageAngle;car.rotation.set(0,garageAngle,0);
- garageElev=clamp(garageElev,.03,.2);const wsDock=document.body.classList.contains('ws-open')?document.querySelector('#htws .dock'):null,wsTop=wsDock?wsDock.getBoundingClientRect().top:0,wsAvail=Math.max(80,wsTop-56),kf=wsDock?clamp(wsAvail*.8/.5/W,.22,land?.62:.9):land?(H<450?.3:.33):.62,vw=L/kf,d=clamp(vw/(2*Math.tan(THREE.MathUtils.degToRad(showroomCam.fov/2))*a)*garageZoom,4,7.6*k/.85+8),az=.16;
+ garageElev=clamp(garageElev,.03,.2);const wsDock=document.body.classList.contains('ws-open')?document.querySelector('#htws .dock'):null,wsTop=wsDock?wsDock.getBoundingClientRect().top:0,wsTopY=land?56:104,wsAvail=Math.max(80,wsTop-wsTopY),kf=wsDock?clamp(wsAvail*.95/.46/W,.24,land?.62:.9):land?(H<450?.3:.33):.62,vw=L/kf,d=clamp(vw/(2*Math.tan(THREE.MathUtils.degToRad(showroomCam.fov/2))*a)*garageZoom,4,7.6*k/.85+8),az=.16;
  showroomCam.position.set(Math.sin(az)*d*Math.cos(garageElev),.9+Math.sin(garageElev)*d,Math.cos(az)*d*Math.cos(garageElev));showroomCam.lookAt(0,.95,0);showroomCam.updateProjectionMatrix();showroomCam.updateMatrixWorld();
- const wsO=document.body.classList.contains('ws-open'),tx=land?W*(wsO?.5:.55):W*.5,ty=wsO?56+wsAvail*.6:land?H*(H<450?.6:.58):H*.56,p=new THREE.Vector3(0,.15,0).project(showroomCam),px=(p.x+1)/2*W,py=(1-p.y)/2*H;
+ const wsO=document.body.classList.contains('ws-open'),tx=land?W*(wsO?.5:.55):W*.5,ty=wsO?wsTopY+wsAvail*.6:land?H*(H<450?.6:.58):H*.56,p=new THREE.Vector3(0,.15,0).project(showroomCam),px=(p.x+1)/2*W,py=(1-p.y)/2*H;
  showroomCam.setViewOffset(W,H,Math.round(px-tx),Math.round(py-ty),W,H);showroomCam.updateProjectionMatrix();hg.target=[tx,ty];hg.carPx=kf*W;return true}
 /* V90: card workshop (Jeep Rubicon) \u2014 categories, slot chips, part cards with tier/price/stat changes, live preview on the
    turntable, BUY/FIT with career credits, power-up levels. Drives the same custom[0] settings the physics already uses. */
@@ -12762,28 +12762,28 @@ const WS_PAINTS=[[null,'Hydro blue (stock)'],[0xa61920,'Firecracker red'],[0xe8e
 const WS_SEATS=[[null,'Stock black'],[0xb58b60,'Tan leather'],[0x79452b,'Cognac leather'],[0x70272c,'Burgundy'],[0xd8d0bf,'Ivory'],[0x62666b,'Grey']];
 const wo=(v,name,tier,price,fx={},extra={})=>({v,name,tier,price,fx,...extra});
 const WS_CATS=[
- {id:'engine',name:'Engine',ang:.35,el:.12,slots:[
+ {id:'engine',name:'Engine',ang:.65,el:.1,slots:[
   {id:'lv',name:'Power-ups',kind:'levels'},
   {id:'power',name:'ECU tune',opts:[wo(0,'Stock 3.6L V6',0,0),wo(1,'Stage 1 tune',1,1500,{power:42},{note:'+15% drive force'}),wo(2,'Stage 2 supercharger',3,4200,{power:85},{note:'+30% drive force'})]}]},
- {id:'drive',name:'Drive',ang:1.35,el:.06,slots:[
+ {id:'drive',name:'Drive',ang:1.0,el:.08,slots:[
   {id:'gear',name:'Axle gears',opts:[wo(0,'4.10 stock ratio',0,0),wo(1,'4.88 crawl ratio',2,1300,{crawl:19,top:-14}),wo(2,'5.13 deep crawl',3,1700,{crawl:25,top:-20})]}]},
- {id:'susp',name:'Suspension',ang:1.2,el:.05,slots:[
+ {id:'susp',name:'Suspension',ang:1.05,el:.06,slots:[
   {id:'lift',name:'Lift kit',opts:[wo(0,'Stock height',0,0),wo(1,'2" lift kit (50 mm)',1,1900,{clear:5,wade:5,stab:-4,weight:28},{note:'280/260 N/mm springs'}),wo(2,'4" long-travel kit',3,4600,{clear:10,wade:10,stab:-9,weight:45})]}]},
- {id:'wheels',name:'Wheels',ang:1.05,el:.05,slots:[
+ {id:'wheels',name:'Wheels',ang:.95,el:.06,slots:[
   {id:'size',name:'Tyre size',opts:[wo(0,'33" all-terrain',0,0),wo(1,'35" off-road',1,1200,{clear:3,trac:5,crawl:-6,weight:40}),wo(2,'37" crawler',2,2300,{clear:6,trac:9,crawl:-12,stab:-6,weight:80})]},
   {id:'tyre',name:'Tread',opts:[wo(0,'All-terrain',0,0),wo(1,'Mud-terrain M/T',1,500,{trac:8,top:-5},{note:'Your M/T tyre design'}),wo(2,'Road performance',1,500,{trac:-6,top:6})]},
   {id:'rims',name:'Rims',opts:[wo(0,'Stock alloy',0,0),wo(1,'Highland deep-dish beadlock',2,1350,{trac:3,weight:16}),wo(2,'Off-road 6-spoke 17\u00d78J',1,1000,{trac:1,weight:6}),wo(3,'Black beadlock',2,1200,{trac:3,weight:20}),wo(4,'Bronze beadlock',2,1300,{trac:3,weight:20}),wo(5,'Gunmetal mesh',1,1100,{weight:-4}),wo(6,'White steel modular',0,600,{prot:2,weight:18}),wo(7,'Satin split-spoke',1,1150,{weight:-2})]}]},
- {id:'armor',name:'Armour',ang:.25,el:.08,slots:[
+ {id:'armor',name:'Armour',ang:.6,el:.09,slots:[
   {id:'armor',name:'Bumpers',opts:[wo(false,'Stock bumpers',0,0),wo(true,'Steel bull bar + winch + rear',2,2400,{prot:30,weight:73},{note:'12,000 lb winch, D-rings'})]},
   {id:'sliders',name:'Rock sliders',opts:[wo(0,'Stock rock rails',0,0),wo(1,'Kick-out sliders \u00d860',2,1100,{prot:20,weight:21}),wo(2,'Flat step sliders 2"',2,1250,{prot:22,weight:26})]},
   {id:'flares',name:'Fender flares',opts:[wo(0,'Stock flares',0,0),wo(1,'High-clearance flares',1,900,{prot:3,weight:-4},{note:'+50 mm, fits 37"'})]},
   {id:'spare',name:'Spare carrier',opts:[wo(0,'Tailgate mount',0,0),wo(1,'Swing-out carrier',2,1400,{weight:14},{req:['armor',true,'Needs steel bumpers']})]}]},
- {id:'util',name:'Utility',ang:.75,el:.18,slots:[
+ {id:'util',name:'Utility',ang:.8,el:.16,slots:[
   {id:'top',name:'Body cover',opts:[wo(0,'Open top (stock)',0,0),wo(1,'Soft top \u00b7 canvas',1,1100,{prot:2,weight:30}),wo(2,'Hard top \u00b7 3-piece',2,2600,{prot:6,weight:68})]},
   {id:'rack',name:'Roof rack',opts:[wo(false,'Bare roof',0,0),wo(true,'Steel roof rack + LED',1,900,{weight:32},{note:'150 kg static load'})]},
   {id:'snorkel',name:'Snorkel',opts:[wo(false,'Stock intake',0,0),wo(true,'Raised-air snorkel',1,800,{wade:74,weight:6},{note:'\u00d890 mm, sealed'})]},
   {id:'light',name:'Light bar',opts:[wo(false,'No light bar',0,0),wo(true,'Auxiliary roof light bar',1,600,{weight:6})]}]},
- {id:'paint',name:'Paint',ang:.8,el:.12,slots:[
+ {id:'paint',name:'Paint',ang:.75,el:.1,slots:[
   {id:'paint',name:'Body colour',opts:WS_PAINTS.map(([c,n],i)=>wo(c,n,0,i?300:0,{},{color:c??0x1565a8}))},
   {id:'topPaint',name:'Top colour',opts:['Match body',...['Granite black','Bright white','Sting grey','Gobi sand','Sarge green','Firecracker red']].map((n,i)=>wo(i,n,0,i?400:0,{},{color:[null,0x1d1f21,0xe8e9e6,0x6b6f73,0xb18a54,0x526447,0xa61920][i],req:i?['top',t=>t>0,'Fit a soft or hard top first']:null}))},
   {id:'seat',name:'Seats',opts:WS_SEATS.map(([c,n],i)=>wo(c,n,0,i?250:0,{},{color:c??0x18191b}))}]}];
@@ -12796,7 +12796,7 @@ function wsSaveOwned(o){try{localStorage.setItem('ht-rock03-ws-owned',JSON.strin
 function installWorkshopUI(){
  if($('htws'))return;
  // one-time starter grant so new players can try the workshop; parts already fitted count as owned
- try{if(!localStorage.getItem('ht-rock03-ws-grant')){localStorage.setItem('ht-rock03-ws-grant','1');career.cash+=5000;saveCareer()}}catch(e){}
+ try{if(!localStorage.getItem('ht-rock03-ws-grant')){localStorage.setItem('ht-rock03-ws-grant','1');career.cash+=5000;saveCareer()}if(!localStorage.getItem('ht-rock03-ws-tester')){localStorage.setItem('ht-rock03-ws-tester','1');career.cash=Math.max(career.cash,50000);saveCareer()}}catch(e){}
  const svg=(d,s=24)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
  const IC={engine:'<path d="M4 9h3l2-2h5l2 2h2v3h2v4h-2v2h-4l-2 2H8l-2-2H4z"/><path d="M9 4h6M12 4v3"/>',drive:'<circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/><path d="M9 12h6M12 6v12"/>',susp:'<path d="M12 2v3M12 19v3M8 5h8M8 19h8"/><path d="M9 7l6 2-6 2 6 2-6 2 6 2"/>',wheels:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>',armor:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8 12l3 3 5-6"/>',util:'<path d="M3 15h4v4H3zM7 17h6"/><circle cx="15.5" cy="17" r="2.5"/><path d="M10 4l3 3-6 6-3-3z"/>',paint:'<path d="M4 20l4-1 10-10-3-3L5 16z"/><path d="M14 7l3 3"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5c0-1.5 6-1.5 6 .5s-6 1-6 3 6 2 6 .5"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',wrench:'<path d="M14.7 6.3a4 4 0 0 0 5 5L22 14l-8 8-2.6-2.4a4 4 0 0 0-5-5L4 12l8-8z" transform="scale(.86) translate(1.5 1.5)"/>',tick:'<path d="M5 12l5 5 9-10"/>',part:'<rect x="4" y="7" width="16" height="10" rx="2"/><path d="M8 7V5h8v2M8 12h8"/>'};
  const st=document.createElement('style');st.id='htwsCss';st.textContent=`
@@ -12837,7 +12837,7 @@ body.ws-open #hg .top,body.ws-open #hg .left,body.ws-open #hg .side,body.ws-open
 #htws .fitBtn svg{width:20px;height:20px}#htws .fitBtn:disabled{filter:grayscale(.8) brightness(.6);box-shadow:none}
 #htws .toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);padding:9px 16px;border-radius:12px;background:#101713f0;border:1.5px solid var(--gold);font-weight:700;font-size:14px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}#htws .toast.on{opacity:1}
 @media (orientation:landscape) and (max-height:500px){#htws .dock{padding-top:4px}#htws .cats button{width:68px;padding:4px 2px 3px;font-size:10px;border-radius:12px}#htws .cats svg{width:19px;height:19px}#htws .cats .dot{display:none}#htws .slots{margin-top:5px}#htws .slots button{padding:4px 10px;font-size:11.5px}
- #htws .cards{margin-top:5px}#htws .card{flex-basis:150px;padding:6px 8px;gap:1px}#htws .card .nm{padding-right:58px;min-height:30px}#htws .cats button{flex-direction:row;width:auto;padding:6px 10px;gap:5px}#htws .cats{padding-right:170px}#htws .act{position:absolute;right:max(10px,env(safe-area-inset-right));top:4px;margin:0}#htws .act .sel{display:none}#htws .dock{padding-top:4px}#htws .tick{top:auto;left:auto;bottom:8px;right:8px}#htws .card .ic{display:none}#htws .card .fx li:nth-child(n+3){display:none}#htws .stats{display:none}#htws .card .ic svg{width:26px;height:26px}#htws .card .nm{font-size:13.5px}#htws .fx{font-size:11px}#htws .pr{font-size:12.5px}#htws .btn{height:32px;font-size:12.5px}
+ #htws .cards{margin-top:5px}#htws .card{flex-basis:150px;padding:6px 8px;gap:1px}#htws .card .nm{padding-right:58px;min-height:30px}#htws .cats button{flex-direction:row;width:auto;padding:6px 10px;gap:5px}#htws .cats{padding-right:210px}#htws .act{position:absolute;right:max(10px,env(safe-area-inset-right));top:4px;margin:0}#htws .act .sel{display:none}#htws .dock{padding-top:4px}#htws .tick{top:auto;left:auto;bottom:8px;right:8px}#htws .card .ic{display:none}#htws .card .fx li:nth-child(n+3){display:none}#htws .stats{display:none}#htws .card .ic svg{width:26px;height:26px}#htws .card .nm{font-size:13.5px}#htws .fx{font-size:11px}#htws .pr{font-size:12.5px}#htws .btn{height:32px;font-size:12.5px}
  #htws .act{margin-top:5px}#htws .act .sel b{font-size:14px}#htws .act .sel small{display:none}#htws .fitBtn{height:38px;min-width:130px;font-size:15px}#htws .stats{width:190px;top:50px}#htws .st{grid-template-columns:62px 1fr 46px;font-size:10px;margin-top:2px}#htws .x{width:34px;height:34px}#htws .cash{font-size:14px;padding:4px 10px}}
 @media (orientation:portrait){#htws .stats{left:10px;right:10px;width:auto}}`;
  document.head.appendChild(st);
