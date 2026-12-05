@@ -264,7 +264,7 @@ const spawnAt=at(12),spawnW=toW(spawnAt.p.x,spawnAt.p.z);
 await progress(92,'Cliffside: ready');
 const lakeAt=(x,z)=>Math.abs(x+25)<220&&Math.abs(z-390)<137.5;
 return {
- id:'cliffside',
+ id:'cliffside',root,
  name:'Cliffside Expedition',
  side:SIDE,
  bounds:WB,
