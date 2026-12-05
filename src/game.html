@@ -8584,11 +8584,11 @@ function addModParts(c,part){if(vehicleIndex!==0)return;const hw=Math.max(...whe
  if(c.snorkel&&typeof HTParts==='undefined'){const sx=bb.max.x+.035,sz=zf-.5;part(.085,1.0,.085,sx,Y(1.37),sz,steel);part(.1,.12,.2,sx,Y(1.9),sz+.05,steel);part(.09,.09,.18,sx-.05,Y(.9),sz+.02,steel)}}
 /* V89: real workshop parts on the Jeep (from src/parts): bull bar + winch, rear bumper, roof rack, snorkel, flares,
    sliders, soft/hard top, spare carrier, mud-terrain tyre and rim designs. Built in the Jeep's own model coordinates. */
-let JPP=null;
+let JPP=null;window.__jpp=()=>JPP;
 const JP_RIMS=['stock','ht','m6','bl','bz','mesh','steel','split'],JP_TOP=[null,[0x1d1f21,0x1b1c1d],[0xe8e9e6,0xcfccc4],[0x6b6f73,0x55585b],[0xb18a54,0x9c8662],[0x526447,0x4a5638],[0xa61920,0x5e1a1c]];
 function jeepPartsApply(c){if(typeof HTParts==='undefined')return;const on=vehicleIndex===0&&!activeGuest,T=THREE,P=HTParts;
  if(!JPP){JPP={fb:P.buildFrontBumper(T),rb:P.buildRearBumper(T,.93,-2.225),rk:P.buildRoofRack(T),sn:P.buildSnorkel(T),ff:P.buildFenderFlares(T),s1:P.buildKickoutSliders(T),s2:P.buildFlatSliders(T),st:P.buildSoftTop(T),ht:P.buildHardTop(T)};
-  for(const k in JPP){const g=JPP[k].group;g.visible=false;g.traverse(o=>{if(o.isMesh&&mobile){o.castShadow=false;o.receiveShadow=false}});originalModel.add(g)}
+  for(const k in JPP){const g=JPP[k].group;g.traverse(o=>{if(o.isMesh&&mobile){o.castShadow=false;o.receiveShadow=false}});const skip=new Set();g.traverse(o=>{if(o!==g&&!o.visible)skip.add(o)});mergeStaticGroup(g,skip);g.visible=false;originalModel.add(g)}  /* V91: each part merged into a few meshes per material */
   JPP.wheels=[];JPP.wkey='';JPP.sc=null;JPP.skey='';JPP.stPaint=JPP.st.paint.color.getHex()}
  const armor=!!c.armor,spare=on&&armor&&c.spare===1;
  JPP.fb.group.visible=on&&armor;JPP.rb.group.visible=on&&armor;JPP.rk.group.visible=on&&!!c.rack;JPP.sn.group.visible=on&&!!c.snorkel;JPP.ff.group.visible=on&&c.flares===1;
@@ -8600,10 +8600,10 @@ function jeepPartsApply(c){if(typeof HTParts==='undefined')return;const on=vehic
  if(wk!==JPP.wkey){JPP.wkey=wk;for(const w of JPP.wheels){w.parent?.remove(w);w.traverse(o=>{o.geometry?.dispose()})}JPP.wheels.length=0;
   jeep.wheelAssemblies.forEach((w,i)=>{for(const ch of w.children)if(!ch.userData.jpCustom)ch.visible=!custom;if(!custom)return;
    const wh=P.buildWheel(T,{R:.419,rim:rim==='stock'?'m6':rim,tread,low:true});wh.userData.jpCustom=true;const sx=Math.sign(wheels[i].x)||1,d=new THREE.Vector3(sx,0,0).applyQuaternion(w.quaternion.clone().invert());if(d.x<0)wh.rotation.y=Math.PI;
-   if(mobile)wh.traverse(o=>{if(o.isMesh)o.receiveShadow=false});w.add(wh);JPP.wheels.push(wh)})}
+   if(mobile)wh.traverse(o=>{if(o.isMesh)o.receiveShadow=false});mergeStaticGroup(wh,new Set());w.add(wh);JPP.wheels.push(wh)})}
  // swing-out spare carrier with a matching spare wheel
  const sk=spare?(rim==='stock'?'m6':rim)+'|'+tread+'|'+(c.size||0):'';
- if(sk!==JPP.skey){JPP.skey=sk;if(JPP.sc){originalModel.remove(JPP.sc.group);JPP.sc=null}if(spare){JPP.sc=P.buildSpareCarrier(T,{rim:rim==='stock'?'m6':rim,tread,R:.419*[1,1.061,1.121][c.size||0]});if(mobile)JPP.sc.group.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});originalModel.add(JPP.sc.group)}}}
+ if(sk!==JPP.skey){JPP.skey=sk;if(JPP.sc){originalModel.remove(JPP.sc.group);JPP.sc=null}if(spare){JPP.sc=P.buildSpareCarrier(T,{rim:rim==='stock'?'m6':rim,tread,R:.419*[1,1.061,1.121][c.size||0]});if(mobile)JPP.sc.group.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});mergeStaticGroup(JPP.sc.group,new Set());originalModel.add(JPP.sc.group)}}}
 function applyCustom(){applyMods();let c=custom[vehicleIndex],model=vehicleIndex?activeGuest?.root:originalModel;if(!model)return;for(const m of model.userData.upholstery||[]){if(m.userData.stockColor===undefined)m.userData.stockColor=m.color.getHex();m.color.setHex(c.seat??m.userData.stockColor);}if(activeGuest?.paint){
   const m=activeGuest.paint;
   m.userData.stockColor??=m.color.getHex();

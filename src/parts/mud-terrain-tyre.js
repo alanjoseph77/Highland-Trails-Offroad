@@ -2,6 +2,7 @@
  * Units: metres. Root origin: hub center. Axle: local X. Positive X = outer face.
  * Uses an injected THREE namespace so it shares the existing game renderer.
  */
+const MT_LABELS=new Map(); // shared sidewall lettering textures (one per label + size)
 export function createMudTerrainWheel(THREE, options = {}) {
  const diameter=options.diameter??0.873, width=options.width??0.315, rimDiameter=options.rimDiameter??0.4318;
  if(![diameter,width,rimDiameter].every(Number.isFinite)||diameter<=rimDiameter||width<=0||rimDiameter<=0)throw new RangeError('Invalid tyre dimensions');
@@ -53,13 +54,13 @@ export function createMudTerrainWheel(THREE, options = {}) {
  const torus=(parent,r,t,y,m,n=segments)=>{const o=add(parent,new THREE.TorusGeometry(r,t,6,n),m,0,y,0);o.rotation.x=Math.PI/2;return o;};
  const sideY=r=>{for(let i=0;i<radial.length-1;i++){const [a,b]=radial[i],[c,d]=radial[i+1];if(r>=a&&r<=c)return b+(d-b)*(r-a)/(c-a);}return W*.75;};
  for(const s of [-1,1])for(const q of [.10,.14,.18,.76,.79]){const r=B+(C-B)*q;torus(tyre,r,R*.002,s*(sideY(r)+R*.0005),rubber);}
- function sideLettering(){const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;const ctx=canvas.getContext('2d');ctx.clearRect(0,0,1024,1024);
+ function sideLettering(){const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;const ctx=canvas.getContext('2d');const LS=options.lowDetail?.5:1;if(LS<1){canvas.width=canvas.height=512;ctx.scale(.5,.5)}ctx.clearRect(0,0,1024,1024);
   function arc(str,angle,r,reverse,size){ctx.font='900 '+size+'px Arial, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const ws=[...str].map(ch=>ctx.measureText(ch).width+2);let theta=angle-ws.reduce((a,b)=>a+b,0)/(2*r);[...str].forEach((ch,i)=>{theta+=ws[i]/(2*r);const t=reverse?Math.PI-theta:theta;ctx.save();ctx.translate(512+Math.cos(t)*r,512+Math.sin(t)*r);ctx.rotate(t+(reverse?-Math.PI/2:Math.PI/2));ctx.fillStyle='#a3a4a5';ctx.strokeStyle='#191919';ctx.lineWidth=1.8;ctx.strokeText(ch,0,0);ctx.fillText(ch,0,0);ctx.restore();theta+=ws[i]/(2*r);});}
   // Text sits halfway between the bead and shoulder, aligned with the wheel circumference.
   const textR=(B+(C-B)*.52)/R*512;arc('MUD-TERRAIN M/T',-Math.PI/2,textR,false,46);arc(options.label??'LT315/70R17',Math.PI/2,textR,true,42);
   const t=new THREE.CanvasTexture(canvas);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;}
  if(options.lettering!==false&&typeof document!=='undefined'){
-  labelMat.map=sideLettering();
+  const lk=(options.label??'LT315/70R17')+'|'+(options.lowDetail?512:1024);if(!MT_LABELS.has(lk))MT_LABELS.set(lk,sideLettering());labelMat.map=MT_LABELS.get(lk);
   for(const s of [1,-1]){const p=[],uv=[],idx=[],rings=12,steps=segments;for(let j=0;j<=rings;j++){const r=B+(C-B)*(.20+.53*j/rings);for(let i=0;i<=steps;i++){const a=i/steps*Math.PI*2,x=Math.cos(a)*r,z=Math.sin(a)*r;p.push(x,s*(sideY(r)+R*.0025),z);uv.push(.5-s*z/(2*R),.5-x/(2*R));}}for(let j=0;j<rings;j++)for(let i=0;i<steps;i++){let a=j*(steps+1)+i,b=a+steps+1;idx.push(a,b,a+1,b,b+1,a+1);}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();const o=add(tyre,geo,labelMat);o.castShadow=false;}
  }
  // Deep-dish rim: open barrel, stepped outer lip, six beveled spokes, center cap.
