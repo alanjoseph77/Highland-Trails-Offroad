@@ -96,6 +96,10 @@ export function attachKit(T,vehicle,kind,initial={}){
  for(const [k,os] of wheelCache)for(const o of os)o.visible=k===key;
  for(const list of original)for(const [o,v] of list)o.visible=v&&n.tyre==='stock';
  for(const [k,enabled] of [['front',n.front],['rear',n.rear],['spare',n.carrier],['sliders',n.slider!=='none'],['flares',n.flares],['rack',n.rack!=='none']])if(stock[k])stock[k].visible=visibility.get(stock[k])&&!enabled;
+ // Release inactive variants so browsing all options cannot permanently accumulate geometry.
+ const retired=[];for(const [k,o] of cache)if(!active.has(k)){retired.push(o);cache.delete(k)}
+ for(const [k,os] of wheelCache)if(k!==key){retired.push(...os);wheelCache.delete(k)}
+ const gs=new Set(),ms=new Set();for(const o of retired){o.traverse(m=>{if(m.geometry)gs.add(m.geometry);if(m.material)for(const mat of [].concat(m.material))ms.add(mat)});o.removeFromParent()}for(const g of gs)g.dispose();for(const m of ms)m.dispose();
  state=n;return {...state}}
  function dispose(){if(dead)return;dead=true;const gs=new Set(),ms=new Set();for(const o of [...cache.values(),...wheels,group]){o.traverse(m=>{if(m.geometry)gs.add(m.geometry);if(m.material)for(const mat of [].concat(m.material))ms.add(mat)});o.removeFromParent()}for(const g of gs)g.dispose();for(const m of ms)m.dispose();for(const [o,v] of visibility)o.visible=v;for(const list of original)for(const [o,v] of list)o.visible=v}
  try{update(initial)}catch(e){dispose();throw e}return {group,update,restore:()=>update(defaults),dispose,getState:()=>({...state})}
