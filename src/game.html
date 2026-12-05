@@ -8574,7 +8574,7 @@ var MOD={lift:[0,.064,.102],size:[1,1.061,1.121],gear:[1,1.19,1.25],travel:[0,.0
 function modSummary(){const c=custom[0],L=MOD.lift[c.lift||0],k=MOD.size[c.size||0];return {clear:Math.round(27+(L+.419*(k-1))*100),wade:c.snorkel?150:76,torque:Math.round(MOD.gear[c.gear||0]/k*100)}}
 function applyMods(){const c=custom[vehicleIndex];if(vehicleIndex!==0||activeGuest){modL=0;modClear=0;modDrive=1;modTop=1;modGrip=1;modTip=0;modArmor=false;modIntake=9;modTyreK=1;modTravelDown=.29;modTravelUp=.16;return}
  const L=MOD.lift[c.lift||0],k=MOD.size[c.size||0],g=MOD.gear[c.gear||0];modL=L;modTyreK=k;R=.419*k;CH=.65+L+(R-.419);WHEEL_Y=R-CH;originalModel.position.y=-.65;
- modClear=L+(R-.419);modDrive=g/k;modTop=Math.min(1,k/g*1.02);modGrip=1+(k-1)*.55;modTip=L*1.15+(k-1)*.35;modArmor=!!c.armor;modIntake=c.snorkel?1.5:.76;
+ modClear=L+(R-.419);modDrive=g/k*(1+.03*(c.lvE||0));modTop=Math.min(1,k/g*1.02)*(1+.015*(c.lvG||0));modGrip=1+(k-1)*.55;modTip=L*1.15+(k-1)*.35;modArmor=!!c.armor;modIntake=c.snorkel?1.5:.76;
  modTravelDown=.29+MOD.travel[c.lift||0];modTravelUp=.16+MOD.travel[c.lift||0]*.5;
  driveProfile.mass=2250+(c.armor?105:0)+(c.size||0)*22+(c.snorkel?6:0);driveProfile.r=R;driveProfile.ch=CH;
  for(const w of wheels)w.spin.scale.setScalar(k)}
@@ -9418,10 +9418,155 @@ function hg3dBuild(){if(hg3.built||hg3.fail)return hg3.built;if(typeof buildGara
 function hg3dTick(){if(!hg3dBuild())return false;const W=innerWidth,H=innerHeight,a=W/H,land=a>1.05;
  const L=2*(driveProfile.halfLength||1.5)+1.9,k=L/5.6;hg3.G.scale.setScalar(k);hg3.G.position.set(-.65*k,.11-.237*k,0);
  hg3.P.rotation.y=garageAngle;car.rotation.set(0,garageAngle,0);
- garageElev=clamp(garageElev,.03,.2);const kf=land?(H<450?.3:.33):.62,vw=L/kf,d=clamp(vw/(2*Math.tan(THREE.MathUtils.degToRad(showroomCam.fov/2))*a)*garageZoom,4,7.6*k/.85+8),az=.16;
+ garageElev=clamp(garageElev,.03,.2);const kf=document.body.classList.contains('ws-open')?(land?.3:.86):land?(H<450?.3:.33):.62,vw=L/kf,d=clamp(vw/(2*Math.tan(THREE.MathUtils.degToRad(showroomCam.fov/2))*a)*garageZoom,4,7.6*k/.85+8),az=.16;
  showroomCam.position.set(Math.sin(az)*d*Math.cos(garageElev),.9+Math.sin(garageElev)*d,Math.cos(az)*d*Math.cos(garageElev));showroomCam.lookAt(0,.95,0);showroomCam.updateProjectionMatrix();showroomCam.updateMatrixWorld();
- const tx=land?W*.55:W*.5,ty=land?H*(H<450?.6:.58):H*.56,p=new THREE.Vector3(0,.15,0).project(showroomCam),px=(p.x+1)/2*W,py=(1-p.y)/2*H;
+ const wsO=document.body.classList.contains('ws-open'),tx=land?W*(wsO?.5:.55):W*.5,ty=wsO?H*(land?.33:.4):land?H*(H<450?.6:.58):H*.56,p=new THREE.Vector3(0,.15,0).project(showroomCam),px=(p.x+1)/2*W,py=(1-p.y)/2*H;
  showroomCam.setViewOffset(W,H,Math.round(px-tx),Math.round(py-ty),W,H);showroomCam.updateProjectionMatrix();hg.target=[tx,ty];hg.carPx=kf*W;return true}
+/* V90: card workshop (Jeep Rubicon) — categories, slot chips, part cards with tier/price/stat changes, live preview on the
+   turntable, BUY/FIT with career credits, power-up levels. Drives the same custom[0] settings the physics already uses. */
+const WS_PAINTS=[[null,'Hydro blue (stock)'],[0xa61920,'Firecracker red'],[0xe8e9e6,'Bright white'],[0x202326,'Granite black'],[0x526447,'Sarge green'],[0xb18a54,'Gobi sand'],[0x6b6f73,'Sting grey'],[0xe36b16,'Punk\'n orange']];
+const WS_SEATS=[[null,'Stock black'],[0xb58b60,'Tan leather'],[0x79452b,'Cognac leather'],[0x70272c,'Burgundy'],[0xd8d0bf,'Ivory'],[0x62666b,'Grey']];
+const wo=(v,name,tier,price,fx={},extra={})=>({v,name,tier,price,fx,...extra});
+const WS_CATS=[
+ {id:'engine',name:'Engine',ang:.35,el:.12,slots:[
+  {id:'lv',name:'Power-ups',kind:'levels'},
+  {id:'power',name:'ECU tune',opts:[wo(0,'Stock 3.6L V6',0,0),wo(1,'Stage 1 tune',1,1500,{power:42},{note:'+15% drive force'}),wo(2,'Stage 2 supercharger',3,4200,{power:85},{note:'+30% drive force'})]}]},
+ {id:'drive',name:'Drive',ang:1.35,el:.06,slots:[
+  {id:'gear',name:'Axle gears',opts:[wo(0,'4.10 stock ratio',0,0),wo(1,'4.88 crawl ratio',2,1300,{crawl:19,top:-14}),wo(2,'5.13 deep crawl',3,1700,{crawl:25,top:-20})]}]},
+ {id:'susp',name:'Suspension',ang:1.2,el:.05,slots:[
+  {id:'lift',name:'Lift kit',opts:[wo(0,'Stock height',0,0),wo(1,'2" lift kit (50 mm)',1,1900,{clear:5,wade:5,stab:-4,weight:28},{note:'280/260 N/mm springs'}),wo(2,'4" long-travel kit',3,4600,{clear:10,wade:10,stab:-9,weight:45})]}]},
+ {id:'wheels',name:'Wheels',ang:1.05,el:.05,slots:[
+  {id:'size',name:'Tyre size',opts:[wo(0,'33" all-terrain',0,0),wo(1,'35" off-road',1,1200,{clear:3,trac:5,crawl:-6,weight:40}),wo(2,'37" crawler',2,2300,{clear:6,trac:9,crawl:-12,stab:-6,weight:80})]},
+  {id:'tyre',name:'Tread',opts:[wo(0,'All-terrain',0,0),wo(1,'Mud-terrain M/T',1,500,{trac:8,top:-5},{note:'Your M/T tyre design'}),wo(2,'Road performance',1,500,{trac:-6,top:6})]},
+  {id:'rims',name:'Rims',opts:[wo(0,'Stock alloy',0,0),wo(1,'Highland deep-dish beadlock',2,1350,{trac:3,weight:16}),wo(2,'Off-road 6-spoke 17×8J',1,1000,{trac:1,weight:6}),wo(3,'Black beadlock',2,1200,{trac:3,weight:20}),wo(4,'Bronze beadlock',2,1300,{trac:3,weight:20}),wo(5,'Gunmetal mesh',1,1100,{weight:-4}),wo(6,'White steel modular',0,600,{prot:2,weight:18}),wo(7,'Satin split-spoke',1,1150,{weight:-2})]}]},
+ {id:'armor',name:'Armour',ang:.25,el:.08,slots:[
+  {id:'armor',name:'Bumpers',opts:[wo(false,'Stock bumpers',0,0),wo(true,'Steel bull bar + winch + rear',2,2400,{prot:30,weight:73},{note:'12,000 lb winch, D-rings'})]},
+  {id:'sliders',name:'Rock sliders',opts:[wo(0,'Stock rock rails',0,0),wo(1,'Kick-out sliders Ø60',2,1100,{prot:20,weight:21}),wo(2,'Flat step sliders 2"',2,1250,{prot:22,weight:26})]},
+  {id:'flares',name:'Fender flares',opts:[wo(0,'Stock flares',0,0),wo(1,'High-clearance flares',1,900,{prot:3,weight:-4},{note:'+50 mm, fits 37"'})]},
+  {id:'spare',name:'Spare carrier',opts:[wo(0,'Tailgate mount',0,0),wo(1,'Swing-out carrier',2,1400,{weight:14},{req:['armor',true,'Needs steel bumpers']})]}]},
+ {id:'util',name:'Utility',ang:.75,el:.18,slots:[
+  {id:'top',name:'Body cover',opts:[wo(0,'Open top (stock)',0,0),wo(1,'Soft top · canvas',1,1100,{prot:2,weight:30}),wo(2,'Hard top · 3-piece',2,2600,{prot:6,weight:68})]},
+  {id:'rack',name:'Roof rack',opts:[wo(false,'Bare roof',0,0),wo(true,'Steel roof rack + LED',1,900,{weight:32},{note:'150 kg static load'})]},
+  {id:'snorkel',name:'Snorkel',opts:[wo(false,'Stock intake',0,0),wo(true,'Raised-air snorkel',1,800,{wade:74,weight:6},{note:'Ø90 mm, sealed'})]},
+  {id:'light',name:'Light bar',opts:[wo(false,'No light bar',0,0),wo(true,'Auxiliary roof light bar',1,600,{weight:6})]}]},
+ {id:'paint',name:'Paint',ang:.8,el:.12,slots:[
+  {id:'paint',name:'Body colour',opts:WS_PAINTS.map(([c,n],i)=>wo(c,n,0,i?300:0,{},{color:c??0x1565a8}))},
+  {id:'topPaint',name:'Top colour',opts:['Match body',...['Granite black','Bright white','Sting grey','Gobi sand','Sarge green','Firecracker red']].map((n,i)=>wo(i,n,0,i?400:0,{},{color:[null,0x1d1f21,0xe8e9e6,0x6b6f73,0xb18a54,0x526447,0xa61920][i],req:i?['top',t=>t>0,'Fit a soft or hard top first']:null}))},
+  {id:'seat',name:'Seats',opts:WS_SEATS.map(([c,n],i)=>wo(c,n,0,i?250:0,{},{color:c??0x18191b}))}]}];
+const WS_LEVELS=[{id:'lvE',name:'Engine internals',max:10,base:450,grow:1.32,say:'+3% drive force per level'},{id:'lvG',name:'Gearbox & clutch',max:5,base:550,grow:1.4,say:'+1.5% top speed per level'}];
+const WS_SEC={'BODY PAINT':'paint','ENGINE TUNE':'engine','EXTRA EQUIPMENT':'armor','SEAT UPHOLSTERY':'paint'};
+const WS_BASE={power:285,top:160,crawl:100,clear:27,wade:76,trac:70,stab:82,prot:20,weight:2050},WS_ROWS=[['power','Power',' hp',420],['top','Top speed',' km/h',180],['crawl','Crawl torque','%',160],['clear','Clearance',' cm',45],['wade','Wading',' cm',160],['trac','Traction','',100],['stab','Stability','',100],['prot','Protection','',100],['weight','Weight',' kg',2600]];
+let wsState=null;
+function wsOwned(){try{return JSON.parse(localStorage.getItem('ht-ws-owned')||'{}')}catch(e){return{}}}
+function wsSaveOwned(o){try{localStorage.setItem('ht-ws-owned',JSON.stringify(o))}catch(e){}}
+function installWorkshopUI(){
+ if($('htws'))return;
+ // one-time starter grant so new players can try the workshop; parts already fitted count as owned
+ try{if(!localStorage.getItem('ht-ws-grant')){localStorage.setItem('ht-ws-grant','1');career.cash+=5000;saveCareer()}}catch(e){}
+ const svg=(d,s=24)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+ const IC={engine:'<path d="M4 9h3l2-2h5l2 2h2v3h2v4h-2v2h-4l-2 2H8l-2-2H4z"/><path d="M9 4h6M12 4v3"/>',drive:'<circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/><path d="M9 12h6M12 6v12"/>',susp:'<path d="M12 2v3M12 19v3M8 5h8M8 19h8"/><path d="M9 7l6 2-6 2 6 2-6 2 6 2"/>',wheels:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>',armor:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8 12l3 3 5-6"/>',util:'<path d="M3 15h4v4H3zM7 17h6"/><circle cx="15.5" cy="17" r="2.5"/><path d="M10 4l3 3-6 6-3-3z"/>',paint:'<path d="M4 20l4-1 10-10-3-3L5 16z"/><path d="M14 7l3 3"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5c0-1.5 6-1.5 6 .5s-6 1-6 3 6 2 6 .5"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',wrench:'<path d="M14.7 6.3a4 4 0 0 0 5 5L22 14l-8 8-2.6-2.4a4 4 0 0 0-5-5L4 12l8-8z" transform="scale(.86) translate(1.5 1.5)"/>',tick:'<path d="M5 12l5 5 9-10"/>',part:'<rect x="4" y="7" width="16" height="10" rx="2"/><path d="M8 7V5h8v2M8 12h8"/>'};
+ const st=document.createElement('style');st.id='htwsCss';st.textContent=`
+#htws{position:fixed;inset:0;z-index:40;pointer-events:none;font-family:Barlow,system-ui,sans-serif;color:#f3ead6;--gold:#f6c56c;--up:#8fd18a;--dn:#ff8a76}
+#htws[hidden]{display:none}#htws>*{pointer-events:auto}
+body.ws-open #hg .top,body.ws-open #hg .left,body.ws-open #hg .side,body.ws-open #hg .car,body.ws-open #hg .nav,body.ws-open #customPanel{display:none!important}
+#htws .wtop{position:absolute;top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));display:flex;gap:8px;align-items:center}#htws .wtop .ttl{margin-right:auto;font:800 17px 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.06em;font-style:italic;white-space:nowrap}#htws .wtop .ttl span{color:var(--gold)}#htws .wtop .ttl small{display:block;font-style:normal;font-size:11px;letter-spacing:.16em;color:#b9b2a0}
+#htws .cash{display:flex;align-items:center;gap:7px;padding:6px 13px;border-radius:99px;background:#1d2622ee;border:1.5px solid #a48b5966;font:800 16px 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.04em}
+#htws .cash svg{width:18px;height:18px;color:var(--gold)}#htws .cash.bump{animation:wsb .6s}@keyframes wsb{30%{transform:scale(1.12)}}
+#htws .x{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#1d2622ee;border:1.5px solid #a48b59;color:var(--gold)}
+#htws .stats{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(60px,calc(env(safe-area-inset-top) + 54px));width:230px;padding:8px 12px;border-radius:14px;background:#151c1add;border:1.5px solid #a48b5966;backdrop-filter:blur(6px)}
+#htws .stats h3{margin:0;display:flex;justify-content:space-between;font:800 12px 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.14em;color:var(--gold)}#htws .stats h3 button{background:none;border:0;color:var(--gold);font:inherit;padding:0}
+#htws .stats.min .rows{display:none}#htws .st{display:grid;grid-template-columns:76px 1fr 54px;gap:6px;align-items:center;font-size:11.5px;margin-top:4px}
+#htws .bar{position:relative;height:6px;border-radius:9px;background:#ffffff14;overflow:hidden}#htws .bar i,#htws .bar u{position:absolute;left:0;top:0;bottom:0;border-radius:9px}#htws .bar i{background:linear-gradient(90deg,#c8923b,var(--gold));z-index:2}#htws .bar u{background:var(--up);z-index:1;opacity:.8}#htws .st.dn .bar u{background:var(--dn);z-index:3}
+#htws .st em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap}#htws .st small{display:block;font-size:10px}#htws .up{color:var(--up)}#htws .dn{color:var(--dn)}
+#htws .dock{position:absolute;left:0;right:0;bottom:0;padding:10px max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:linear-gradient(#0d121100,#0d1211f2 24%)}
+#htws .row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}#htws .row::-webkit-scrollbar{display:none}
+#htws .cats button{flex:none;width:86px;padding:9px 4px 7px;border-radius:16px;background:linear-gradient(150deg,#2a332ff2,#121916f5);border:1.5px solid #ffffff1c;display:flex;flex-direction:column;align-items:center;gap:3px;font:800 12px 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#cfc8b6}
+#htws .cats svg{width:26px;height:26px;color:var(--gold)}#htws .cats button[aria-pressed=true]{color:#1a160c;background:linear-gradient(145deg,#ffe1a0,#e6ab45);border-color:#fff0c7}#htws .cats button[aria-pressed=true] svg{color:#1a160c}
+#htws .cats .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);opacity:0}#htws .cats .mod .dot{opacity:1}
+#htws .slots{margin-top:8px}#htws .slots button{flex:none;padding:7px 14px;border-radius:99px;background:#1d2622f0;border:1.5px solid #ffffff22;font:800 14px 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#cfc8b6;white-space:nowrap}
+#htws .slots button[aria-pressed=true]{color:#f3ead6;border-color:var(--gold)}#htws .slots b{color:var(--gold);margin-left:7px;text-transform:none;letter-spacing:0}
+#htws .cards{margin-top:8px;scroll-snap-type:x mandatory}
+#htws .card{flex:0 0 190px;scroll-snap-align:start;position:relative;text-align:left;padding:10px;border-radius:16px;background:linear-gradient(155deg,#26302bf2,#111816f5);border:1.5px solid #ffffff22;display:flex;flex-direction:column;gap:4px;color:#f3ead6;font:inherit}
+#htws .card[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px #f6c56c33}#htws .card.fit{border-color:#ffe0a0}
+#htws .card .ic{height:52px;border-radius:10px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,#35403b,#141b18);color:var(--gold)}#htws .card .ic svg{width:40px;height:40px}
+#htws .card .nm{font:800 16px/1.1 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.02em}
+#htws .tier{position:absolute;right:8px;top:8px;padding:2px 8px;border-radius:7px;font:800 11px 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.12em}
+#htws .t0{background:#3a403d;color:#d6d2c6}#htws .t1{background:#2b5a7a;color:#d8efff}#htws .t2{background:#8a5a14;color:#ffe9bf}#htws .t3{background:#8e2f22;color:#ffd9cf}
+#htws .fx{list-style:none;margin:0;padding:0;font-size:12.5px;line-height:1.35}#htws .fx .ne{color:#b9b2a0}
+#htws .pr{margin-top:auto;font:800 15px 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.06em;color:var(--gold)}#htws .pr.own{color:#b9b2a0}#htws .pr.fitted{color:#ffe0a0}
+#htws .tick{position:absolute;left:8px;top:8px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#1a160c;display:none;place-items:center}#htws .card.fit .tick{display:grid}
+#htws .lock{font-size:11.5px;color:var(--dn)}
+#htws .segs{display:flex;gap:3px}#htws .segs i{flex:1;height:8px;border-radius:2px;background:#ffffff18}#htws .segs i.on{background:linear-gradient(#ffd98a,#d99a35)}
+#htws .btn{height:42px;border:0;border-radius:12px;background:linear-gradient(145deg,#ffe1a0,#e6ab45 75%,#f9ce79);color:#1a160c;font:800 15px 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.1em;white-space:nowrap;margin-top:auto}#htws .btn:disabled{background:#2a302d;color:#8e8a7f}
+#htws .act{display:flex;gap:10px;align-items:center;margin-top:8px}#htws .act .sel{flex:1;min-width:0}#htws .act .sel b{display:block;font:800 17px/1.1 'Barlow Condensed',system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#htws .act .sel small{color:#b9b2a0;font-size:12px}
+#htws .fitBtn{flex:0 0 auto;min-width:160px;height:50px;border:0;border-radius:14px;padding:0 18px;background:linear-gradient(145deg,#ffe1a0,#e6ab45 75%,#f9ce79);color:#1a160c;font:800 18px 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.1em;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 0 16px #ffca6c55}
+#htws .fitBtn svg{width:20px;height:20px}#htws .fitBtn:disabled{filter:grayscale(.8) brightness(.6);box-shadow:none}
+#htws .toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);padding:9px 16px;border-radius:12px;background:#101713f0;border:1.5px solid var(--gold);font-weight:700;font-size:14px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}#htws .toast.on{opacity:1}
+@media (orientation:landscape) and (max-height:500px){#htws .dock{padding-top:4px}#htws .cats button{width:68px;padding:4px 2px 3px;font-size:10px;border-radius:12px}#htws .cats svg{width:19px;height:19px}#htws .cats .dot{display:none}#htws .slots{margin-top:5px}#htws .slots button{padding:4px 10px;font-size:11.5px}
+ #htws .cards{margin-top:5px}#htws .card{flex-basis:160px;padding:7px 8px;gap:2px}#htws .card .ic{height:30px}#htws .card .ic svg{width:26px;height:26px}#htws .card .nm{font-size:13.5px}#htws .fx{font-size:11px}#htws .pr{font-size:12.5px}#htws .btn{height:32px;font-size:12.5px}
+ #htws .act{margin-top:5px}#htws .act .sel b{font-size:14px}#htws .act .sel small{display:none}#htws .fitBtn{height:38px;min-width:130px;font-size:15px}#htws .stats{width:190px;top:50px}#htws .st{grid-template-columns:62px 1fr 46px;font-size:10px;margin-top:2px}#htws .x{width:34px;height:34px}#htws .cash{font-size:14px;padding:4px 10px}}
+@media (orientation:portrait){#htws .stats{left:10px;right:10px;width:auto}}`;
+ document.head.appendChild(st);
+ const W=document.createElement('div');W.id='htws';W.hidden=true;
+ W.innerHTML=`<div class="wtop"><div class="ttl">WORK<span>SHOP</span><small>JEEP RUBICON</small></div><div class="cash" id="wsCash">${svg(IC.coin)}<span id="wsCashV">0</span></div><button class="x" id="wsClose" aria-label="Close workshop">${svg(IC.close,20)}</button></div>
+ <div class="stats min" id="wsStats"><h3>BUILD STATS <button type="button" id="wsStatsT">SHOW</button></h3><div class="rows" id="wsRows"></div></div>
+ <div class="dock"><div class="row cats" id="wsCats"></div><div class="row slots" id="wsSlots"></div><div class="row cards" id="wsCards"></div>
+  <div class="act" id="wsAct"><div class="sel"><b id="wsSel">—</b><small id="wsSub"></small></div><button class="fitBtn" id="wsFit" type="button">${svg(IC.wrench)}<span id="wsFitT">FIT</span></button></div></div><div class="toast" id="wsToast"></div>`;
+ document.body.appendChild(W);
+ const fmt=n=>Math.round(n).toLocaleString('en-US'),esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const S={cat:WS_CATS[0],slot:WS_CATS[0].slots[0],sel:null,fitted:null};wsState=S;
+ const slotOf=id=>WS_CATS.flatMap(c=>c.slots).find(s=>s.id===id);
+ const cur=()=>custom[0],val=(c,id)=>id==='armor'||id==='rack'||id==='snorkel'||id==='light'?!!c[id]:(c[id]??(id==='paint'||id==='seat'?null:0));
+ const same=(a,b)=>a===b||(a==null&&b==null);
+ const isOwned=(s,v)=>same(v,s.opts[0].v)||wsOwned()[s.id+':'+v]||same(v,val(S.fitted,s.id));
+ const statsOf=c=>{const r={...WS_BASE};for(const cat of WS_CATS)for(const s of cat.slots){if(!s.opts)continue;const op=s.opts.find(o=>same(o.v,val(c,s.id)));if(op)for(const k in op.fx)r[k]+=op.fx[k]}r.power=Math.round(r.power*(1+.03*(c.lvE||0)));r.top=Math.round(r.top*(1+.015*(c.lvG||0)));return r};
+ const reqFail=op=>{if(!op.req)return'';const [k,t,msg]=op.req,v=val(S.fitted,k);return(typeof t==='function'?t(v):same(v,t))?'':msg};
+ const toast=t=>{const e=$('wsToast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2000)};
+ const bump=()=>{const c=$('wsCash');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')};
+ function preview(){const c=cur();Object.assign(c,S.fitted);if(S.slot.opts&&S.sel!==undefined)c[S.slot.id]=S.sel;applyCustom();if(typeof syncCustom==='function')syncCustom()}
+ function revert(){Object.assign(cur(),S.fitted);applyCustom();if(typeof syncCustom==='function')syncCustom()}
+ function sumOf(s){if(s.kind==='levels')return'Lv '+((S.fitted.lvE||0)+(S.fitted.lvG||0));const o=s.opts.find(o=>same(o.v,val(S.fitted,s.id)));const n=o?o.name:'';return n.length>18?n.slice(0,17)+'…':n}
+ function render(){
+  $('wsCashV').textContent=fmt(career.cash);
+  $('wsCats').innerHTML=WS_CATS.map(c=>`<button type="button" data-cat="${c.id}" aria-pressed="${c===S.cat}" class="${c.slots.some(s=>s.kind?((S.fitted.lvE||0)+(S.fitted.lvG||0)>0):!same(val(S.fitted,s.id),s.opts[0].v))?'mod':''}">${svg(IC[c.id])}${c.name}<span class="dot"></span></button>`).join('');
+  $('wsSlots').innerHTML=S.cat.slots.map(s=>`<button type="button" data-slot="${s.id}" aria-pressed="${s===S.slot}">${s.name}<b>${esc(sumOf(s))}</b></button>`).join('');
+  const now=statsOf(S.fitted),pv=statsOf(cur());
+  $('wsRows').innerHTML=WS_ROWS.map(([k,n,u,max])=>{const a=now[k],b=pv[k],d=b-a,good=k==='weight'?d<0:d>0,lo=Math.min(a,b),hi=Math.max(a,b);return`<div class="st${d&&!good?' dn':''}"><span>${n}</span><span class="bar"><i style="width:${lo/max*100}%"></i><u style="width:${hi/max*100}%"></u></span><em>${fmt(b)}${u==='%'?'%':''}${d?`<small class="${good?'up':'dn'}">${d>0?'+':'−'}${fmt(Math.abs(d))}${u}</small>`:''}</em></div>`}).join('');
+  const act=$('wsAct');
+  if(S.slot.kind==='levels'){act.style.display='none';
+   $('wsCards').innerHTML=WS_LEVELS.map(L=>{const lv=S.fitted[L.id]||0,max=lv>=L.max,cost=Math.round(L.base*Math.pow(L.grow,lv)/50)*50;return`<div class="card"><span class="tier t${Math.min(3,Math.ceil(lv/L.max*3))}">LV ${lv}/${L.max}</span><div class="ic">${svg(L.id==='lvE'?IC.engine:IC.drive,40)}</div><div class="nm">${L.name}</div><div class="segs">${Array.from({length:L.max},(_,i)=>`<i class="${i<lv?'on':''}"></i>`).join('')}</div><ul class="fx"><li class="ne">${L.say}</li></ul><button type="button" class="btn" data-lv="${L.id}" ${max||cost>career.cash?'disabled':''}>${max?'MAXED':cost>career.cash?'NEED '+fmt(cost-career.cash):'UPGRADE · '+fmt(cost)}</button></div>`}).join('');return}
+  act.style.display='';
+  const fittedV=val(S.fitted,S.slot.id);
+  $('wsCards').innerHTML=S.slot.opts.map((op,i)=>{const isFit=same(op.v,fittedV),own=isOwned(S.slot,op.v),lk=reqFail(op);
+   const fx=Object.entries(op.fx).map(([k,d])=>{const r=WS_ROWS.find(r=>r[0]===k),good=k==='weight'?d<0:d>0;return`<li class="${good?'up':'dn'}">${d>0?'+':'−'}${Math.abs(d)}${r[2]} ${r[1].toLowerCase()}</li>`}).slice(0,3).join('')||`<li class="ne">${op.color!=null?'Cosmetic':'Stock'}</li>`;
+   const ic=op.color!=null?`<div class="ic" style="background:linear-gradient(150deg,#${op.color.toString(16).padStart(6,'0')},#0d1210 130%)"></div>`:`<div class="ic">${svg(IC[S.cat.id]||IC.part,40)}</div>`;
+   return`<button type="button" class="card${isFit?' fit':''}" data-i="${i}" aria-pressed="${same(op.v,S.sel)}"><span class="tick">${svg(IC.tick,14)}</span><span class="tier t${op.tier}">${['STOCK','STREET','TRAIL','PRO'][op.tier]}</span>${ic}<div class="nm">${esc(op.name)}</div><ul class="fx">${isFit?'<li class="ne">Currently fitted</li>':fx}${!isFit&&op.note?`<li class="ne">${esc(op.note)}</li>`:''}</ul>${lk?`<div class="lock">${esc(lk)}</div>`:''}<div class="pr${isFit?' fitted':own?' own':''}">${isFit?'FITTED':own?(op.price?'OWNED · FREE TO FIT':'STOCK · FREE'):fmt(op.price)+' CR'}</div></button>`}).join('');
+  const op=S.slot.opts.find(o=>same(o.v,S.sel))||S.slot.opts[0],isFit=same(op.v,fittedV),own=isOwned(S.slot,op.v),lk=reqFail(op);
+  $('wsSel').textContent=op.name;$('wsSub').textContent=isFit?'Fitted on your Jeep':own?'In your parts store':['Stock','Street','Trail','Pro'][op.tier]+' part · '+fmt(op.price)+' credits';
+  const b=$('wsFit');b.disabled=isFit||!!lk||(!own&&op.price>career.cash);$('wsFitT').textContent=isFit?'FITTED':lk?'LOCKED':own?'FIT PART':op.price>career.cash?'NEED '+fmt(op.price-career.cash):'BUY · '+fmt(op.price);
+ }
+ function pickCat(id){S.cat=WS_CATS.find(c=>c.id===id)||WS_CATS[0];pickSlot(S.cat.slots[0].id,true)}
+ function pickSlot(id,keepCam){S.slot=slotOf(id);if(S.cat.slots.indexOf(S.slot)<0)S.cat=WS_CATS.find(c=>c.slots.includes(S.slot));S.sel=S.slot.opts?val(S.fitted,id):undefined;revert();
+  garageAngle=S.cat.ang;garageElev=S.cat.el;render();$('wsCards').scrollTo({left:0})}
+ W.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.cat){pickCat(t.dataset.cat);return}if(t.dataset.slot){pickSlot(t.dataset.slot);return}
+  if(t.dataset.lv){const L=WS_LEVELS.find(x=>x.id===t.dataset.lv),lv=S.fitted[L.id]||0,cost=Math.round(L.base*Math.pow(L.grow,lv)/50)*50;if(lv>=L.max||cost>career.cash)return;career.cash-=cost;saveCareer();S.fitted[L.id]=lv+1;Object.assign(cur(),S.fitted);applyCustom();bump();toast(L.name+' → level '+(lv+1));render();return}
+  if(t.dataset.i!==undefined){S.sel=S.slot.opts[+t.dataset.i].v;preview();render();return}});
+ $('wsFit').onclick=()=>{const s=S.slot,op=s.opts.find(o=>same(o.v,S.sel));if(!op||same(op.v,val(S.fitted,s.id))||reqFail(op))return;const own=isOwned(s,op.v);if(!own&&op.price>career.cash)return;
+  if(!own){career.cash-=op.price;saveCareer();const o=wsOwned();o[s.id+':'+op.v]=true;wsSaveOwned(o);bump()}
+  S.fitted[s.id]=op.v;if(s.id==='armor'&&!op.v&&S.fitted.spare){S.fitted.spare=0;toast('Swing-out carrier removed — it needs the steel bumpers')}else toast(op.name+' fitted');
+  Object.assign(cur(),S.fitted);applyCustom();if(typeof syncCustom==='function')syncCustom();render()};
+ $('wsClose').onclick=()=>htwsClose();
+ $('wsStatsT').onclick=()=>{const s=$('wsStats');s.classList.toggle('min');$('wsStatsT').textContent=s.classList.contains('min')?'SHOW':'HIDE'};
+ setInterval(()=>{if(!W.hidden&&$('garage').hidden)htwsClose()},400);
+ W._pick=pickCat;W._slot=pickSlot;W._render=render;
+}
+function htwsOpen(sec){const W=$('htws');if(!W||vehicleIndex!==0||activeGuest)return false;const S=wsState;S.fitted=JSON.parse(JSON.stringify(custom[0]));
+ const o=wsOwned();for(const cat of WS_CATS)for(const s of cat.slots)if(s.opts){const v=custom[0][s.id];if(v!=null&&v!==false&&v!==0)o[s.id+':'+v]=true}wsSaveOwned(o);
+ W.hidden=false;document.body.classList.add('ws-open');$('customPanel')?.classList.remove('garage-panel-open');
+ if(sec==='SEAT UPHOLSTERY'){W._pick('paint');W._slot('seat')}else W._pick(WS_SEC[sec]||'engine');return true}
+function htwsClose(){const W=$('htws');if(!W||W.hidden)return;Object.assign(custom[0],wsState.fitted);applyCustom();if(typeof syncCustom==='function')syncCustom();W.hidden=true;document.body.classList.remove('ws-open');garageElev=.08}
+
 /* V85: garage home screen redesign (top bar, stats, side workshop buttons, vehicle carousel, bottom navigation) over a
    photographic garage backdrop with the real 3D vehicle standing on its turntable. Every action presses the original
    game/app control, so all routes (app, website, Cliffside, Highland Forest, online) keep working. */
@@ -9542,13 +9687,13 @@ body:has(#hg) #customPanel:not(.garage-panel-open){display:none!important}
   if(!$('hgClose')){const x=document.createElement('button');x.id='hgClose';x.type='button';x.setAttribute('aria-label','Close');x.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';x.onclick=e=>{e.stopPropagation();setCust(false)};cp.prepend(x)}},
  hgOnly=sec=>{hgTag();const cp=$('customPanel');if(!cp)return;if(!sec){delete cp.dataset.only;cp.querySelectorAll('[data-hgs]').forEach(e=>e.hidden=false);const h=cp.querySelector('h3');if(h)h.textContent='WORKSHOP / CUSTOMIZE';return}cp.dataset.only=sec;const keep=hgGroups[sec];cp.querySelectorAll('[data-hgs]').forEach(e=>e.hidden=!keep.some(k=>e.dataset.hgs.startsWith(k)));const h=cp.querySelector('h3');if(h)h.textContent={'BODY PAINT':'PAINT','ENGINE TUNE':'UPGRADES','EXTRA EQUIPMENT':'PARTS','SEAT UPHOLSTERY':'INTERIOR'}[sec]}, setCust=o=>{const cp=$('customPanel');if(!cp)return;if(!!o!==custOpen()){const b=$('garageCustomize');if(b)b.click();else cp.classList.toggle('garage-panel-open',!!o)}};
  const act={help:()=>{q('#hgHelp').hidden=false},closeSheet:()=>{q('#hgExplore').hidden=true;q('#hgHelp').hidden=true},online:()=>press(mpBtn()),goal:()=>press($('garageMissionBtn')),
-  customize:()=>{const cp=$('customPanel');if(custOpen()&&cp&&!cp.dataset.only)setCust(false);else{hgOnly(null);setCust(true);if(cp)cp.scrollTop=0}},garage:()=>{setCust(false);act.closeSheet()},explore:()=>{q('#hgExplore').hidden=false},
+  customize:()=>{if(typeof htwsOpen==='function'&&htwsOpen('ENGINE TUNE'))return;const cp=$('customPanel');if(custOpen()&&cp&&!cp.dataset.only)setCust(false);else{hgOnly(null);setCust(true);if(cp)cp.scrollTop=0}},garage:()=>{setCust(false);act.closeSheet()},explore:()=>{q('#hgExplore').hidden=false},
   missions:()=>{if(!press($('missionsOpen'))&&typeof openMissions==='function')openMissions()},continue:()=>{if(hasSave())press(resumeBtn);else toast('No saved drive yet — press START DRIVE')},
   start:()=>{act.closeSheet();press($('garageStart'))},cliff:()=>{act.closeSheet();press($('extStart'))},forest:()=>{act.closeSheet();press($('forestOpen'))}};
  {let dx=0,dy=0;document.addEventListener('pointerdown',e=>{dx=e.clientX;dy=e.clientY},true);document.addEventListener('pointerup',e=>{if(!custOpen()||$('garage').hidden)return;const t=e.target;if(t.closest&&(t.closest('#customPanel')||t.closest('#hg button')||t.closest('select')))return;if(Math.hypot(e.clientX-dx,e.clientY-dy)<8)setCust(false)},true)}
  hgEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!hgEl.contains(b))return;if(b.dataset.a&&act[b.dataset.a]){act[b.dataset.a]();return}
   if(b.dataset.step){cycleGarageVehicle(+b.dataset.step);hgSync();return}if(b.dataset.idx){garageSelect(+b.dataset.idx);hgSync();return}
-  if(b.dataset.sec){const cp=$('customPanel');const same=custOpen()&&cp.dataset.only===b.dataset.sec;if(same){setCust(false);return}hgOnly(b.dataset.sec);setCust(true);cp.scrollTop=0}});
+  if(b.dataset.sec){if(typeof htwsOpen==='function'&&htwsOpen(b.dataset.sec))return;const cp=$('customPanel');const same=custOpen()&&cp.dataset.only===b.dataset.sec;if(same){setCust(false);return}hgOnly(b.dataset.sec);setCust(true);cp.scrollTop=0}});
  hgEl.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{if(e.target===sh)act.closeSheet()}));
  hgSync=(force)=>{const n=vehicleNames.length,i=vehicleIndex,name=vehicleNames[i];
   if(force||i!==hg.lastIdx){hg.lastIdx=i;q('#hgName').textContent=name;q('#hgSpec').textContent=($('garageSpec')?.textContent||'').split(/\n|·\s*Drag/)[0].trim();q('#hgNum').textContent=String(i+1).padStart(2,'0');q('#hgCnt').textContent=String(i+1).padStart(2,'0');q('#hgTot').textContent=String(n).padStart(2,'0');
@@ -9809,5 +9954,5 @@ mpq('mpGoto').onclick=()=>{const p=[...MP.peers.values()].find(q=>q.cur);if(!p)r
 setTimeout(()=>window.HighlandTrails&&Object.defineProperty(window.HighlandTrails,'online',{get(){return {room:MP.room,id:MP.id,status:MP.status,peers:[...MP.peers.values()].map(p=>({name:p.name,vehicle:p.want,map:p.map,cur:p.cur}))}},configurable:true}),0);
 window.__htOnline={connect:mpConnect,leave:mpLeave,open:mpOpen,MP};
 
-trafficTick(0);hud();cameraUpdate(.016,1);installPlayerControls();installGameSkin();installGarageUI();installHudFinish();reportProgress(100,'Ready to drive!');$('loading').hidden=true;openGarage();requestAnimationFrame(frame);
+trafficTick(0);hud();cameraUpdate(.016,1);installPlayerControls();installGameSkin();installGarageUI();installWorkshopUI();installHudFinish();reportProgress(100,'Ready to drive!');$('loading').hidden=true;openGarage();requestAnimationFrame(frame);
 </script><script>window.addEventListener('error',e=>{const t=document.getElementById('loadText');if(!document.getElementById('loading').hidden)t.textContent='Could not initialize: '+(e.message||'Check WebGL and internet connection.')});setTimeout(()=>{if(!document.getElementById('loading').hidden)document.getElementById('loadText').textContent='Still loading. Check internet access to the Three.js CDN and browser WebGL support.'},25000);</script></body></html>
