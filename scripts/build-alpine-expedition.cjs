@@ -1,0 +1,26 @@
+// Build a self-contained HTML preview and a JavaScript HTML export for WebView.
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const src = path.join(root, 'src/alpine-expedition');
+const threeDir = path.dirname(require.resolve('three'));
+const min = path.join(threeDir, 'three.module.min.js');
+const three = fs.readFileSync(fs.existsSync(min) ? min : path.join(threeDir, 'three.module.js'), 'utf8');
+const threeUrl = 'data:text/javascript;base64,' + Buffer.from(three).toString('base64');
+let code = fs.readFileSync(path.join(src, 'alpine-expedition.js'), 'utf8');
+const marker = "await import('three')";
+if (code.split(marker).length !== 2) throw Error('Expected one local Three.js import');
+code = code.replace(marker, () => 'await import(' + JSON.stringify(threeUrl) + ')');
+code = code.replace('export async function startAlpineExpedition()', 'async function startAlpineExpedition()');
+const AsyncFunction = Object.getPrototypeOf(async function(){}).constructor;
+new AsyncFunction(code);
+let html = fs.readFileSync(path.join(src, 'index.html'), 'utf8');
+const scripts = /<script type="importmap">[\s\S]*?<\/script>\s*<script type="module">[\s\S]*?<\/script>/;
+if (!scripts.test(html)) throw Error('Preview script markers missing');
+html = html.replace(scripts, () => '<script type="module">\n' + code.replace(/<\/script/gi, '<\\/script') + '\nstartAlpineExpedition();\n</script>');
+html = html.replace('Loading from the installed Three.js package. WebGL is required.', 'Offline graphics engine included. WebGL is required.');
+const out = path.resolve(process.argv[2] || path.join(root, 'build/alpine-expedition'));
+fs.mkdirSync(out, {recursive:true});
+fs.writeFileSync(path.join(out,'Alpine_Expedition_Offline.html'), html);
+fs.writeFileSync(path.join(out,'alpine-expedition.generated.js'), 'export default ' + JSON.stringify(html) + ';\n');
+console.log('Alpine Expedition offline HTML and WebView JS export written to ' + out);
