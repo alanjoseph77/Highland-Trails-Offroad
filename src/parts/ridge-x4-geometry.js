@@ -24,7 +24,7 @@ function kit(T,root){
 // Generated geometry remains local to its owning group. No per-frame merging.
 function batch(T,g){
  const bins=new Map();g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert();
- g.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;const src=o.geometry;const geom=src.index?src.toNonIndexed():src.clone();geom.applyMatrix4(inv.clone().multiply(o.matrixWorld));const p=geom.getAttribute('position'),n=geom.getAttribute('normal');if(!n)geom.computeVertexNormals();let b=bins.get(o.material);if(!b){b={p:[],n:[]};bins.set(o.material,b)};for(const x of p.array)b.p.push(x);for(const x of geom.getAttribute('normal').array)b.n.push(x);geom.dispose();src.dispose()});
+ g.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;const src=o.geometry;const geom=src.index?src.toNonIndexed():src.clone();geom.applyMatrix4(inv.clone().multiply(o.matrixWorld));const p=geom.getAttribute('position');if(!geom.getAttribute('normal'))geom.computeVertexNormals();const n=geom.getAttribute('normal');let b=bins.get(o.material);if(!b){b={p:[],n:[]};bins.set(o.material,b)};const mirror=o.matrixWorld.determinant()*inv.determinant()<0;for(let i=0;i<p.count;i+=3)for(const j of (mirror?[0,2,1]:[0,1,2])){const a=i+j;b.p.push(p.getX(a),p.getY(a),p.getZ(a));b.n.push(n.getX(a),n.getY(a),n.getZ(a))}geom.dispose();src.dispose()});
  g.clear();for(const [m,b] of bins){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(b.p,3));geo.setAttribute('normal',new T.Float32BufferAttribute(b.n,3));geo.computeBoundingSphere();const o=new T.Mesh(geo,m);o.castShadow=o.receiveShadow=true;g.add(o)}return g;
 }
 function recovery(k,x,y,z){for(const s of S)k.box('Clevis lug',[x+s*.034,y,z-.035],.04,.115,.052,'steel');k.tube('Forged recovery bow',[[x-.043,y,z],[x-.055,y-.045,z],[x-.04,y-.10,z],[x,y-.126,z],[x+.04,y-.10,z],[x+.055,y-.045,z],[x+.043,y,z]],.014,'orange',16);k.rod('Shackle pin',[x-.061,y,z],[x+.061,y,z],.014,'bolt',16)}
@@ -36,7 +36,7 @@ export function createRidgeX4Bullbar(T,{mount=true}={}){
  k.box('Folded deck',[0,.128,.148],1.24,.016,.195);
  k.plate('Inner reinforcement',[[-.57,.12],[.57,.12],[.53,-.12],[-.53,-.12]],.105,.022,'dark',[holes[0]],.002);
  for(const s of S){
- const wing=k.plate('Swept wing',[[0,.135],[.24,.12],[.275,.075],[.26,-.015],[.09,-.135],[-.12,-.18],[-.01,-.025]],0,.035,'steel',[k.rect(.137,.042,.15,.043,.009)],.002);wing.position.set(s*.60,0,.245);wing.rotation.y=s*Math.atan(.62);wing.scale.x=s*1.04;
+ const wing=k.plate('Swept wing',[[0,.135],[.24,.12],[.275,.075],[.26,-.015],[.09,-.135],[-.12,-.18],[-.01,-.025]],0,.035,'steel',[k.rect(.137,.042,.15,.043,.009)],.002);wing.position.set(s*.60,0,.245);wing.rotation.y=s*Math.atan(.62);wing.scale.x=s*Math.hypot(1,.62);
  k.box('Wing top return',[s*.73,.12,.13],.27,.016,.22);k.box('Frame bracket',[s*.39,-.03,-.07],.13,.19,.09,'dark');
  k.tube('Side protection',[[s*.48,.155,.185],[s*.56,.255,.18],[s*.79,.255,.105],[s*.83,.22,.08],[s*.83,.145,.07]],.026,'tube',16);
  k.box('Hoop foot',[s*.465,.146,.17],.13,.018,.115);
@@ -68,7 +68,7 @@ export function createRidgeX4RearBumper(T,{mount=true}={}){
  k.box('Upper step deck',[0,.164,.08],1.3,.026,.211);k.box('Lower return beam',[0,-.122,.125],1.14,.025,.13);
  k.plate('Inner support',[[-.6,.148],[.6,.148],[.54,-.115],[-.54,-.115]],.04,.022,'dark',[holes[1]],.002);
  for(const s of S){
- const o=k.plate('Rear wing',[[0,.165],[.29,.15],[.335,.092],[.313,-.018],[.18,-.071],[-.02,-.135],[.04,.035]],0,.035,'steel',[k.rect(.20,.067,.135,.043,.009)],.002);o.position.set(s*.60,0,.186);o.rotation.y=s*Math.atan(.48);o.scale.x=s;
+ const o=k.plate('Rear wing',[[0,.165],[.29,.15],[.335,.092],[.313,-.018],[.18,-.071],[-.02,-.135],[.04,.035]],0,.035,'steel',[k.rect(.20,.067,.135,.043,.009)],.002);o.position.set(s*.60,0,.186);o.rotation.y=s*Math.atan(.48);o.scale.x=s*Math.hypot(1,.48);
  k.box('Wraparound return',[s*.90,.015,-.10],.045,.22,.30);k.box('Wing deck',[s*.76,.153,.023],.32,.025,.22);k.box('Chassis rail',[s*.38,0,-.12],.065,.17,.44);
  k.box('Reverse pocket',[s*.42,.063,.143],.22,.082,.024,'dark');for(const row of S)for(let i=0;i<4;i++)k.box('LED segment',[s*.42+(i-1.5)*.043,.063+row*.015,.163],.033,.021,.014,'lamp',.001);
  k.box('Red reflector',[s*.8,.067,.115],.121,.03,.012,'red');recovery(k,s*.39,-.044,.282);
