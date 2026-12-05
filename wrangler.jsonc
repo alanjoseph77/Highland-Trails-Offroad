@@ -1,0 +1,13 @@
+// Website (https://keralagames.world) on Cloudflare Workers static assets.
+// Cloudflare builds from main and runs `npx wrangler deploy`, which uploads docs/ as-is.
+// docs/ is produced by `node scripts/build-site.cjs`. The multiplayer relay is a separate Worker
+// in server/multiplayer (its own wrangler.toml, name "highland-trails-mp").
+{
+  "name": "highland-trails-offroad",
+  "compatibility_date": "2025-01-01",
+  "assets": {
+    "directory": "./docs",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}
