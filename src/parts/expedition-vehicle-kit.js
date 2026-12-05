@@ -53,7 +53,7 @@ export function wheel(T,c,type='mt',rim='beadlock'){const cfg={mt:[4,36,.025],at
 export function carrier(T,c){const a=kit(T,'Fixed hinge',c),k=kit(T,'Swing frame',c),g=new T.Group(),dual=c.name==='Toyota Land Cruiser';g.name='Rear swing carrier';a.box('Hinge base',[0,-.04,0],.14,.10,.14);a.rod('Fixed spindle',[0,0,0],[0,.29,0],.034,'gun');a.box('Latch keeper',[1.22,.1,0],.11,.16,.10);k.rod('Hinge sleeve',[0,.06,0],[0,.25,0],.043,'steel');
  for(const [p,q,w] of [[[0,.07,0],[1.20,.07,0],.071],[[.07,.09,0],[.48,.46,0],.058],[[.48,.46,0],[1.14,.46,0],.06],[[1.14,.07,0],[1.14,.46,0],.06],[[.60,.07,0],[.60,.48,0],.08]])k.beam('Welded tube',p,q,w);
  k.box('Latch',[1.19,.10,.055],.09,.1,.07,'gun');k.box('Wheel plate',[dual?.41:.60,.47,-.08],.18,.18,.08,'gun');batch(T,a.g);batch(T,k.g);
- const w=wheel(T,c,'mt','beadlock');w.rotation.y=-Math.PI/2;w.position.set(dual?.41:.60,.47,-.24);w.scale.setScalar(.89);k.g.add(w);
+ const w=wheel(T,c,'mt','beadlock');w.rotation.y=Math.PI/2;w.position.set(dual?.41:.60,.47,-.24);w.scale.setScalar(.89);k.g.add(w);
  if(dual){const cargo=kit(T,'Carrier jerry cans',c);for(const x of [.89,1.08]){cargo.box('Jerry can',[x,.31,-.13],.16,.36,.22,'olive',cargo.g,.012);cargo.box('Cap',[x,.51,-.13],.05,.035,.05,'gun');cargo.tube('Handle',[[x-.05,.49,-.13],[x-.05,.54,-.13],[x+.05,.54,-.13],[x+.05,.49,-.13]],.012)}k.g.add(batch(T,cargo.g))}
  g.position.set(-.61,c.name==='Ford Bronco'?.83:.89,c.tail-.18);g.add(a.g,k.g);g.userData.setAngle=d=>{k.g.rotation.y=Math.max(0,Math.min(100,d))*Math.PI/180};return g}
 export function rack(T,c,type='normal'){if(!['normal','expedition','heavy'].includes(type))throw Error('Invalid rack');const k=kit(T,'Roof '+type,c),b=c.name==='Ford Bronco',y=c.roof+.085,[r,f]=c.roofZ,h=type==='heavy'?.17:.095;
@@ -95,7 +95,7 @@ export function attachKit(T,vehicle,kind,initial={}){
  const key=n.tyre+':'+n.rim;if(n.tyre!=='stock'&&!wheelCache.has(key)){const first=wheel(T,c,n.tyre,n.rim),os=wheels.map((p,i)=>{const o=i===0?first:first.clone(true);p.add(o);return o});wheelCache.set(key,os)}
  for(const [k,os] of wheelCache)for(const o of os)o.visible=k===key;
  for(const list of original)for(const [o,v] of list)o.visible=v&&n.tyre==='stock';
- for(const [k,enabled] of [['front',n.front],['rear',n.rear],['spare',n.carrier],['sliders',n.slider!=='none'],['flares',n.flares]])if(stock[k])stock[k].visible=visibility.get(stock[k])&&!enabled;
+ for(const [k,enabled] of [['front',n.front],['rear',n.rear],['spare',n.carrier],['sliders',n.slider!=='none'],['flares',n.flares],['rack',n.rack!=='none']])if(stock[k])stock[k].visible=visibility.get(stock[k])&&!enabled;
  state=n;return {...state}}
  function dispose(){if(dead)return;dead=true;const gs=new Set(),ms=new Set();for(const o of [...cache.values(),...wheels,group]){o.traverse(m=>{if(m.geometry)gs.add(m.geometry);if(m.material)for(const mat of [].concat(m.material))ms.add(mat)});o.removeFromParent()}for(const g of gs)g.dispose();for(const m of ms)m.dispose();for(const [o,v] of visibility)o.visible=v;for(const list of original)for(const [o,v] of list)o.visible=v}
  try{update(initial)}catch(e){dispose();throw e}return {group,update,restore:()=>update(defaults),dispose,getState:()=>({...state})}
