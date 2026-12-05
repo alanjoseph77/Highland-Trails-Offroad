@@ -191,7 +191,7 @@ html,body,#hud,button,canvas{-webkit-user-select:none!important;user-select:none
 @media(orientation:landscape) and (max-height:300px){#hud.ht-player-ui{--pu-steer:clamp(52px,min(11.5vw,25vh),78px);--pu-gash:clamp(72px,min(16vw,34vh),102px)}}
 @media(orientation:portrait){#hud.ht-player-ui{--pu-gap:clamp(6px,1.8vw,14px);--pu-steer:clamp(56px,18vw,112px);--pu-pedal:clamp(62px,20vw,126px);--pu-gas:clamp(52px,17vw,100px);--pu-gash:clamp(90px,30vw,164px)}#hud.ht-player-ui #puPanel,#hud.ht-player-ui #puTip{bottom:calc(var(--pu-bottom) + var(--pu-gash) + 114px)}#hud.ht-player-ui #puPanel{max-height:calc(100dvh - var(--pu-bottom) - var(--pu-gash) - 130px)}}
 </style>
-<script>window.__HT_MP_URL=window.__HT_MP_URL||"https://highland-trails-mp.littlegarage.workers.dev";</script></head><body><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Highland Trails Mission 06 · Highland Forest</h1><noscript><p style="padding:20px">Open-world forest: a 1.3 km mountain route, alternate ridges and nine side trails through mud bogs, rock shelves, cedar woods and a river ford. Please enable JavaScript to play.</p></noscript><script>(function(){var on=true;try{on=localStorage.getItem('ht-forest06-music')!=='0'}catch(e){}window.__HT_SOUNDS=window.__HT_SOUNDS||{};window.__HT_CHUNKS={};var a=new Audio();a.loop=true;a.volume=on?0.42:0;window.__htBgMusic=a;window.__htMusicActive=true;window.__htUnlockMusic=function(){var m=true;try{m=localStorage.getItem('ht-forest06-music')!=='0'}catch(e){}if(m&&window.__htMusicActive&&!document.hidden&&a.src&&a.paused)a.play().catch(function(){});};window.__htSoundChunk=function(k,chunk,done){window.__HT_CHUNKS[k]=(window.__HT_CHUNKS[k]||'')+chunk;if(!done)return;var url=window.__HT_CHUNKS[k];delete window.__HT_CHUNKS[k];window.__HT_SOUNDS[k]=url;if(k==='music'){a.src=url;window.__htUnlockMusic();}if(window.__htOnSoundReady)window.__htOnSoundReady(k,url);};if(window.__HT_SOUNDS.music){a.src=window.__HT_SOUNDS.music;window.__htUnlockMusic();}})();</script><section id="garage" hidden><div><div class="eyebrow">HIGHLAND TRAILS / GARAGE</div><h1 id="garageName">Jeep Rubicon</h1><div class="spec" id="garageSpec">4&#xd7;4 &#xb7; Trail expedition</div><button id="garageMissionBtn" type="button" style="margin-top:6px;padding:5px 10px;font-size:11px;border-color:#d4b77d88">Mission 1 &#xb7; Valley Loop &#x25be;</button></div><aside id="customPanel"><h3>WORKSHOP / CUSTOMIZE</h3><label>BODY PAINT</label><div class="swatches" id="paintSwatches"></div><label>SEAT UPHOLSTERY</label><div class="swatches" id="seatSwatches"></div><label for="tyreChoice">TYRE COMPOUND</label><select id="tyreChoice"><option value="0">All terrain</option><option value="1">Mud terrain</option><option value="2">Road performance</option></select><label for="powerChoice">ENGINE TUNE</label><select id="powerChoice"><option value="0">Stock</option><option value="1">Stage 1 &#xb7; +15% drive force</option><option value="2">Stage 2 &#xb7; +30% drive force</option></select><label for="gearChoice" class="jmod">AXLE GEARS</label><select id="gearChoice" class="jmod"><option value="0">4.10 &#xb7; Stock</option><option value="1">4.88 &#xb7; Crawl ratio</option><option value="2">5.13 &#xb7; Deep crawl</option></select><label for="liftChoice" class="jmod">SUSPENSION LIFT</label><select id="liftChoice" class="jmod"><option value="0">Stock height</option><option value="1">2.5" lift kit</option><option value="2">4" long-travel kit</option></select><label for="sizeChoice" class="jmod">TYRE SIZE</label><select id="sizeChoice" class="jmod"><option value="0">33" &#xb7; Stock</option><option value="1">35" off-road</option><option value="2">37" crawler</option></select><label>EXTRA EQUIPMENT</label><label class="check"><input type="checkbox" id="roofLight"> Auxiliary roof light bar</label><label class="check"><input type="checkbox" id="roofRack"> Expedition cargo rack</label><label class="check jmod"><input type="checkbox" id="armorKit"> Steel bumpers, sliders &amp; skid plates</label><label class="check jmod"><input type="checkbox" id="snorkelKit"> Snorkel (deep-water air intake)</label><small id="modNote" class="jmodNote">Performance parts are available for the Jeep Rubicon first &#x2014; more vehicles coming.</small><small id="tuneInfo"></small><button id="restoreCustom" style="margin-top:8px;width:100%">Restore stock</button></aside><div class="choices"><div class="cars" role="group" aria-label="Select vehicle"><button type="button" data-vehicle-step="-1" aria-label="Previous vehicle">&#x276e;</button><output id="vehiclePosition" aria-live="polite">1 / 2</output><button type="button" data-vehicle-step="1" aria-label="Next vehicle">&#x276f;</button></div><button class="start" id="garageStart">START DRIVE &#x203a;</button></div></section><div id="loading"><h1>HIGHLAND TRAILS</h1><div class="sub">OFF-ROAD EXPEDITION</div><div id="loadPct" style="font:900 28px/1 system-ui;color:#f0be72;margin:8px 0;font-variant-numeric:tabular-nums">5%</div><div style="width:min(260px,72vw);height:8px;margin:0 auto 10px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid #f0be7266;overflow:hidden"><div id="loadBar" style="width:5%;height:100%;background:#f0be72;border-radius:999px;transition:width .18s ease"></div></div><p id="loadText">Loading 3D engine&#x2026;</p></div><div id="hud"><div class="top"><div class="panel"><canvas id="map" width="180" height="180"></canvas><div class="label">HIGHLAND EXPEDITION</div></div><div class="toolbar"><button id="camera">Cam</button><button id="pause">Pause</button><button id="opts" class="ht-sec">Settings</button></div></div><div class="mission panel"><div class="label">TRAIL EXPEDITION</div><b id="mission">Reach the rock garden</b><div class="small" id="status">Checkpoint 0 / 5</div><div class="small" id="surface">Packed trail</div><div class="small" id="missionMeta" style="margin-top:2px;color:#dbe7de;white-space:pre-line"></div></div><div id="nav"><span id="arrow"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="navG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe7ad"/><stop offset="100%" stop-color="#d49236"/></linearGradient></defs><path d="M24 4 40 41 24 33 8 41Z" fill="url(#navG)" stroke="#1b150c" stroke-width="2.2" stroke-linejoin="round"/></svg></span><span id="distance"></span></div><div id="settings" class="panel" hidden><div class="label">GRAPHICS</div><label>Quality <select id="quality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label><button id="btn-lights">LEDs on</button><button id="btn-jeep-gate">Gate: Closed</button><button id="btn-jeep-roof">Roof: Open</button><button id="reset">Recover</button><button id="clean">Wash vehicle</button> <button id="mud-test">Test mud</button> <button id="water-test">Test creek</button><button id="dense-forest-test">Dense Forest Expedition</button><button id="forest-creek-test">Flooded forest trail</button> <button id="bridge-test">Timber bridge</button> <button id="road-test">Mountain road</button> <button id="lake-test">Lake shore</button> <button id="guest-cars">Switch vehicle</button><button id="free">Free drive</button><p class="small">Landscape recommended &#xb7; High = sharper detail, more GPU load</p></div><div id="toast"></div><div class="hint">WASD / arrows &#xb7; Space brake / reverse &#xb7; C camera &#xb7; Q low range &#xb7; R recover &#xb7; drag to orbit</div><div class="bottom"><div class="steer"><button data-key="a" aria-label="Steer left"><svg aria-hidden="true" viewBox="0 0 64 64"><defs><linearGradient id="stL" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#9ca6ab"/></linearGradient></defs><path d="M46 42c-2-11-11-18-24-17v7L10 21l12-11v7c17-1 28 10 30 25h-6Z" fill="url(#stL)" stroke="#1a2023" stroke-width="1.8" stroke-linejoin="round"/></svg></button><button data-key="d" aria-label="Steer right"><svg aria-hidden="true" viewBox="0 0 64 64"><defs><linearGradient id="stR" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#9ca6ab"/></linearGradient></defs><path d="M18 42c2-11 11-18 24-17v7l12-11-12-11v7c-17-1-28 10-30 25h6Z" fill="url(#stR)" stroke="#1a2023" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div><div class="center"><button id="low" aria-label="Toggle low range">4L OFF</button><button id="winch" aria-label="Winch">WINCH</button></div><div class="pedals"><button class="pedal brake" data-key=" " aria-label="Brake"><svg viewBox="0 0 120 84" aria-hidden="true"><defs><linearGradient id="brPad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#697075"/><stop offset="15%" stop-color="#303538"/><stop offset="85%" stop-color="#1b1f21"/><stop offset="100%" stop-color="#4e5559"/></linearGradient></defs><rect x="4" y="4" width="112" height="76" rx="10" fill="url(#brPad)" stroke="#b6c0c4" stroke-width="3"/><g fill="#121517" stroke="#596066" stroke-width="1"><rect x="13" y="13" width="94" height="8" rx="3"/><rect x="13" y="26" width="94" height="8" rx="3"/><rect x="13" y="39" width="94" height="8" rx="3"/><rect x="13" y="52" width="94" height="8" rx="3"/><rect x="13" y="65" width="94" height="6" rx="2.5"/></g></svg></button><button class="pedal gas" data-key="w" aria-label="Accelerate"><svg viewBox="0 0 76 164" aria-hidden="true"><defs><linearGradient id="gsPad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#757d82"/><stop offset="22%" stop-color="#40464a"/><stop offset="78%" stop-color="#272b2e"/><stop offset="100%" stop-color="#687075"/></linearGradient></defs><path d="M12 4h52c4 0 8 4 8 9l-3 142c0 4-3 7-7 7H14c-4 0-7-3-7-7L4 13c0-5 4-9 8-9Z" fill="url(#gsPad)" stroke="#c7d0d4" stroke-width="3"/><g fill="#16191b" stroke="#62696e" stroke-width="1"><rect x="16" y="15" width="8" height="134" rx="3"/><rect x="28" y="15" width="8" height="134" rx="3"/><rect x="40" y="15" width="8" height="134" rx="3"/><rect x="52" y="15" width="8" height="134" rx="3"/></g></svg></button></div></div><div id="speedoBox"><canvas id="speedoDial" width="170" height="190" aria-label="Speedometer and RPM"></canvas></div><div id="shifter" aria-label="Gear selector"><div class="shift-labels"><button type="button" data-shift="P">P</button><button type="button" data-shift="R">R</button><button type="button" data-shift="D" class="active">D</button></div><div class="shift-track"><div class="shift-knob" id="shiftKnob" data-mode="D"></div></div></div></div>
+<script>window.__HT_MP_URL=window.__HT_MP_URL||"https://highland-trails-mp.littlegarage.workers.dev";</script></head><body><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Highland Trails Mission 06 · Highland Forest</h1><noscript><p style="padding:20px">Open-world forest: a 1.3 km mountain route, alternate ridges and nine side trails through mud bogs, rock shelves, cedar woods and a river ford. Please enable JavaScript to play.</p></noscript><script>(function(){var on=true;try{on=localStorage.getItem('ht-forest06-music')!=='0'}catch(e){}window.__HT_SOUNDS=window.__HT_SOUNDS||{};window.__HT_CHUNKS={};var a=new Audio();a.loop=true;a.volume=on?0.42:0;window.__htBgMusic=a;window.__htMusicActive=true;window.__htUnlockMusic=function(){var m=true;try{m=localStorage.getItem('ht-forest06-music')!=='0'}catch(e){}if(m&&window.__htMusicActive&&!document.hidden&&a.src&&a.paused)a.play().catch(function(){});};window.__htSoundChunk=function(k,chunk,done){window.__HT_CHUNKS[k]=(window.__HT_CHUNKS[k]||'')+chunk;if(!done)return;var url=window.__HT_CHUNKS[k];delete window.__HT_CHUNKS[k];window.__HT_SOUNDS[k]=url;if(k==='music'){a.src=url;window.__htUnlockMusic();}if(window.__htOnSoundReady)window.__htOnSoundReady(k,url);};if(window.__HT_SOUNDS.music){a.src=window.__HT_SOUNDS.music;window.__htUnlockMusic();}})();</script><section id="garage" hidden><div><div class="eyebrow">HIGHLAND TRAILS / GARAGE</div><h1 id="garageName">Jeep Rubicon</h1><div class="spec" id="garageSpec">4&#xd7;4 &#xb7; Trail expedition</div><button id="garageMissionBtn" type="button" style="margin-top:6px;padding:5px 10px;font-size:11px;border-color:#d4b77d88">Mission 1 &#xb7; Valley Loop &#x25be;</button></div><aside id="customPanel"><h3>WORKSHOP / CUSTOMIZE</h3><label>BODY PAINT</label><div class="swatches" id="paintSwatches"></div><label>SEAT UPHOLSTERY</label><div class="swatches" id="seatSwatches"></div><label for="tyreChoice">TYRE COMPOUND</label><select id="tyreChoice"><option value="0">All terrain</option><option value="1">Mud terrain</option><option value="2">Road performance</option></select><label for="powerChoice">ENGINE TUNE</label><select id="powerChoice"><option value="0">Stock</option><option value="1">Stage 1 &#xb7; +15% drive force</option><option value="2">Stage 2 &#xb7; +30% drive force</option></select><label for="gearChoice" class="jmod">AXLE GEARS</label><select id="gearChoice" class="jmod"><option value="0">4.10 &#xb7; Stock</option><option value="1">4.88 &#xb7; Crawl ratio</option><option value="2">5.13 &#xb7; Deep crawl</option></select><label for="liftChoice" class="jmod">SUSPENSION LIFT</label><select id="liftChoice" class="jmod"><option value="0">Stock height</option><option value="1">2.5" lift kit</option><option value="2">4" long-travel kit</option></select><label for="sizeChoice" class="jmod">TYRE SIZE</label><select id="sizeChoice" class="jmod"><option value="0">33" &#xb7; Stock</option><option value="1">35" off-road</option><option value="2">37" crawler</option></select><label>EXTRA EQUIPMENT</label><label class="check"><input type="checkbox" id="roofLight"> Auxiliary roof light bar</label><label class="check"><input type="checkbox" id="roofRack"> Expedition cargo rack</label><label class="check jmod"><input type="checkbox" id="armorKit"> Steel bumpers, sliders &amp; skid plates</label><label class="check jmod"><input type="checkbox" id="snorkelKit"> Snorkel (deep-water air intake)</label><label for="topChoice" class="jmod">BODY COVER</label><select id="topChoice" class="jmod"><option value="0">Open top (stock)</option><option value="1">Soft top &#xb7; canvas</option><option value="2">Hard top &#xb7; 3-piece</option></select><label for="topPaintChoice" class="jmod">TOP COLOUR</label><select id="topPaintChoice" class="jmod"><option value="0">Match body / black canvas</option><option value="1">Granite black</option><option value="2">Bright white</option><option value="3">Sting grey</option><option value="4">Gobi sand</option><option value="5">Sarge green</option><option value="6">Firecracker red</option></select><label for="rimChoice" class="jmod">RIMS</label><select id="rimChoice" class="jmod"><option value="0">Stock alloy</option><option value="1">Highland deep-dish beadlock</option><option value="2">Off-road 6-spoke 17&#xd7;8J</option><option value="3">Black beadlock</option><option value="4">Bronze beadlock</option><option value="5">Gunmetal mesh</option><option value="6">White steel modular</option><option value="7">Satin split-spoke</option></select><label for="flareChoice" class="jmod">FENDER FLARES</label><select id="flareChoice" class="jmod"><option value="0">Stock flares</option><option value="1">High-clearance flares (+50 mm)</option></select><label for="sliderChoice" class="jmod">ROCK SLIDERS</label><select id="sliderChoice" class="jmod"><option value="0">Stock rock rails</option><option value="1">Kick-out sliders &#xd8;60</option><option value="2">Flat step sliders 2"</option></select><label for="spareChoice" class="jmod">SPARE CARRIER</label><select id="spareChoice" class="jmod"><option value="0">Tailgate mount (stock)</option><option value="1">Swing-out carrier (needs steel bumpers)</option></select><small id="modNote" class="jmodNote">Performance parts are available for the Jeep Rubicon first &#x2014; more vehicles coming.</small><small id="tuneInfo"></small><button id="restoreCustom" style="margin-top:8px;width:100%">Restore stock</button></aside><div class="choices"><div class="cars" role="group" aria-label="Select vehicle"><button type="button" data-vehicle-step="-1" aria-label="Previous vehicle">&#x276e;</button><output id="vehiclePosition" aria-live="polite">1 / 2</output><button type="button" data-vehicle-step="1" aria-label="Next vehicle">&#x276f;</button></div><button class="start" id="garageStart">START DRIVE &#x203a;</button></div></section><div id="loading"><h1>HIGHLAND TRAILS</h1><div class="sub">OFF-ROAD EXPEDITION</div><div id="loadPct" style="font:900 28px/1 system-ui;color:#f0be72;margin:8px 0;font-variant-numeric:tabular-nums">5%</div><div style="width:min(260px,72vw);height:8px;margin:0 auto 10px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid #f0be7266;overflow:hidden"><div id="loadBar" style="width:5%;height:100%;background:#f0be72;border-radius:999px;transition:width .18s ease"></div></div><p id="loadText">Loading 3D engine&#x2026;</p></div><div id="hud"><div class="top"><div class="panel"><canvas id="map" width="180" height="180"></canvas><div class="label">HIGHLAND EXPEDITION</div></div><div class="toolbar"><button id="camera">Cam</button><button id="pause">Pause</button><button id="opts" class="ht-sec">Settings</button></div></div><div class="mission panel"><div class="label">TRAIL EXPEDITION</div><b id="mission">Reach the rock garden</b><div class="small" id="status">Checkpoint 0 / 5</div><div class="small" id="surface">Packed trail</div><div class="small" id="missionMeta" style="margin-top:2px;color:#dbe7de;white-space:pre-line"></div></div><div id="nav"><span id="arrow"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="navG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe7ad"/><stop offset="100%" stop-color="#d49236"/></linearGradient></defs><path d="M24 4 40 41 24 33 8 41Z" fill="url(#navG)" stroke="#1b150c" stroke-width="2.2" stroke-linejoin="round"/></svg></span><span id="distance"></span></div><div id="settings" class="panel" hidden><div class="label">GRAPHICS</div><label>Quality <select id="quality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label><button id="btn-lights">LEDs on</button><button id="btn-jeep-gate">Gate: Closed</button><button id="btn-jeep-roof">Roof: Open</button><button id="reset">Recover</button><button id="clean">Wash vehicle</button> <button id="mud-test">Test mud</button> <button id="water-test">Test creek</button><button id="dense-forest-test">Dense Forest Expedition</button><button id="forest-creek-test">Flooded forest trail</button> <button id="bridge-test">Timber bridge</button> <button id="road-test">Mountain road</button> <button id="lake-test">Lake shore</button> <button id="guest-cars">Switch vehicle</button><button id="free">Free drive</button><p class="small">Landscape recommended &#xb7; High = sharper detail, more GPU load</p></div><div id="toast"></div><div class="hint">WASD / arrows &#xb7; Space brake / reverse &#xb7; C camera &#xb7; Q low range &#xb7; R recover &#xb7; drag to orbit</div><div class="bottom"><div class="steer"><button data-key="a" aria-label="Steer left"><svg aria-hidden="true" viewBox="0 0 64 64"><defs><linearGradient id="stL" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#9ca6ab"/></linearGradient></defs><path d="M46 42c-2-11-11-18-24-17v7L10 21l12-11v7c17-1 28 10 30 25h-6Z" fill="url(#stL)" stroke="#1a2023" stroke-width="1.8" stroke-linejoin="round"/></svg></button><button data-key="d" aria-label="Steer right"><svg aria-hidden="true" viewBox="0 0 64 64"><defs><linearGradient id="stR" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#9ca6ab"/></linearGradient></defs><path d="M18 42c2-11 11-18 24-17v7l12-11-12-11v7c-17-1-28 10-30 25h6Z" fill="url(#stR)" stroke="#1a2023" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div><div class="center"><button id="low" aria-label="Toggle low range">4L OFF</button><button id="winch" aria-label="Winch">WINCH</button></div><div class="pedals"><button class="pedal brake" data-key=" " aria-label="Brake"><svg viewBox="0 0 120 84" aria-hidden="true"><defs><linearGradient id="brPad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#697075"/><stop offset="15%" stop-color="#303538"/><stop offset="85%" stop-color="#1b1f21"/><stop offset="100%" stop-color="#4e5559"/></linearGradient></defs><rect x="4" y="4" width="112" height="76" rx="10" fill="url(#brPad)" stroke="#b6c0c4" stroke-width="3"/><g fill="#121517" stroke="#596066" stroke-width="1"><rect x="13" y="13" width="94" height="8" rx="3"/><rect x="13" y="26" width="94" height="8" rx="3"/><rect x="13" y="39" width="94" height="8" rx="3"/><rect x="13" y="52" width="94" height="8" rx="3"/><rect x="13" y="65" width="94" height="6" rx="2.5"/></g></svg></button><button class="pedal gas" data-key="w" aria-label="Accelerate"><svg viewBox="0 0 76 164" aria-hidden="true"><defs><linearGradient id="gsPad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#757d82"/><stop offset="22%" stop-color="#40464a"/><stop offset="78%" stop-color="#272b2e"/><stop offset="100%" stop-color="#687075"/></linearGradient></defs><path d="M12 4h52c4 0 8 4 8 9l-3 142c0 4-3 7-7 7H14c-4 0-7-3-7-7L4 13c0-5 4-9 8-9Z" fill="url(#gsPad)" stroke="#c7d0d4" stroke-width="3"/><g fill="#16191b" stroke="#62696e" stroke-width="1"><rect x="16" y="15" width="8" height="134" rx="3"/><rect x="28" y="15" width="8" height="134" rx="3"/><rect x="40" y="15" width="8" height="134" rx="3"/><rect x="52" y="15" width="8" height="134" rx="3"/></g></svg></button></div></div><div id="speedoBox"><canvas id="speedoDial" width="170" height="190" aria-label="Speedometer and RPM"></canvas></div><div id="shifter" aria-label="Gear selector"><div class="shift-labels"><button type="button" data-shift="P">P</button><button type="button" data-shift="R">R</button><button type="button" data-shift="D" class="active">D</button></div><div class="shift-track"><div class="shift-knob" id="shiftKnob" data-mode="D"></div></div></div></div>
 <script>window.__HT_IN_MISSION=true;window.__HT_SOUNDS=window.__HT_SOUNDS||{"music":"https://raw.githubusercontent.com/alanjoseph77/Highland-Trails-Offroad/main/sounds/alex-morgan-car-car-music-545487.mp3","start":"https://raw.githubusercontent.com/alanjoseph77/Highland-Trails-Offroad/main/sounds/-car-engine-start-44357.mp3","rev":"https://raw.githubusercontent.com/alanjoseph77/Highland-Trails-Offroad/main/sounds/engine-start-and-rev-28544.mp3","gravel":"https://raw.githubusercontent.com/alanjoseph77/Highland-Trails-Offroad/main/sounds/freesound_community-gravel-road-6747.mp3","mud":"https://raw.githubusercontent.com/alanjoseph77/Highland-Trails-Offroad/main/sounds/freesound_community-squelch-106250.mp3","brake":"https://raw.githubusercontent.com/alanjoseph77/Highland-Trails-Offroad/main/sounds/universfield-car-braking-153305.mp3","water":"https://raw.githubusercontent.com/alanjoseph77/Highland-Trails-Offroad/main/sounds/universfield-water-splash-199583.mp3"};</script><script type="module">
 let htBounds=[-1e9,1e9,-1e9,1e9];
 
@@ -2937,10 +2937,761 @@ function optimizeVehicleModel(v){
   for(const sub of [v.steeringWheel,...(v.roofHatchParts||[]),...(v.dynamic||[])])if(sub?.isObject3D)mergeStaticGroup(sub,new Set());
   return v;
 }
+const HTParts=(()=>{
+/** Highland Trails \u2014 procedural mud-terrain wheel. Three.js r160 compatible.
+ * Units: metres. Root origin: hub center. Axle: local X. Positive X = outer face.
+ * Uses an injected THREE namespace so it shares the existing game renderer.
+ */
+function createMudTerrainWheel(THREE, options = {}) {
+ const diameter=options.diameter??0.873, width=options.width??0.315, rimDiameter=options.rimDiameter??0.4318;
+ if(![diameter,width,rimDiameter].every(Number.isFinite)||diameter<=rimDiameter||width<=0||rimDiameter<=0)throw new RangeError('Invalid tyre dimensions');
+ const R=diameter/2,W=width/2,B=rimDiameter/2,depth=Math.min(R*.046,W*.13),C=R-depth;
+ const segments=options.lowDetail?64:112, rows=options.lowDetail?30:38;
+ const root=new THREE.Group();root.name='Highland_MudTerrain_Wheel';
+ const axis=new THREE.Group();axis.rotation.z=-Math.PI/2;root.add(axis);
+ const rubber=new THREE.MeshStandardMaterial({color:0x222326,roughness:.91,metalness:0});
+ const treadMat=new THREE.MeshStandardMaterial({color:0x292a2c,roughness:.88,metalness:0});
+ const dark=new THREE.MeshStandardMaterial({color:0x17191b,metalness:.72,roughness:.33});
+ const gunmetal=new THREE.MeshStandardMaterial({color:0x373b40,metalness:.78,roughness:.33});
+ const silver=new THREE.MeshStandardMaterial({color:0xb4b8ba,metalness:.85,roughness:.28});
+ const labelMat=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,side:THREE.DoubleSide});
+ const tyre=new THREE.Group(),rim=new THREE.Group();tyre.name='Rubber_and_Tread';rim.name='Removable_Rim';axis.add(tyre,rim);
+ const add=(parent,g,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;};
+ const lathe=(parent,points,m)=>add(parent,new THREE.LatheGeometry(points.map(p=>new THREE.Vector2(...p)),segments),m);
+ // Rounded shoulder, bulging sidewall and a real open bead (not a solid torus).
+ const radial=[[B*.985,W*.74],[B*1.02,W*.87],[B+(C-B)*.16,W*.965],[B+(C-B)*.38,W],[B+(C-B)*.64,W*.96],[B+(C-B)*.83,W*.84],[C*.988,W*.68],[C,W*.47]];
+ const profile=radial.map(([r,y])=>[r,-y]).concat([[C,0]],radial.slice().reverse(),[[B*.985,-W*.74]]);
+ lathe(tyre,profile,rubber);
+ // Crown radius follows the axial position; shoulder lugs wrap down the sidewall.
+ const crown=u=>{const y=Math.abs(u);const outer=radial.slice(3).reverse();if(y<=outer[0][1])return C;for(let i=0;i<outer.length-1;i++){const [r0,y0]=outer[i],[r1,y1]=outer[i+1];if(y<=y1)return r0+(r1-r0)*(y-y0)/(y1-y0);}return outer.at(-1)[0];};
+ const pos=[];
+ function vertex(u,v,h,a){const r=crown(u)+h,t=a+v/C;return [r*Math.cos(t),u,r*Math.sin(t)];}
+ function tri(a,b,c){pos.push(...a,...b,...c);}
+ function lug(poly,a,height){
+  // Beveled polygon extrusion mapped onto the cylinder; the base penetrates the carcass.
+  let u=0,v=0;for(const p of poly){u+=p[0];v+=p[1];}u/=poly.length;v/=poly.length;
+  let points=poly.map(([x,y])=>[x,y]);
+  let area=0;for(let i=0;i<points.length;i++){const j=(i+1)%points.length;area+=points[i][0]*points[j][1]-points[j][0]*points[i][1];}if(area<0)points.reverse();
+  const rings=[points.map(([x,y])=>vertex(x,y,-depth*.34,a)),points.map(([x,y])=>vertex(x,y,height*.67,a)),points.map(([x,y])=>vertex(u+(x-u)*.82,v+(y-v)*.82,height,a))];
+  for(let k=0;k<2;k++)for(let i=0;i<points.length;i++){const j=(i+1)%points.length;tri(rings[k][i],rings[k][j],rings[k+1][j]);tri(rings[k][i],rings[k+1][j],rings[k+1][i]);}
+  const faces=THREE.ShapeUtils.triangulateShape(points.map(p=>new THREE.Vector2(...p)),[]);
+  for(const [i,j,k] of faces){const [x,y]=points[i],[a,b]=points[j],[c,d]=points[k];const forward=(a-x)*(d-y)-(b-y)*(c-x)>0;const q=forward?j:k,r=forward?k:j;tri(rings[2][i],rings[2][q],rings[2][r]);tri(rings[0][r],rings[0][q],rings[0][i]);}
+ }
+ const pitch=2*Math.PI*C/rows;
+ for(let i=0;i<rows;i++){
+  const a=i*2*Math.PI/rows;
+  for(const s of [-1,1]){
+   const c=s*W*.255, u=W*.205, v=pitch*.39, flip=i%2?1:-1;
+   const center=[[-u,-v*.62],[-u*.20,-v],[u*.90,-v*.70],[u,v*.12],[u*.34,v*.94],[-u*.68,v*.75]];
+   lug(center.map(([x,y])=>[c+s*x,y+s*flip*x*.34]),a+(s===1?.46:0)*2*Math.PI/rows,depth);
+   const sh=[ [.48,-.34],[.69,-.45],[.88,-.27],[.94,.02],[.87,.35],[.69,.43],[.48,.22] ];
+   lug(sh.map(([x,y])=>[s*x*W,y*pitch]),a+(s===1?.72:.22)*2*Math.PI/rows,depth*.91);
+  }
+ }
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();g.computeBoundingSphere();add(tyre,g,treadMat).name='Merged_Beveled_Tread';
+ // Molded sidewall ribs and lettering decals on a conforming annular surface.
+ const torus=(parent,r,t,y,m,n=segments)=>{const o=add(parent,new THREE.TorusGeometry(r,t,6,n),m,0,y,0);o.rotation.x=Math.PI/2;return o;};
+ const sideY=r=>{for(let i=0;i<radial.length-1;i++){const [a,b]=radial[i],[c,d]=radial[i+1];if(r>=a&&r<=c)return b+(d-b)*(r-a)/(c-a);}return W*.75;};
+ for(const s of [-1,1])for(const q of [.10,.14,.18,.76,.79]){const r=B+(C-B)*q;torus(tyre,r,R*.002,s*(sideY(r)+R*.0005),rubber);}
+ function sideLettering(){const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;const ctx=canvas.getContext('2d');ctx.clearRect(0,0,1024,1024);
+  function arc(str,angle,r,reverse,size){ctx.font='900 '+size+'px Arial, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const ws=[...str].map(ch=>ctx.measureText(ch).width+2);let theta=angle-ws.reduce((a,b)=>a+b,0)/(2*r);[...str].forEach((ch,i)=>{theta+=ws[i]/(2*r);const t=reverse?Math.PI-theta:theta;ctx.save();ctx.translate(512+Math.cos(t)*r,512+Math.sin(t)*r);ctx.rotate(t+(reverse?-Math.PI/2:Math.PI/2));ctx.fillStyle='#a3a4a5';ctx.strokeStyle='#191919';ctx.lineWidth=1.8;ctx.strokeText(ch,0,0);ctx.fillText(ch,0,0);ctx.restore();theta+=ws[i]/(2*r);});}
+  // Text sits halfway between the bead and shoulder, aligned with the wheel circumference.
+  const textR=(B+(C-B)*.52)/R*512;arc('MUD-TERRAIN M/T',-Math.PI/2,textR,false,46);arc(options.label??'LT315/70R17',Math.PI/2,textR,true,42);
+  const t=new THREE.CanvasTexture(canvas);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;}
+ if(options.lettering!==false&&typeof document!=='undefined'){
+  labelMat.map=sideLettering();
+  for(const s of [1,-1]){const p=[],uv=[],idx=[],rings=12,steps=segments;for(let j=0;j<=rings;j++){const r=B+(C-B)*(.20+.53*j/rings);for(let i=0;i<=steps;i++){const a=i/steps*Math.PI*2,x=Math.cos(a)*r,z=Math.sin(a)*r;p.push(x,s*(sideY(r)+R*.0025),z);uv.push(.5-s*z/(2*R),.5-x/(2*R));}}for(let j=0;j<rings;j++)for(let i=0;i<steps;i++){let a=j*(steps+1)+i,b=a+steps+1;idx.push(a,b,a+1,b,b+1,a+1);}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();const o=add(tyre,geo,labelMat);o.castShadow=false;}
+ }
+ // Deep-dish rim: open barrel, stepped outer lip, six beveled spokes, center cap.
+ const rimY=W*.87, lip=B*.987;
+ lathe(rim,[[lip*.94,-rimY],[lip,-rimY],[lip,rimY],[lip*.95,rimY],[lip*.88,rimY*.88],[lip*.88,-rimY*.82],[lip*.94,-rimY]],dark);
+ for(const s of [-1,1]){torus(rim,lip*.94,B*.026,s*rimY,gunmetal);torus(rim,lip*.83,B*.018,s*(rimY+.002),dark);}
+ const faceY=rimY*.71,hub=B*.29;
+ function cylinder(parent,r1,r2,h,y,m,n=48){return add(parent,new THREE.CylinderGeometry(r1,r2,h,n),m,0,y,0);}
+ cylinder(rim,hub,hub*1.12,B*.25,faceY-B*.055,dark);
+ cylinder(rim,hub*.77,hub*.77,B*.12,faceY+B*.10,gunmetal);
+ cylinder(rim,hub*.61,hub*.61,B*.035,faceY+B*.177,dark);
+ const shape=new THREE.Shape();[ [hub*.69,-B*.13],[B*.57,-B*.095],[B*.85,-B*.16],[B*.91,-B*.12],[B*.91,B*.115],[B*.82,B*.155],[B*.54,B*.075],[hub*.69,B*.13] ].forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();
+ const spokeGeo=new THREE.ExtrudeGeometry(shape,{depth:B*.105,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:B*.016,bevelThickness:B*.012,curveSegments:1});spokeGeo.rotateX(-Math.PI/2);
+ for(let i=0;i<6;i++){const o=add(rim,spokeGeo,dark,0,faceY-B*.08,0);o.rotation.y=i*Math.PI/3;}
+ const boltGeo=new THREE.CylinderGeometry(B*.034,B*.034,B*.034,6),bolts=new THREE.InstancedMesh(boltGeo,silver,24);const dummy=new THREE.Object3D();for(let i=0;i<24;i++){const a=i*Math.PI/12;dummy.position.set(Math.cos(a)*lip*.89,rimY+B*.017,Math.sin(a)*lip*.89);dummy.updateMatrix();bolts.setMatrixAt(i,dummy.matrix);}bolts.castShadow=true;rim.add(bolts);
+ const lugGeo=new THREE.CylinderGeometry(B*.052,B*.052,B*.085,6),nuts=new THREE.InstancedMesh(lugGeo,silver,6);for(let i=0;i<6;i++){const a=i*Math.PI/3;dummy.position.set(Math.cos(a)*hub*.88,faceY+B*.17,Math.sin(a)*hub*.88);dummy.updateMatrix();nuts.setMatrixAt(i,dummy.matrix);}rim.add(nuts);
+ root.userData={diameter,width,rimDiameter,axle:'X',treadBlocks:rows*4,tyre,rim};
+ return root;
+}
+
+// Part 7 \u2014 Wheel & off-road tyre (reference sheet): 17 \u00d7 8.0J wheel, 5 \u00d7 114.3 mm bolt pattern, ET +10,
+// 285/70 R17 mud-terrain tyre, \u00d8876 mm, load index 116 (1,250 kg). Plus a family of rim designs.
+// Wheels are built facing +x (outer face), axle along x, centred on the hub; tyre radius R (matches the Jeep's stock size).
+
+const RIMS = {
+  ht: { name: 'Highland deep-dish beadlock', color: 0x17191b, metal: .72, rough: .33 },
+  m6: { name: 'Off-road 6-spoke 17\u00d78J', color: 0x1a1b1d, metal: .45, rough: .45 },
+  bl: { name: 'Black beadlock', color: 0x141517, metal: .5, rough: .4, ring: 0x2a2c2f },
+  bz: { name: 'Bronze beadlock', color: 0x8a6331, metal: .75, rough: .32, ring: 0x1a1b1d },
+  mesh: { name: 'Gunmetal mesh', color: 0x3d4247, metal: .8, rough: .3 },
+  steel: { name: 'White steel modular', color: 0xe6e6e2, metal: .2, rough: .45 },
+  split: { name: 'Satin split-spoke', color: 0xb7bcc0, metal: .9, rough: .28 }
+};
+function buildWheel(THREE, { R = .419, rim = 'm6', tread = 'mt', tyre = true, low = false } = {}) {
+  const g = new THREE.Group(); g.name = 'Wheel ' + rim;
+  const spec = RIMS[rim] || RIMS.m6, W = .285 * R / .438, rr = R * .49, rw = .2 * R / .438;
+  const rubber = new THREE.MeshStandardMaterial({ color: tread === 'rd' ? 0x111315 : 0x18191b, roughness: .95 });
+  const rubberLug = new THREE.MeshStandardMaterial({ color: 0x1c1d1f, roughness: 1 });
+  const paint = new THREE.MeshStandardMaterial({ color: spec.color, roughness: spec.rough, metalness: spec.metal, side: THREE.DoubleSide });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x0b0c0d, roughness: .7, metalness: .3, side: THREE.DoubleSide });
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xcfd3d6, roughness: .2, metalness: 1 });
+  const add = (p, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; p.add(m); return m };
+  const alongX = m => { m.rotation.z = -Math.PI / 2; return m };     // cylinder/lathe axis y \u2192 x
+
+  // ---------- tyre: lathe carcass + instanced tread blocks ----------
+  const ty = new THREE.Group(); ty.name = 'Tyre'; g.add(ty); ty.visible = tyre;
+  { const h = W / 2, p = [[rr + .005, -h * .82], [rr + .03, -h * .98], [R * .86, -h * 1.02], [R * .95, -h * .96], [R - .012, -h * .8], [R - .012, h * .8], [R * .95, h * .96], [R * .86, h * 1.02], [rr + .03, h * .98], [rr + .005, h * .82]].map(([r, y]) => new THREE.Vector2(r, y));
+    alongX(add(ty, new THREE.LatheGeometry(p, 56), rubber)) }
+  let mtw = null;
+  if (tread === 'mt' || rim === 'ht') mtw = createMudTerrainWheel(THREE, { diameter: 2 * R, width: W * 1.1, rimDiameter: 2 * rr, lowDetail: low, label: R > .45 ? 'LT315/70R17' : 'LT285/70R17' });
+  if (tread === 'mt' && mtw) { ty.children.forEach(c => c.visible = false); const t = mtw.userData.tyre; t.parent.remove(t); const ax = new THREE.Group(); ax.rotation.z = -Math.PI / 2; ax.add(t); ty.add(ax) }
+  { const N = tread === 'rd' || tread === 'mt' ? 0 : 34, blocks = [], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), pos = new THREE.Vector3(), e = new THREE.Euler();
+    for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, st = i % 2 ? 1 : -1;
+      if (tread === 'mt') { blocks.push([a, st * W * .2, W * .36, .02, .05, st * .35], [a + .09, -st * W * .12, W * .18, .018, .04, -st * .3], [a + .045, st * W * .45, W * .1, .02, .045, 0]) }
+      else blocks.push([a, st * W * .22, W * .32, .011, .04, 0], [a + .09, -st * W * .22, W * .32, .011, .04, 0]) }
+    if (blocks.length) { const lug = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), rubberLug, blocks.length);
+      blocks.forEach(([a, x, w, h, d, yaw], i) => { pos.set(x, Math.cos(a) * (R - .014 + h / 2), Math.sin(a) * (R - .014 + h / 2)); e.set(a, yaw, 0); q.setFromEuler(e); s.set(w, h, d); lug.setMatrixAt(i, m4.compose(pos, q, s)) });
+      lug.castShadow = true; ty.add(lug) }
+    if (tread === 'rd') for (const x of [-W * .3, -W * .1, W * .1, W * .3]) { const gr = alongX(add(ty, new THREE.TorusGeometry(R - .011, .004, 6, 64), dark, x)); gr.rotation.set(0, Math.PI / 2, 0) }
+  }
+  // ---------- rim: barrel, lip, face design, hub with 5 \u00d7 114.3 lug nuts ----------
+  const rm = new THREE.Group(); rm.name = 'Rim'; g.add(rm);
+  if (rim === 'ht') { const r = mtw.userData.rim; r.parent.remove(r); const ax = new THREE.Group(); ax.rotation.z = -Math.PI / 2; ax.add(r); rm.add(ax); g.userData.parts = { tyre: ty, rim: rm }; return g }
+  alongX(add(rm, new THREE.CylinderGeometry(rr, rr, rw, 48, 1, true), dark));
+  const lip = add(rm, new THREE.TorusGeometry(rr + .004, .009, 10, 48), paint, rw / 2); lip.rotation.y = Math.PI / 2;
+  const face = new THREE.Group(); face.position.x = rw / 2 - .035; rm.add(face);          // ET +10: face set close to the lip (deep look)
+  alongX(add(face, new THREE.CylinderGeometry(rr * .995, rr * .995, .006, 48), dark, -.04));
+  const spoke = (n, w0, w1, th, mat = paint, off = 0, from = .06, to = rr - .015, z = 0) => { for (let i = 0; i < n; i++) { const a = off + i * Math.PI * 2 / n, s = new THREE.Shape(); s.moveTo(-w0 / 2, from); s.lineTo(w0 / 2, from); s.lineTo(w1 / 2, to); s.lineTo(-w1 / 2, to); s.closePath();
+    const geo = new THREE.ExtrudeGeometry(s, { depth: th, bevelEnabled: true, bevelSize: .004, bevelThickness: .004, bevelSegments: 1 }); geo.translate(0, 0, -th / 2); const m = add(face, geo, mat, z); m.rotation.set(a, Math.PI / 2, 0, 'XYZ') } };
+  switch (rim) {
+    case 'bl': case 'bz': spoke(8, .05, .038, .03); { const ring = new THREE.MeshStandardMaterial({ color: spec.ring, roughness: .4, metalness: .6 }), r2 = add(face, new THREE.TorusGeometry(rr - .006, .016, 10, 48), ring, .012); r2.rotation.y = Math.PI / 2;
+      for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, b = add(face, new THREE.CylinderGeometry(.006, .006, .014, 6), chrome, .03, Math.cos(a) * (rr - .006), Math.sin(a) * (rr - .006)); b.rotation.z = Math.PI / 2 } } break;
+    case 'mesh': spoke(12, .016, .012, .022, paint, 0); spoke(12, .016, .012, .022, paint, .13, .07, rr - .03, -.004); break;
+    case 'steel': { const s = new THREE.Shape(); s.absarc(0, 0, rr - .01, 0, Math.PI * 2, false); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, h = new THREE.Path(); h.absarc(Math.cos(a) * rr * .62, Math.sin(a) * rr * .62, rr * .14, 0, Math.PI * 2, true); s.holes.push(h) }
+      const geo = new THREE.ExtrudeGeometry(s, { depth: .012, bevelEnabled: true, bevelSize: .006, bevelThickness: .006, bevelSegments: 2 }); const m = add(face, geo, paint); m.rotation.y = Math.PI / 2; m.position.x = -.006;
+      const dish = alongX(add(face, new THREE.CylinderGeometry(rr * .42, rr * .5, .03, 32), paint, .01)) } break;
+    case 'split': for (let i = 0; i < 5; i++) { const off = i * Math.PI * 2 / 5; spoke(1, .022, .02, .026, paint, off - .085); spoke(1, .022, .02, .026, paint, off + .085) } break;
+    default: spoke(6, .07, .05, .034);           // m6: the sheet's 6-spoke
+  }
+  // hub, centre cap and 5 lug nuts on a 114.3 mm circle
+  alongX(add(face, new THREE.CylinderGeometry(.068, .075, .045, 32), paint, .012));
+  alongX(add(face, new THREE.CylinderGeometry(.032, .032, .012, 24), rim === 'steel' ? dark : chrome, .04));
+  for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + .3, n = alongX(add(face, new THREE.CylinderGeometry(.009, .009, .02, 6), chrome, .04, Math.cos(a) * .057, Math.sin(a) * .057)) }
+  g.userData.parts = { tyre: ty, rim: rm };
+  return g;
+}
+
+// Part Lab display: the sheet wheel (6-spoke + 285/70 R17 M/T) and the five other rim designs in an arc.
+function buildWheelSet(THREE) {
+  const g = new THREE.Group(); g.name = 'WheelAndTyre';
+  const main = buildWheel(THREE, { R: .438, rim: 'm6', tread: 'mt' }); main.rotation.y = -Math.PI / 2 + .35; main.position.set(0, .438, .35);
+  const hero = new THREE.Group(); hero.add(main); hero.userData.explode = new THREE.Vector3(0, 0, 0); g.add(hero);
+  main.userData.parts.tyre.userData.home = main.userData.parts.tyre.position.clone(); main.userData.parts.tyre.userData.explode = new THREE.Vector3(-.28, 0, 0);
+  const others = ['ht', 'bl', 'bz', 'mesh', 'steel', 'split'];
+  others.forEach((r, i) => { const w = buildWheel(THREE, { R: .438, rim: r, tyre: false }), a = (i - 2.5) * .5; w.rotation.y = -Math.PI / 2 + a * .5; w.position.set(Math.sin(a) * 1.05, .23, -.45 - Math.cos(a) * .25); const h = new THREE.Group(); h.add(w); h.userData.explode = new THREE.Vector3(0, .12, -.15); g.add(h) });
+  for (const p of g.children) p.userData.home = p.position.clone();
+  const tyre = main.userData.parts.tyre;
+  return {
+    group: g,
+    explode(t) { for (const p of g.children) p.position.copy(p.userData.home).addScaledVector(p.userData.explode, t * 1.6); tyre.position.copy(tyre.userData.home).addScaledVector(tyre.userData.explode, t * 1.6) },
+    spec: [['Wheel size', '17 \u00d7 8.0J'], ['Bolt pattern', '5 \u00d7 114.3 mm'], ['Offset (ET)', '+10 mm'], ['Tyre size', '285/70 R17'], ['Tyre \u00d8', '876 mm'], ['Tread type', 'Mud-terrain (M/T)'], ['Load index', '116 (1,250 kg)'], ['Rim designs', '7 styles']]
+  };
+}
+
+// Part 1 \u2014 Front bull bar + winch (technical reference sheet v3)
+// W 1,300 \u00d7 H 420 \u00d7 D 340 mm \u00b7 bull-bar tube \u00d860 mm \u00b7 shell 6\u20138 mm \u00b7 winch plate 6\u20138 mm \u00b7 shackle pin \u2248 \u00d822 mm.
+// Separate parts (bar, shell, winch, plate, brackets, shackle mounts, fairlead, hardware) so it can explode/animate.
+// Model coordinates of the Jeep: metres, ground y = 0, forward +z.
+function buildFrontBumper(THREE) {
+  const g = new THREE.Group(); g.name = 'FrontBullBarWinch';
+  const paint = new THREE.MeshStandardMaterial({ color: 0x1b1d1f, roughness: .7, metalness: .3 });
+  const paint2 = new THREE.MeshStandardMaterial({ color: 0x26292c, roughness: .62, metalness: .32 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x0c0d0e, roughness: .85 });
+  const red = new THREE.MeshStandardMaterial({ color: 0xd2281d, roughness: .32, metalness: .1 });
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xd3d7da, roughness: .2, metalness: .95 });
+  const cable = new THREE.MeshStandardMaterial({ color: 0x9ea3a7, roughness: .38, metalness: .9 });
+  const bolt = new THREE.MeshStandardMaterial({ color: 0x8e9398, roughness: .35, metalness: .85 });
+  const part = (name, explode) => { const p = new THREE.Group(); p.name = name; p.userData.explode = new THREE.Vector3(...explode); g.add(p); return p };
+  const add = (p, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; p.add(m); return m };
+  const Y = .5, ZB = 2.28, ZF = 2.6;
+  const shellPiece = (p, pts, x0, x1, mat, ch = .025) => { const s = new THREE.Shape(); pts.forEach(([z, y], i) => i ? s.lineTo(z, y) : s.moveTo(z, y)); const geo = new THREE.ExtrudeGeometry(s, { depth: x1 - x0 - ch * 2, bevelEnabled: true, bevelSegments: 1, bevelSize: ch * .6, bevelThickness: ch }); geo.rotateY(-Math.PI / 2); return add(p, geo, mat, x1 - ch, 0, 0) };
+  const wingProfile = [[ZB, Y], [ZF - .06, Y], [ZF, Y + .06], [ZF, Y + .13], [ZF - .045, Y + .185], [ZB, Y + .185]];
+
+  // \u2461 Bumper shell: two boxy wings + a low centre front wall around the winch bay
+  const shell = part('Bumper shell', [0, 0, 0]);
+  shellPiece(shell, wingProfile, -.65, -.33, paint, .035);
+  shellPiece(shell, wingProfile, .33, .65, paint, .035);
+  shellPiece(shell, [[ZF - .075, Y], [ZF - .06, Y], [ZF, Y + .06], [ZF, Y + .11], [ZF - .03, Y + .125], [ZF - .075, Y + .125]], -.345, .345, paint, .01);
+  add(shell, new THREE.BoxGeometry(.7, .02, ZF - ZB - .07), paint2, 0, Y + .01, (ZB + ZF - .07) / 2);
+  add(shell, new THREE.BoxGeometry(.7, .11, .02), paint2, 0, Y + .065, ZB + .01);
+  for (const k of [-1, 1]) {
+    add(shell, new THREE.BoxGeometry(.075, .012, .075), dark, k * .53, Y + .19, 2.44);
+    for (const y of [Y + .085, Y + .115]) { const h = add(shell, new THREE.CylinderGeometry(.011, .011, .01, 12), dark, k * .43, y, ZF + .001); h.rotation.x = Math.PI / 2 }
+    const h2 = add(shell, new THREE.CylinderGeometry(.016, .016, .01, 14), dark, k * .6, Y + .1, ZF - .012); h2.rotation.x = Math.PI / 2; h2.rotation.z = k * -.6;
+  }
+  // \u2463 Winch plate with slots
+  const plate = part('Winch plate', [0, .09, 0]);
+  add(plate, new THREE.BoxGeometry(.6, .008, .22), paint2, 0, Y + .024, 2.43);
+  for (const x of [-.18, -.06, .06, .18]) add(plate, new THREE.BoxGeometry(.07, .009, .018), dark, x, Y + .025, 2.36);
+  // \u2462 Winch: steel cable drum, faceted motor, chunky gear housing, control box
+  const w = part('Winch', [0, .2, 0]);
+  const ax = m => { m.rotation.z = Math.PI / 2; return m }, WY = Y + .115, WZ = 2.43;
+  ax(add(w, new THREE.CylinderGeometry(.07, .07, .32, 32), cable, 0, WY, WZ));
+  for (let i = 0; i < 13; i++) { const r = add(w, new THREE.TorusGeometry(.072, .0055, 6, 32), cable, -.144 + i * .024, WY, WZ); r.rotation.y = Math.PI / 2 }
+  for (const k of [-1, 1]) ax(add(w, new THREE.CylinderGeometry(.092, .092, .018, 32), paint, k * .168, WY, WZ));
+  ax(add(w, new THREE.CylinderGeometry(.088, .088, .17, 8), paint, -.27, WY, WZ));
+  ax(add(w, new THREE.CylinderGeometry(.07, .08, .04, 8), paint2, -.375, WY, WZ));
+  add(w, new THREE.BoxGeometry(.13, .17, .17), paint, .265, WY, WZ);
+  add(w, new THREE.BoxGeometry(.03, .14, .14), paint2, .345, WY, WZ);
+  add(w, new THREE.CylinderGeometry(.018, .018, .03, 12), dark, .265, WY + .1, WZ);
+  for (const [y, z] of [[WY - .075, WZ + .085], [WY + .075, WZ + .085]]) ax(add(w, new THREE.CylinderGeometry(.009, .009, .36, 8), bolt, 0, y, z));
+  { const s = new THREE.Shape(), a = .13, b = .075, r = .02; s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.quadraticCurveTo(a, -b, a, -b + r); s.lineTo(a, b - r); s.quadraticCurveTo(a, b, a - r, b); s.lineTo(-a + r, b); s.quadraticCurveTo(-a, b, -a, b - r); s.lineTo(-a, -b + r); s.quadraticCurveTo(-a, -b, -a + r, -b);
+    const geo = new THREE.ExtrudeGeometry(s, { depth: .07, bevelEnabled: true, bevelSize: .012, bevelThickness: .012, bevelSegments: 2 }); geo.rotateX(-Math.PI / 2); add(w, geo, paint, 0, WY + .085, WZ) }
+  // \u2466 Hawse fairlead on the centre front wall
+  const fl = part('Fairlead', [0, 0, .14]);
+  { const s = new THREE.Shape(), a = .13, b = .042; s.absarc(-a + b, 0, b, Math.PI / 2, Math.PI * 1.5, false); s.lineTo(a - b, -b); s.absarc(a - b, 0, b, -Math.PI / 2, Math.PI / 2, false); s.lineTo(-a + b, b);
+    const h = new THREE.Path(); h.absarc(-.065, 0, .017, Math.PI / 2, Math.PI * 1.5, false); h.lineTo(.065, -.017); h.absarc(.065, 0, .017, -Math.PI / 2, Math.PI / 2, false); h.lineTo(-.065, .017); s.holes.push(h);
+    add(fl, new THREE.ExtrudeGeometry(s, { depth: .02, bevelEnabled: true, bevelSize: .008, bevelThickness: .008, bevelSegments: 3 }), chrome, 0, Y + .085, ZF + .004) }
+  for (const x of [-.105, .105]) { const b = add(fl, new THREE.CylinderGeometry(.009, .009, .012, 6), bolt, x, Y + .085, ZF + .03); b.rotation.x = Math.PI / 2 }
+  { const c = add(fl, new THREE.CylinderGeometry(.006, .006, .2, 8), cable, 0, Y + .1, ZF - .08); c.rotation.x = 1.35 }
+  // \u2465 Shackle mounts + red D-shackles
+  for (const k of [-1, 1]) {
+    const sm = part('Shackle mount ' + (k < 0 ? 'L' : 'R'), [k * .06, -.05, .16]), x = k * .49;
+    for (const d of [-.03, .03]) { const t = new THREE.Shape(); t.moveTo(0, 0); t.lineTo(.07, 0); t.absarc(.07, .04, .04, -Math.PI / 2, Math.PI / 2, false); t.lineTo(0, .08); t.lineTo(0, 0); const geo = new THREE.ExtrudeGeometry(t, { depth: .016, bevelEnabled: false }); geo.rotateY(-Math.PI / 2); add(sm, geo, paint2, x + d + .008, Y + .03, ZF - .02) }
+    const sh = new THREE.Group(); sh.position.set(x, Y + .07, ZF + .05); sm.add(sh);
+    const bow = add(sh, new THREE.TorusGeometry(.05, .013, 12, 32, Math.PI * 1.32), red, 0, -.052, 0); bow.rotation.set(0, Math.PI / 2, Math.PI * 1.34);
+    const pin = add(sh, new THREE.CylinderGeometry(.011, .011, .1, 12), chrome, 0, 0, 0); pin.rotation.z = Math.PI / 2;
+    for (const e of [-1, 1]) { const c = add(sh, new THREE.CylinderGeometry(.02, .02, .014, 14), red, e * .045, 0, 0); c.rotation.z = Math.PI / 2 }
+  }
+  // \u2460 Bull-bar tube \u00d860 on tapered foot blocks
+  const bar = part('Bull bar tube', [0, .26, 0]);
+  for (const k of [-1, 1]) add(bar, new THREE.CylinderGeometry(.04, .062, .07, 4), paint, k * .53, Y + .22, 2.44).rotation.y = Math.PI / 4;
+  const pts = [[-.53, Y + .25, 2.44], [-.5, Y + .33, 2.445], [-.45, Y + .39, 2.45], [-.36, Y + .415, 2.45], [0, Y + .42, 2.45], [.36, Y + .415, 2.45], [.45, Y + .39, 2.45], [.5, Y + .33, 2.445], [.53, Y + .25, 2.44]].map(p => new THREE.Vector3(...p));
+  add(bar, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), 72, .03, 16), paint);
+  // \u2464 Mounting brackets (L/R)
+  for (const k of [-1, 1]) {
+    const br = part('Mounting bracket ' + (k < 0 ? 'L' : 'R'), [k * .1, -.08, -.2]);
+    add(br, new THREE.BoxGeometry(.1, .14, .012), paint2, k * .44, Y + .09, ZB - .006);
+    add(br, new THREE.BoxGeometry(.012, .14, .14), paint2, k * .44 + k * .044, Y + .09, ZB - .07);
+    for (const y of [Y + .05, Y + .13]) for (const z of [ZB - .04, ZB - .1]) { const b = add(br, new THREE.CylinderGeometry(.011, .011, .01, 6), bolt, k * .44 + k * .052, y, z); b.rotation.z = Math.PI / 2 }
+  }
+  // \u2467 Hardware
+  const hw = part('Hardware', [0, -.12, 0]);
+  for (const k of [-1, 1]) for (const z of [2.37, 2.49]) add(hw, new THREE.CylinderGeometry(.01, .01, .012, 6), bolt, k * .127, Y + .032, z);
+  // close the gap to the body: back face sits on the frame horns just ahead of the grille (z 2.12) + end infill plates
+  for (const k of [-1, 1]) { const ip = new THREE.Mesh(new THREE.BoxGeometry(.2, .16, .14), paint2); ip.position.set(k * .55, Y + .09, ZB - .06); ip.castShadow = true; shell.add(ip) }
+  { const v = new THREE.Mesh(new THREE.BoxGeometry(1.0, .07, .06), paint2); v.position.set(0, Y + .215, ZB - .02); shell.add(v) }   // top valance under the grille
+  g.position.z = -.135;
+  for (const p of g.children) p.userData.home = p.position.clone();
+  return {
+    group: g, winch: w,
+    explode(t) { for (const p of g.children) p.position.copy(p.userData.home).addScaledVector(p.userData.explode, t * 1.6) },
+    spec: [['W \u00d7 H \u00d7 D', '1,300 \u00d7 420 \u00d7 340 mm'], ['Bull bar tube', '\u00d860 mm'], ['Bumper shell', '6\u20138 mm steel'], ['Winch plate', '6\u20138 mm'], ['Shackle pin', '\u2248 \u00d822 mm'], ['Fairlead', 'Hawse, synthetic or steel rope'], ['Finish', 'Matte painted steel']]
+  };
+}
+
+// Part 2 \u2014 Steel roof rack (reference sheet): 1,650 L \u00d7 1,250 W \u00d7 140 H mm, \u00d831.8 mm (1.25") tube frame,
+// slats 25 \u00d7 25 \u00d7 2 mm RHS at ~120 mm, 4 mm plate brackets, 6 \u00d7 M10 to roll bar / body, 150 kg static load.
+// Jeep model coordinates (metres, forward +z). Rack bottom sits at y 1.95 over the roll cage.
+function buildRoofRack(THREE, opts = {}) {
+  const g = new THREE.Group(); g.name = 'SteelRoofRack';
+  const paint = new THREE.MeshStandardMaterial({ color: 0x1a1c1e, roughness: .62, metalness: .38 });
+  const paint2 = new THREE.MeshStandardMaterial({ color: 0x25282b, roughness: .58, metalness: .4 });
+  const bolt = new THREE.MeshStandardMaterial({ color: 0x8e9398, roughness: .35, metalness: .85 });
+  const rubber = new THREE.MeshStandardMaterial({ color: 0x0c0d0e, roughness: .9 });
+  const led = new THREE.MeshStandardMaterial({ color: 0xfff3d6, emissive: 0xffe2a0, emissiveIntensity: 1.1, roughness: .2 });
+  const part = (name, ex) => { const p = new THREE.Group(); p.name = name; p.userData.explode = new THREE.Vector3(...ex); g.add(p); return p };
+  const add = (p, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; p.add(m); return m };
+  const R = .0159, W = 1.25 / 2 - R, ZF = .64, ZR = ZF - 1.65 + R * 2, Y0 = 1.885 + R, Y1 = 1.885 + .14 - R, rc = .13;
+  // rounded-rectangle loop; front edge can drop to make the wind fairing
+  const loop = (y, yFront, inset = 0) => { const w = W - inset, f = ZF - inset - .0, r = ZR + inset, pts = [];
+    const corner = (cx, cz, a0, yy) => { for (let i = 0; i <= 4; i++) { const a = a0 + i * Math.PI / 8; pts.push(new THREE.Vector3(cx + Math.cos(a) * rc, yy, cz + Math.sin(a) * rc)) } };
+    corner(w - rc, f - rc, 0, yFront); corner(-w + rc, f - rc, Math.PI / 2, yFront); corner(-w + rc, r + rc, Math.PI, y); corner(w - rc, r + rc, Math.PI * 1.5, y);
+    return new THREE.CatmullRomCurve3(pts, true, 'centripetal') };
+
+  // Tube frame: lower loop, upper loop (front corners drop into a fairing), posts
+  const frame = part('Tube frame \u00d831.8', [0, .2, 0]);
+  add(frame, new THREE.TubeGeometry(loop(Y0, Y0), 140, R, 12, true), paint);
+  add(frame, new THREE.TubeGeometry(loop(Y1, Y0 + .055, .02), 140, R, 12, true), paint);
+  const sides = [ZF - .32, ZF - .62, ZF - .92, ZF - 1.22, ZR + .14];
+  for (const k of [-1, 1]) for (const z of sides) add(frame, new THREE.CylinderGeometry(R * .85, R * .85, Y1 - Y0, 10), paint, k * (W - .01), (Y0 + Y1) / 2, z);
+  for (const x of [-.3, 0, .3]) add(frame, new THREE.CylinderGeometry(R * .85, R * .85, Y1 - Y0, 10), paint, x, (Y0 + Y1) / 2, ZR + .01);
+  // cross members carrying the slats
+  for (const z of [ZF - .16, ZF - .6, ZF - 1.05, ZR + .12]) { const c = add(frame, new THREE.CylinderGeometry(R * .9, R * .9, W * 2, 10), paint, 0, Y0, z); c.rotation.z = Math.PI / 2 }
+  // Slats: 25 \u00d7 25 RHS running lengthwise, ~120 mm apart
+  const slats = part('Slats 25\u00d725 RHS', [0, .42, 0]);
+  const n = 9, span = .96;
+  for (let i = 0; i < n; i++) add(slats, new THREE.BoxGeometry(.025, .025, ZF - ZR - .14), paint2, -span / 2 + i * span / (n - 1), Y0 + R + .0125, (ZF + ZR) / 2 - .02);
+  // Integrated LED bar in the front fairing
+  const lb = part('LED light bar', [0, .2, .3]);
+  add(lb, new THREE.BoxGeometry(.86, .05, .05), paint, 0, Y0 + .03, ZF - .02);
+  for (let i = 0; i < 10; i++) add(lb, new THREE.BoxGeometry(.074, .03, .006), led, -.387 + i * .086, Y0 + .03, ZF + .006);
+  for (const k of [-1, 1]) add(lb, new THREE.BoxGeometry(.03, .05, .05), paint2, k * .45, Y0 + .03, ZF - .02);
+  // Brackets: 4 mm plate L-feet, 3 per side, M10 bolts, rubber pads
+  const br = part('Mounting brackets (4 mm)', [0, -.02, 0]);
+  // clamp brackets onto the roll-cage side rails (rail centre x \u00b10.65, y 1.805, tube r \u2248 0.03)
+  const feet = [ZF - .2, ZF - .82, ZR + .12], RX = .65, RY = 1.805, RR = .031;
+  for (const k of [-1, 1]) for (const z of feet) {
+    add(br, new THREE.BoxGeometry(.075, .006, .07), paint2, k * (RX - .012), Y0 - R - .003, z);            // tab under the rack tube
+    add(br, new THREE.BoxGeometry(.006, Y0 - R - (RY + RR), .07), paint2, k * (RX + .03), (Y0 - R + RY + RR) / 2, z);   // 4 mm drop plate
+    add(br, new THREE.BoxGeometry(.07, .022, .07), paint2, k * RX, RY + RR + .011, z);                      // saddle on the rail
+    add(br, new THREE.BoxGeometry(.07, .004, .07), rubber, k * RX, RY + RR + .002, z);
+    const ub = add(br, new THREE.TorusGeometry(RR + .006, .0055, 8, 20, Math.PI), bolt, k * RX, RY, z); ub.rotation.z = Math.PI;   // U-bolt round the rail
+    for (const dx of [-1, 1]) { add(br, new THREE.CylinderGeometry(.0055, .0055, .03, 8), bolt, k * RX + dx * (RR + .006), RY + .02, z); add(br, new THREE.CylinderGeometry(.009, .009, .007, 6), bolt, k * RX + dx * (RR + .006), RY + RR + .025, z) }
+  }
+  // optional expedition load: 2 recovery boards on mount pins + 20 L jerry can in a steel holder
+  const load = part('Expedition load', [0, .45, 0]); load.visible = !!opts.load;
+  const top = Y0 + R + .025;                                   // top of the slats
+  const orange = new THREE.MeshStandardMaterial({ color: 0xe8701a, roughness: .7 }), orangeD = new THREE.MeshStandardMaterial({ color: 0xb9520f, roughness: .8 });
+  const olive = new THREE.MeshStandardMaterial({ color: 0x4a5a2c, roughness: .55, metalness: .15 }), oliveD = new THREE.MeshStandardMaterial({ color: 0x3a4722, roughness: .6, metalness: .15 });
+  { // board outline: long rounded plate with tapered digging ends and 3 handle slots
+    const L = 1.07, Wb = .33, sh = new THREE.Shape(), t = .06;
+    sh.moveTo(-L / 2 + t, -Wb / 2); sh.lineTo(L / 2 - t, -Wb / 2); sh.lineTo(L / 2, -Wb / 2 + .05); sh.lineTo(L / 2, Wb / 2 - .05); sh.lineTo(L / 2 - t, Wb / 2); sh.lineTo(-L / 2 + t, Wb / 2); sh.lineTo(-L / 2, Wb / 2 - .05); sh.lineTo(-L / 2, -Wb / 2 + .05); sh.lineTo(-L / 2 + t, -Wb / 2);
+    for (const hx of [-.38, 0, .38]) { const h = new THREE.Path(); h.absarc(hx - .05, 0, .022, Math.PI / 2, Math.PI * 1.5, false); h.lineTo(hx + .05, -.022); h.absarc(hx + .05, 0, .022, -Math.PI / 2, Math.PI / 2, false); h.lineTo(hx - .05, .022); sh.holes.push(h) }
+    const boardGeo = new THREE.ExtrudeGeometry(sh, { depth: .022, bevelEnabled: true, bevelSize: .006, bevelThickness: .006, bevelSegments: 2 }); boardGeo.rotateX(-Math.PI / 2); boardGeo.rotateY(Math.PI / 2);
+    const nub = new THREE.ConeGeometry(.009, .016, 6), nubs = [];
+    for (let a = -.48; a <= .48; a += .06) for (const b of [-.12, -.06, .06, .12]) if (Math.abs(((a + .48) % .38) - .19) > .02 || Math.abs(b) > .07) nubs.push([b, a]);
+    for (const [bx, lift] of [[-.4, 0], [-.4, .042]]) {
+      add(load, boardGeo, orange, bx, top + .004 + lift, -.28);
+      const inst = new THREE.InstancedMesh(nub, orangeD, nubs.length), m4 = new THREE.Matrix4();
+      nubs.forEach(([x, z], i) => inst.setMatrixAt(i, m4.makeTranslation(bx + x, top + .04 + lift, -.28 + z))); inst.castShadow = true; load.add(inst);
+    }
+    for (const z of [-.28 - .38, -.28 + .38]) { add(load, new THREE.CylinderGeometry(.01, .01, .12, 10), bolt, -.4, top + .05, z); add(load, new THREE.CylinderGeometry(.03, .03, .02, 6), paint2, -.4, top + .115, z) }
+  }
+  { // NATO jerry can 470 \u00d7 340 \u00d7 160, upright, in a steel holder
+    const jx = .36, jz = ZR + .3, H = .47, Wj = .34, Dj = .16, base = top + .012;
+    const sh = new THREE.Shape(); sh.moveTo(-Wj / 2, 0); sh.lineTo(Wj / 2, 0); sh.lineTo(Wj / 2, H - .07); sh.lineTo(Wj / 2 - .05, H); sh.lineTo(-Wj / 2 + .05, H); sh.lineTo(-Wj / 2, H - .07); sh.lineTo(-Wj / 2, 0);
+    const can = new THREE.ExtrudeGeometry(sh, { depth: Dj - .02, bevelEnabled: true, bevelSize: .01, bevelThickness: .01, bevelSegments: 3 }); can.translate(0, 0, -(Dj - .02) / 2);
+    const cg = new THREE.Group(); cg.position.set(jx, base, jz); cg.rotation.y = Math.PI / 2; load.add(cg);
+    add(cg, can, olive);
+    for (const s2 of [-1, 1]) for (const sgn of [-1, 1]) { const x = add(cg, new THREE.BoxGeometry(.4, .016, .006), oliveD, 0, H * .45, s2 * (Dj / 2 + .002)); x.rotation.z = sgn * .9 }
+    for (const hx of [-.09, 0, .09]) { const hb = add(cg, new THREE.CylinderGeometry(.009, .009, .1, 8), olive, hx, H + .035, 0); hb.rotation.x = Math.PI / 2; add(cg, new THREE.BoxGeometry(.012, .04, .012), olive, hx, H + .015, -.045); add(cg, new THREE.BoxGeometry(.012, .04, .012), olive, hx, H + .015, .045) }
+    const sp = add(cg, new THREE.CylinderGeometry(.03, .034, .05, 14), oliveD, Wj / 2 - .07, H + .01, 0); sp.rotation.z = -.5;
+    // holder: base tray, two uprights, strap with buckle
+    add(cg, new THREE.BoxGeometry(Wj + .04, .012, Dj + .04), paint2, 0, -.006, 0);
+    for (const sx of [-1, 1]) add(cg, new THREE.BoxGeometry(.025, H * .7, .025), paint2, sx * (Wj / 2 + .02), H * .35, -(Dj / 2 + .015));
+    add(cg, new THREE.BoxGeometry(Wj + .06, .035, Dj + .05), new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: .9 }), 0, H * .62, 0);
+    add(cg, new THREE.BoxGeometry(.04, .045, .012), bolt, 0, H * .62, Dj / 2 + .03);
+  }
+  for (const p of g.children) p.userData.home = p.position.clone();
+  return {
+    group: g, load,
+    explode(t) { for (const p of g.children) p.position.copy(p.userData.home).addScaledVector(p.userData.explode, t * 1.6) },
+    spec: [['L \u00d7 W \u00d7 H', '1,650 \u00d7 1,250 \u00d7 140 mm'], ['Frame', '\u00d831.8 mm (1.25") tube'], ['Slats', '25 \u00d7 25 \u00d7 2 mm RHS'], ['Slat spacing', '120 mm typ.'], ['Brackets', '4 mm plate'], ['Mounting', '6 \u00d7 M10 to roll bar / body'], ['Load (static)', '150 kg']]
+  };
+}
+
+// Part 3 \u2014 Snorkel (reference sheet): UV-stabilised HDPE/ABS, inlet head 160 \u00d7 90 mm, tube \u00d890 mm, height 920 mm,
+// 3 \u00d7 M6 brackets + hose clamps, silicone waterproof seal. Right-hand fender \u2192 up the windscreen pillar.
+// Jeep model coordinates (metres, forward +z). Fender top y \u2248 1.03, windscreen pillar x \u2248 0.70.
+function buildSnorkel(THREE) {
+  const g = new THREE.Group(); g.name = 'Snorkel';
+  const abs = new THREE.MeshStandardMaterial({ color: 0x1c1d1f, roughness: .78, metalness: .05 });
+  const abs2 = new THREE.MeshStandardMaterial({ color: 0x262829, roughness: .7, metalness: .05 });
+  const steel = new THREE.MeshStandardMaterial({ color: 0xb8bcc0, roughness: .3, metalness: .9 });
+  const rubber = new THREE.MeshStandardMaterial({ color: 0x0b0c0d, roughness: .95 });
+  const silicone = new THREE.MeshStandardMaterial({ color: 0x3a3d40, roughness: .85 });
+  const part = (name, ex) => { const p = new THREE.Group(); p.name = name; p.userData.explode = new THREE.Vector3(...ex); g.add(p); return p };
+  const add = (p, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; p.add(m); return m };
+  const R = .045, V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const ring = (p, c, dir, r, t, mat) => { const m = add(p, new THREE.TorusGeometry(r, t, 8, 28), mat, c.x, c.y, c.z); m.quaternion.setFromUnitVectors(V(0, 0, 1), dir.clone().normalize()); return m };
+
+  // windscreen pillar line on the Jeep model: z(y) \u2014 the snorkel runs parallel to it, just in front and outside
+  const pillarZ = y => .86 - .435 * (y - 1.12), X = .8, B = V(X, 1.1, 1.0), T = V(X - .01, 1.83, 1.0 - .435 * .73);
+  // Base elbow out of the fender top with a silicone-sealed flange
+  const base = part('Fender elbow + seal', [0, -.16, .04]);
+  const elbow = new THREE.CatmullRomCurve3([V(.62, .9, 1.06), V(.74, .95, 1.04), V(X, 1.02, 1.02), B], false, 'centripetal');
+  add(base, new THREE.TubeGeometry(elbow, 24, R * .96, 18), abs2);
+  { const f = add(base, new THREE.CylinderGeometry(.075, .08, .012, 28), silicone, X, 1.036, 1.02); f.scale.z = 1.25 }
+  for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3 + .5; add(base, new THREE.CylinderGeometry(.007, .007, .006, 6), steel, X + Math.cos(a) * .062, 1.045, 1.02 + Math.sin(a) * .078) }
+
+  // Main body: one straight \u00d890 tube on the windscreen rake
+  const body = part('Body tube \u00d890', [.12, .05, 0]);
+  const path = new THREE.CatmullRomCurve3([B, B.clone().lerp(T, .5), T]);
+  add(body, new THREE.TubeGeometry(path, 24, R, 24), abs);
+  const dir = T.clone().sub(B).normalize();
+  for (const t of [.04, .5]) ring(body, path.getPoint(t), dir, R + .003, .004, abs2);                 // moulded joint rings
+
+  // Hose clamps (stainless) at the elbow joint and under the head
+  const cl = part('Hose clamps', [.16, 0, .05]);
+  for (const t of [.02, .97]) { const p = path.getPoint(t); ring(cl, p, dir, R + .005, .005, steel); add(cl, new THREE.BoxGeometry(.016, .016, .02), steel, p.x + R + .008, p.y, p.z) }
+
+  // Cobra-style ram head: neck bends forward into a wide scoop facing the direction of travel
+  const head = part('Inlet head 160\u00d790', [0, .2, .08]);
+  const neck = new THREE.CatmullRomCurve3([T, T.clone().addScaledVector(dir, .05), V(X - .01, 1.9, T.z + .02), V(X - .01, 1.925, T.z + .09)], false, 'centripetal');
+  add(head, new THREE.TubeGeometry(neck, 20, R * 1.04, 22), abs);
+  const hs = new THREE.Shape(), a = .085, b = .062, r = .03;
+  hs.moveTo(-a + r, -b); hs.lineTo(a - r, -b); hs.quadraticCurveTo(a, -b, a, -b + r); hs.lineTo(a, b - r); hs.quadraticCurveTo(a, b, a - r, b); hs.lineTo(-a + r, b); hs.quadraticCurveTo(-a, b, -a, b - r); hs.lineTo(-a, -b + r); hs.quadraticCurveTo(-a, -b, -a + r, -b);
+  const hg = new THREE.ExtrudeGeometry(hs, { depth: .15, bevelEnabled: true, bevelSize: .018, bevelThickness: .02, bevelSegments: 4 }); hg.translate(0, 0, -.075);
+  const H = new THREE.Group(); H.position.set(X - .01, 1.93, T.z + .13); H.rotation.x = -.12; head.add(H);
+  add(H, hg, abs);
+  add(H, new THREE.BoxGeometry(.15, .1, .006), rubber, 0, -.004, .096);
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) add(H, new THREE.BoxGeometry(.018, .016, .01), abs2, -.055 + i * .022, -.037 + j * .022, .098);
+  add(H, new THREE.BoxGeometry(.19, .014, .05), abs2, 0, .075, .08);                                   // rain hood lip
+
+  // 3 \u00d7 M6 brackets from the tube back to the windscreen pillar
+  const br = part('Pillar brackets (M6)', [-.08, 0, -.06]);
+  for (const t of [.3, .6, .88]) {
+    const p = path.getPoint(t), q = V(.705, p.y, pillarZ(p.y)), len = p.distanceTo(q), m = p.clone().add(q).multiplyScalar(.5);
+    const arm = add(br, new THREE.BoxGeometry(.03, .022, len), abs2, m.x, m.y, m.z); arm.quaternion.setFromUnitVectors(V(0, 0, 1), q.clone().sub(p).normalize());
+    ring(br, p, dir, R + .006, .006, abs2);
+    add(br, new THREE.BoxGeometry(.012, .04, .05), abs2, q.x, q.y, q.z);
+    for (const dy of [-.012, .012]) { const b2 = add(br, new THREE.CylinderGeometry(.005, .005, .012, 6), steel, q.x + .008, q.y + dy, q.z); b2.rotation.z = Math.PI / 2 }
+  }
+  for (const p of g.children) p.userData.home = p.position.clone();
+  return {
+    group: g,
+    explode(t) { for (const p of g.children) p.position.copy(p.userData.home).addScaledVector(p.userData.explode, t * 1.6) },
+    spec: [['Material', 'UV-stabilised HDPE / ABS'], ['Inlet', '160 \u00d7 90 mm'], ['Tube', '\u00d890 mm'], ['Height', '920 mm'], ['Mount', '3 \u00d7 M6 + hose clamps'], ['Seal', 'Silicone (waterproof)'], ['Wading depth', '76 \u2192 150 cm']]
+  };
+}
+
+// Part 4 \u2014 Fender flares (sheet): UV-stable ABS/PP, +50 mm width per side, 1,000 \u00d7 320 mm, \u00d86.5 mm holes \u00d7 8 per flare,
+// 4.6 kg set. High-clearance angular arch so 37" tyres can articulate. Jeep model coordinates (metres, forward +z).
+// Stock flare: outer face x \u2248 0.97, top y \u2248 1.03, span \u00b10.55 m around the wheel centre (z \u00b11.505).
+function buildFenderFlares(THREE) {
+  const g = new THREE.Group(); g.name = 'FenderFlares';
+  const abs = new THREE.MeshStandardMaterial({ color: 0x18191b, roughness: .82, metalness: .02, side: THREE.DoubleSide });
+  const abs2 = new THREE.MeshStandardMaterial({ color: 0x212325, roughness: .74, metalness: .03, side: THREE.DoubleSide });
+  const bolt = new THREE.MeshStandardMaterial({ color: 0x8e9398, roughness: .35, metalness: .85 });
+  const amber = new THREE.MeshStandardMaterial({ color: 0xffb02e, emissive: 0x7a4300, emissiveIntensity: .6, roughness: .3 });
+  const add = (p, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; p.add(m); return m };
+  // arch band in side view (z, y) around the wheel centre: outer edge then wheel opening reversed
+  const outer = [[.56, .56], [.5, .86], [.3, 1.045], [-.3, 1.045], [-.5, .86], [-.56, .56]];
+  const inner = [[.45, .56], [.41, .79], [.25, .945], [-.25, .945], [-.41, .79], [-.45, .56]];
+  const band = (o, i, depth, bev) => { const s = new THREE.Shape(); o.forEach(([z, y], k) => k ? s.lineTo(z, y) : s.moveTo(z, y)); [...i].reverse().forEach(([z, y]) => s.lineTo(z, y)); s.closePath();
+    const geo = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: bev, bevelThickness: bev, bevelSegments: 2 }); geo.rotateY(-Math.PI / 2); return geo };
+  const lerp = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
+  const midLine = outer.map((p, k) => lerp(p, inner[k], .5));
+  for (const zc of [1.505, -1.505]) for (const k of [-1, 1]) {
+    const f = new THREE.Group(); f.name = (zc > 0 ? 'Front' : 'Rear') + ' flare ' + (k < 0 ? 'L' : 'R'); f.userData.explode = new THREE.Vector3(k * .28, .05, 0); g.add(f);
+    const fz = zc > 0 ? 1 : -1;                                   // keep the front end leading on both axles
+    const flip = p => p.map(([z, y]) => [zc + z * fz, y]);
+    // main body (x .87 \u2192 1.0) and a stepped outer lip (+50 mm total over stock .97)
+    const body = add(f, band(flip(outer), flip(inner), .12, .01), abs, 0, 0, 0); body.scale.x = k; body.position.x = k * 1.0;
+    const lipO = outer.map((p, n) => lerp(p, inner[n], -.02)), lipI = outer.map((p, n) => lerp(p, inner[n], .45));
+    const lip = add(f, band(flip(lipO), flip(lipI), .025, .008), abs2, 0, 0, 0); lip.scale.x = k; lip.position.x = k * 1.022;
+    // 8 mounting bolts along the arch midline
+    const pts = []; for (let n = 0; n < midLine.length - 1; n++) { const a = midLine[n], b = midLine[n + 1]; pts.push(a, lerp(a, b, .5)) } pts.push(midLine.at(-1));
+    for (const [z, y] of pts.slice(0, 11).filter((_, n) => n % 3 !== 2).slice(0, 8)) { const h = add(f, new THREE.CylinderGeometry(.008, .008, .008, 6), bolt, k * 1.028, y, zc + z * fz); h.rotation.z = Math.PI / 2 }
+    // inner liner skirt (stops mud flinging into the body)
+    { const l = add(f, band(flip(inner.map(([z, y]) => [z * .99, y - .005])), flip(inner.map(([z, y]) => [z * .97, y - .03])), .14, .002), abs2, 0, 0, 0); l.scale.x = k; l.position.x = k * .88 }
+    if (zc > 0) add(f, new THREE.BoxGeometry(.012, .035, .07), amber, k * 1.03, .83, zc + .46);       // side marker
+  }
+  for (const p of g.children) p.userData.home = p.position.clone();
+  return {
+    group: g,
+    explode(t) { for (const p of g.children) p.position.copy(p.userData.home).addScaledVector(p.userData.explode, t * 1.6) },
+    spec: [['Material', 'ABS / PP (UV-stable)'], ['Width increase', '+50 mm per side'], ['Length \u00d7 height', '1,000 \u00d7 320 mm'], ['Flange', '50 mm'], ['Mounting holes', '\u00d86.5 mm \u00d7 8 per flare'], ['Weight (set)', '4.6 kg'], ['Tyre fit', 'Up to 37" (high-clearance)']]
+  };
+}
+
+// Part 5 \u2014 Rock sliders (side protection), two designs from the reference sheets.
+//  Kick-out:  HS steel 3.5 mm, \u00d860 mm main tube, 2,250 mm, 190 mm tall kick-out rail, posts 400 mm typ., M10 \u00d7 4 per bracket, 21 kg pair.
+//  Flat step: \u00d850.8 mm (2") tube + 5 mm perforated plate, 2,300 mm, 150 mm, 3 reinforced M12 brackets, rock protection + step.
+// Jeep model coordinates (metres, forward +z). Sill outer x \u2248 0.72, frame rail x \u2248 0.42 at y \u2248 0.36\u20130.43.
+const V3 = (T, x, y, z) => new T.Vector3(x, y, z);
+function kit(THREE, name) {
+  const g = new THREE.Group(); g.name = name;
+  const steel = new THREE.MeshStandardMaterial({ color: 0x17191b, roughness: .58, metalness: .45 });
+  const plate = new THREE.MeshStandardMaterial({ color: 0x23262a, roughness: .5, metalness: .5 });
+  const bolt = new THREE.MeshStandardMaterial({ color: 0x8e9398, roughness: .35, metalness: .85 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x07080a, roughness: .9 });
+  const add = (p, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; p.add(m); return m };
+  const tube = (p, pts, r, mat = steel, closed = false) => add(p, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(q => V3(THREE, ...q)), closed, 'centripetal'), 120, r, 16, closed), mat);
+  const strut = (p, a, b, r, mat = steel) => { const A = V3(THREE, ...a), B = V3(THREE, ...b), m = add(p, new THREE.CylinderGeometry(r, r, A.distanceTo(B), 12), mat, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); m.quaternion.setFromUnitVectors(V3(THREE, 0, 1, 0), B.clone().sub(A).normalize()); return m };
+  const cap = (p, x, y, z, r) => { const c = add(p, new THREE.CylinderGeometry(r * .92, r * .92, .006, 16), plate, x, y, z); c.rotation.x = Math.PI / 2 };
+  const side = k => { const s = new THREE.Group(); s.name = (k < 0 ? 'Left' : 'Right') + ' slider'; s.userData.explode = V3(THREE, k * .3, -.05, 0); g.add(s); return s };
+  const bracket = (s, k, z, bolts, w) => {               // box bracket from the frame rail out to the slider
+    add(s, new THREE.BoxGeometry(.34, .07, w), plate, k * .63, .43, z);
+    add(s, new THREE.BoxGeometry(.012, .12, w + .02), plate, k * .465, .42, z);
+    for (let i = 0; i < bolts; i++) { const b = add(s, new THREE.CylinderGeometry(.011, .011, .01, 6), bolt, k * .456, .385 + (i % 2) * .07, z + (i < 2 ? -1 : 1) * w * .28); b.rotation.z = Math.PI / 2 }
+  };
+  return { g, steel, plate, bolt, dark, add, tube, strut, cap, side, bracket };
+}
+const finish = (g, spec) => { for (const p of g.children) p.userData.home = p.position.clone(); return { group: g, spec, explode(t) { for (const p of g.children) p.position.copy(p.userData.home).addScaledVector(p.userData.explode, t * 1.6) } } };
+
+function buildKickoutSliders(THREE) {
+  const K = kit(THREE, 'RockSlidersKickout'), { g, add, tube, strut, cap, side, bracket, plate } = K;
+  const L = 1.125, X = .815, Y = .43, r = .03;
+  // diamond-tread texture for the step plate
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64; const c = cv.getContext('2d'); c.fillStyle = '#2a2d31'; c.fillRect(0, 0, 64, 64); c.strokeStyle = '#4a4f55'; c.lineWidth = 5; for (const [x, y, a] of [[16, 16, .7], [48, 48, .7], [48, 16, -.7], [16, 48, -.7]]) { c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.moveTo(-9, 0); c.lineTo(9, 0); c.stroke(); c.restore() }
+  const tex = new THREE.CanvasTexture(cv); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 22); tex.colorSpace = THREE.SRGBColorSpace;
+  const tread = new THREE.MeshStandardMaterial({ map: tex, roughness: .45, metalness: .6 });
+  for (const k of [-1, 1]) {
+    const s = side(k), x = k * X;
+    tube(s, [[x, Y, -L], [x, Y, 0], [x, Y, L]], r);                               // \u00d860 main tube
+    cap(s, x, Y, L + .003, r); cap(s, x, Y, -L - .003, r);
+    // kick-out rail: rises out of the main tube at both ends, 190 mm overall
+    const xo = k * (X + .075), yt = Y + .16 - r;
+    tube(s, [[x, Y + .01, L - .05], [k * (X + .04), Y + .08, L - .17], [xo, yt, L - .32], [xo, yt, 0], [xo, yt, -L + .32], [k * (X + .04), Y + .08, -L + .17], [x, Y + .01, -L + .05]], .024);
+    for (const z of [-.4, 0, .4]) strut(s, [x, Y + .02, z], [xo, yt, z], .02);     // posts, 400 mm typ.
+    // step plate with diamond tread on the inner side of the main tube
+    add(s, new THREE.BoxGeometry(.12, .006, 1.55), tread, k * (X - .085), Y + .025, 0);
+    add(s, new THREE.BoxGeometry(.006, .03, 1.55), plate, k * (X - .145), Y + .012, 0);
+    for (const z of [-.4, 0, .4]) bracket(s, k, z, 4, .08);                       // M10 \u00d7 4 each
+  }
+  return finish(g, [['Material', 'HS steel (3.5 mm)'], ['Length', '2,250 mm'], ['Main tube', '\u00d860 mm'], ['Height', '190 mm (kick-out)'], ['Mounting', '3 brackets \u00b7 M10 \u00d7 4 each'], ['Step', 'Diamond-tread plate'], ['Weight (pair)', '21 kg']]);
+}
+
+function buildFlatSliders(THREE) {
+  const K = kit(THREE, 'RockSlidersFlat'), { g, add, tube, strut, side, bracket, plate, dark } = K;
+  const L = 1.15, XO = .85, XI = .73, Y = .43, r = .0254;
+  for (const k of [-1, 1]) {
+    const s = side(k), xo = k * XO, xi = k * XI;
+    // one bent 2" tube: outer rail, upturned front/rear ends, returning along the sill
+    tube(s, [[xi, Y, L - .12], [k * (XO - .03), Y + .1, L - .04], [xo, Y + .055, L - .2], [xo, Y, L - .4], [xo, Y, 0], [xo, Y, -L + .4], [xo, Y + .055, -L + .2], [k * (XO - .03), Y + .1, -L + .04], [xi, Y, -L + .12]], r);
+    tube(s, [[xi, Y, L - .12], [xi, Y, 0], [xi, Y, -L + .12]], r);
+    for (const z of [-.55, 0, .55]) strut(s, [xi, Y, z], [xo, Y, z], r * .9);
+    // 5 mm perforated step plate
+    add(s, new THREE.BoxGeometry(XO - XI, .005, 2 * L - .5), plate, k * (XO + XI) / 2, Y + r - .002, 0);
+    const holes = new THREE.InstancedMesh(new THREE.CylinderGeometry(.012, .012, .007, 12), dark, 30), m4 = new THREE.Matrix4(); let n = 0;
+    for (let z = -.85; z <= .86 && n < 30; z += .12) for (const dx of [-.025, .025]) { if (n < 30) holes.setMatrixAt(n++, m4.makeTranslation(k * (XO + XI) / 2 + dx * (Math.round(z / .12) % 2 ? 1 : -1), Y + r, z)) }
+    holes.count = n; s.add(holes);
+    for (const z of [-.6, 0, .6]) { bracket(s, k, z, 2, .1); add(s, new THREE.BoxGeometry(.2, .05, .006), plate, k * .6, .45, z + .05) }   // reinforced M12 + gusset
+  }
+  return finish(g, [['Material', '\u00d850.8 mm (2") tube + 5 mm plate'], ['Length', '2,300 mm per side'], ['Height', '150 mm'], ['Mounting', '3 \u00d7 reinforced brackets (M12)'], ['Step', 'Perforated 5 mm plate'], ['Function', 'Rock protection + step']]);
+}
+
+// Body covers for the open Jeep (model coordinates, metres, forward +z).
+// Fits over the roll cage (rails x \u00b10.65, top y 1.83) and the rear tub (top y 1.21, tail z \u22122.16).
+// Door openings stay open for the tube doors. The roof top stays under the roof-rack clamps (y < 1.885).
+const ZH = .58, ZC = -.95, ZT = -2.12, YT = 1.21, YR = 1.875, XW = .8;
+
+function shared(THREE) {
+  const part = (g, name, ex) => { const p = new THREE.Group(); p.name = name; p.userData.explode = new THREE.Vector3(...ex); g.add(p); return p };
+  const add = (p, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; p.add(m); return m };
+  // panel in the side view (z,y) with optional window hole, extruded in x
+  const sidePanel = (pts, hole, t) => { const s = new THREE.Shape(); pts.forEach(([z, y], i) => i ? s.lineTo(z, y) : s.moveTo(z, y)); if (hole) { const h = new THREE.Path(); hole.forEach(([z, y], i) => i ? h.lineTo(z, y) : h.moveTo(z, y)); s.holes.push(h) } const geo = new THREE.ExtrudeGeometry(s, { depth: t, bevelEnabled: true, bevelSize: .006, bevelThickness: .006, bevelSegments: 2 }); geo.rotateY(-Math.PI / 2); return geo };
+  // panel in the rear view (x,y), extruded in z
+  const rearPanel = (pts, hole, t) => { const s = new THREE.Shape(); pts.forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); if (hole) { const h = new THREE.Path(); hole.forEach(([x, y], i) => i ? h.lineTo(x, y) : h.moveTo(x, y)); s.holes.push(h) } return new THREE.ExtrudeGeometry(s, { depth: t, bevelEnabled: true, bevelSize: .006, bevelThickness: .006, bevelSegments: 2 }) };
+  const rounded = (a, b, r, cx = 0, cy = 0) => { const p = []; for (const [x, y, a0] of [[a - r, b - r, 0], [-a + r, b - r, Math.PI / 2], [-a + r, -b + r, Math.PI], [a - r, -b + r, Math.PI * 1.5]]) for (let i = 0; i <= 4; i++) { const t = a0 + i * Math.PI / 8; p.push([cx + x + Math.cos(t) * r, cy + y + Math.sin(t) * r]) } return p };
+  const finish = (g, spec, extra = {}) => { for (const p of g.children) p.userData.home = p.position.clone(); return { group: g, spec, ...extra, explode(t) { for (const p of g.children) p.position.copy(p.userData.home).addScaledVector(p.userData.explode, t * 1.6) } } };
+  return { part, add, sidePanel, rearPanel, rounded, finish };
+}
+
+/* Soft top: black marine canvas on bows, zip-out clear-vinyl quarter and rear windows. */
+function buildSoftTop(THREE) {
+  const { part, add, sidePanel, rearPanel, rounded, finish } = shared(THREE);
+  const g = new THREE.Group(); g.name = 'SoftTop';
+  const canvas = new THREE.MeshStandardMaterial({ color: 0x1b1c1d, roughness: .97, metalness: 0 });
+  const seam = new THREE.MeshStandardMaterial({ color: 0x0d0e0f, roughness: .9 });
+  const vinyl = new THREE.MeshStandardMaterial({ color: 0xb8c4c8, roughness: .12, metalness: .1, transparent: true, opacity: .38 });
+  const zip = new THREE.MeshStandardMaterial({ color: 0x3a3c3e, roughness: .6, metalness: .3 });
+  // roof sheet: sags slightly between the bows, wraps down at the edges
+  const roof = part(g, 'Canvas roof', [0, .35, 0]);
+  { const geo = new THREE.PlaneGeometry(XW * 2 + .04, ZH - ZT, 24, 60); geo.rotateX(-Math.PI / 2); const p = geo.attributes.position, bows = [ZH, -.1, ZC, -1.55, ZT];
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i) + (ZH + ZT) / 2; let d = 1e9; for (const b of bows) d = Math.min(d, Math.abs(z - b)); const sag = Math.min(1, d / .3) * .014, edge = Math.max(0, Math.abs(x) - (XW - .04)) / .06; p.setXYZ(i, x, YR - .004 - sag - edge * edge * .05, z) }
+    geo.computeVertexNormals(); const m = add(roof, geo, canvas); m.material = canvas; canvas.side = THREE.DoubleSide }
+  for (const z of [ZH - .01, -.1, ZC, -1.55]) add(roof, new THREE.BoxGeometry(XW * 2 + .03, .012, .025), seam, 0, YR - .004, z);   // bow seams
+  for (const k of [-1, 1]) add(roof, new THREE.CylinderGeometry(.008, .008, ZH - ZT, 8), seam, k * (XW + .015), YR - .045, (ZH + ZT) / 2).rotation.x = Math.PI / 2;
+  // aluminium frame: windshield header channel, door-surround rails, tailgate bar, tub retention channels
+  const rail = new THREE.MeshStandardMaterial({ color: 0x141516, roughness: .45, metalness: .55 }), snap = new THREE.MeshStandardMaterial({ color: 0xb9bdc0, roughness: .3, metalness: .9 });
+  const fr = part(g, 'Frame & rails', [0, .12, 0]);
+  add(fr, new THREE.BoxGeometry(XW * 2 + .02, .03, .045), rail, 0, YR - .035, ZH + .005);
+  for (const k of [-1, 1]) { add(fr, new THREE.BoxGeometry(.03, .045, ZH - ZC), rail, k * (XW - .01), YR - .065, (ZH + ZC) / 2); add(fr, new THREE.BoxGeometry(.03, .016, ZH - ZC - .02), seam, k * (XW - .012), YR - .095, (ZH + ZC) / 2);
+    add(fr, new THREE.BoxGeometry(.03, YR - .09 - YT, .03), rail, k * (XW - .005), (YR - .09 + YT) / 2, ZC);
+    add(fr, new THREE.BoxGeometry(.03, .02, ZC - ZT), rail, k * (XW + .006), YT + .01, (ZC + ZT) / 2);
+    for (let z = ZC - .15; z > ZT; z -= .3) add(fr, new THREE.SphereGeometry(.008, 8, 6), snap, k * (XW + .014), YT + .045, z) }
+  add(fr, new THREE.BoxGeometry(XW * 2, .03, .03), rail, 0, YT + .02, ZT - .015);
+  for (let x = -XW + .15; x < XW; x += .3) add(fr, new THREE.SphereGeometry(.008, 8, 6), snap, x, YT + .05, ZT - .014);
+  // quarter curtains with clear windows
+  for (const k of [-1, 1]) {
+    const q = part(g, 'Quarter curtain ' + (k < 0 ? 'L' : 'R'), [k * .3, 0, 0]);
+    const cn = add(q, new THREE.CylinderGeometry(.05, .05, YR - .05 - YT, 14, 1, true, 0, Math.PI / 2), canvas, k * (XW + .009 - .05), (YR - .05 + YT) / 2, ZT - .008 + .05); cn.rotation.y = k > 0 ? Math.PI / 2 : Math.PI;
+    const win = rounded(.4, .17, .05, -1.5, 1.58).map(([z, y]) => [z, y]);
+    add(q, sidePanel([[ZC, YT], [ZT + .05, YT], [ZT + .05, YR - .05], [ZC + .04, YR - .05], [ZC, YR - .1]], win, .008), canvas, k * (XW + .005) + (k > 0 ? .004 : .004), 0, 0);
+    add(q, new THREE.BoxGeometry(.004, .34, .8), vinyl, k * (XW + .002), 1.58, -1.5);
+    for (const [y, z, h, d] of [[1.76, -1.5, .008, .82], [1.4, -1.5, .008, .82]]) add(q, new THREE.BoxGeometry(.006, h, d), zip, k * (XW + .012), y, z);
+    for (const z of [-1.92, -1.08]) add(q, new THREE.BoxGeometry(.006, .35, .008), zip, k * (XW + .012), 1.58, z);
+  }
+  // rear curtain with large clear window
+  const r = part(g, 'Rear curtain', [0, 0, -.35]);
+  add(r, rearPanel([[-XW + .05, YT], [XW - .05, YT], [XW - .05, YR - .05], [-XW + .05, YR - .05]], rounded(.6, .2, .06, 0, 1.58), .008), canvas, 0, 0, ZT - .008);
+  add(r, new THREE.BoxGeometry(1.2, .4, .004), vinyl, 0, 1.58, ZT - .004);
+  for (const y of [1.37, 1.79]) add(r, new THREE.BoxGeometry(1.22, .008, .006), zip, 0, y, ZT - .014);
+  canvas.userData.stock = canvas.color.getHex();
+  return finish(g, [['Type', 'Soft top \u00b7 marine canvas'], ['Material', 'Black canvas, UV-stable'], ['Windows', 'Zip-out clear vinyl \u00d73'], ['Bows', '5, folding'], ['Fits', 'Over roll cage, open doors'], ['Weight', '\u2248 30 kg']], { paint: canvas });
+}
+
+/* Hard top: body-colour fibreglass, two removable black front panels, tinted quarter and rear glass. */
+function buildHardTop(THREE) {
+  const { part, add, sidePanel, rearPanel, rounded, finish } = shared(THREE);
+  const g = new THREE.Group(); g.name = 'HardTop';
+  const body = new THREE.MeshStandardMaterial({ color: 0x1565a8, roughness: .32, metalness: .35 });
+  const black = new THREE.MeshStandardMaterial({ color: 0x151617, roughness: .6, metalness: .15 });
+  const glass = new THREE.MeshStandardMaterial({ color: 0x1b2328, roughness: .05, metalness: .6, transparent: true, opacity: .72 });
+  const seal = new THREE.MeshStandardMaterial({ color: 0x0b0c0d, roughness: .9 });
+  const roofShape = (x0, x1, z0, z1, r = .05) => { const s = new THREE.Shape(); rounded((x1 - x0) / 2, (z0 - z1) / 2, r, (x0 + x1) / 2, (z0 + z1) / 2).forEach(([x, z], i) => i ? s.lineTo(x, -z) : s.moveTo(x, -z)); const geo = new THREE.ExtrudeGeometry(s, { depth: .028, bevelEnabled: true, bevelSize: .012, bevelThickness: .01, bevelSegments: 3 }); geo.rotateX(-Math.PI / 2); return geo };
+  // removable front panels over the front seats
+  const fp = part(g, 'Front panels (removable)', [0, .45, .1]);
+  for (const k of [-1, 1]) add(fp, roofShape(k < 0 ? -XW + .01 : .005, k < 0 ? -.005 : XW - .01, ZH - .01, -.1), black, 0, YR - .038, 0);
+  add(fp, new THREE.BoxGeometry(.03, .012, ZH + .1), seal, 0, YR - .006, (ZH - .1) / 2);
+  // main shell: roof over the rear seats + cargo, with quarter walls and rear wall
+  const sh = part(g, 'Hard-top shell', [0, .22, -.05]);
+  add(sh, roofShape(-XW, XW, -.1, ZT + .02, .07), body, 0, YR - .038, 0);
+  add(sh, new THREE.BoxGeometry(XW * 2 + .02, .012, .03), seal, 0, YR - .006, -.1);
+  for (const k of [-1, 1]) {
+    const win = rounded(.42, .19, .06, -1.53, 1.56).map(([z, y]) => [z, y]);
+    add(sh, sidePanel([[ZC + .02, YT], [ZT + .03, YT], [ZT + .03, YR - .03], [ZC + .02, YR - .03]], win, .03), body, k * XW + (k > 0 ? .03 : 0), 0, 0);
+    // black rubber surround on the quarter glass
+    for (const [y, z, h, d] of [[1.756, -1.53, .02, .86], [1.364, -1.53, .02, .86]]) add(sh, new THREE.BoxGeometry(.012, h, d), seal, k * (XW + .032), y, z);
+    for (const z of [-1.96, -1.1]) add(sh, new THREE.BoxGeometry(.012, .4, .02), seal, k * (XW + .032), 1.56, z);
+    // door surround: body-colour channel above both door openings, rubber seal under it
+    add(sh, new THREE.BoxGeometry(.04, .075, ZH - ZC + .02), body, k * (XW - .005), YR - .075, (ZH + ZC) / 2);
+    add(sh, new THREE.BoxGeometry(.03, .016, ZH - ZC), seal, k * (XW - .01), YR - .12, (ZH + ZC) / 2);
+    add(sh, new THREE.BoxGeometry(.04, YR - .12 - YT, .045), body, k * (XW + .005), (YR - .12 + YT) / 2, ZC + .005);   // C-pillar / quarter front edge
+    add(sh, new THREE.BoxGeometry(.03, YR - .14 - YT - .05, .016), seal, k * (XW - .005), (YR - .14 + YT + .05) / 2, ZC + .04);
+    // rounded rear corner
+    const cn = add(sh, new THREE.CylinderGeometry(.06, .06, YR - .03 - YT, 16, 1, false, 0, Math.PI / 2), body, k * (XW + .03 - .06), (YR - .03 + YT) / 2, ZT - .03 + .06); cn.rotation.y = k > 0 ? Math.PI / 2 : Math.PI;
+    // bottom seal on the tub + Torx bolts
+    add(sh, new THREE.BoxGeometry(.05, .014, ZC - ZT), seal, k * (XW + .01), YT + .007, (ZC + ZT) / 2);
+    for (const z of [-1.1, -1.5, -1.9]) { const b = add(sh, new THREE.CylinderGeometry(.009, .009, .008, 6), seal, k * (XW + .034), YT + .05, z); b.rotation.z = Math.PI / 2 }
+    add(sh, new THREE.BoxGeometry(.006, .36, .82), glass, k * (XW + .012), 1.56, -1.53);
+    add(sh, new THREE.BoxGeometry(.012, .012, ZH - ZT), seal, k * (XW + .012), YR - .05, (ZH + ZT) / 2);     // drip rail
+    add(sh, new THREE.BoxGeometry(.035, .5, .035), black, k * (XW - .01), YR - .3, -.1);                    // B-pillar trim over the cage
+  }
+  add(sh, rearPanel([[-XW + .03, YT], [XW - .03, YT], [XW - .03, YR - .03], [-XW + .03, YR - .03]], rounded(.62, .21, .07, 0, 1.56), .03), body, 0, 0, ZT - .03);
+  add(sh, new THREE.BoxGeometry(XW * 2 - .06, .014, .05), seal, 0, YT + .007, ZT - .01);
+  // front: rubber seal on the windshield header, panel latches, centre T-bar
+  add(sh, new THREE.BoxGeometry(XW * 2, .018, .03), seal, 0, YR - .052, ZH + .01);
+  for (const k of [-1, 1]) add(sh, new THREE.BoxGeometry(.05, .016, .025), new THREE.MeshStandardMaterial({ color: 0x2b2e31, roughness: .4, metalness: .6 }), k * .35, YR - .047, ZH - .005);
+  // rear liftgate glass + third brake light
+  const lg = part(g, 'Liftgate glass', [0, 0, -.35]);
+  add(lg, new THREE.BoxGeometry(1.24, .42, .008), glass, 0, 1.56, ZT - .035);
+  add(lg, new THREE.BoxGeometry(.3, .025, .02), new THREE.MeshStandardMaterial({ color: 0xb01212, emissive: 0x500000, roughness: .3 }), 0, YR - .06, ZT - .04);
+  for (const x of [-.45, .45]) add(lg, new THREE.BoxGeometry(.08, .03, .03), black, x, 1.8, ZT - .045);         // gas-strut hinges
+  for (let i = 0; i < 7; i++) add(lg, new THREE.BoxGeometry(1.0, .002, .002), new THREE.MeshStandardMaterial({ color: 0x5a3a28, roughness: .6 }), 0, 1.42 + i * .042, ZT - .041);   // heater lines
+  { const wp = add(lg, new THREE.BoxGeometry(.4, .012, .01), black, -.12, 1.39, ZT - .046); wp.rotation.z = .25; add(lg, new THREE.CylinderGeometry(.018, .018, .02, 12), black, 0, 1.37, ZT - .046).rotation.x = Math.PI / 2 }   // rear wiper
+  add(lg, new THREE.BoxGeometry(.12, .025, .02), black, 0, 1.335, ZT - .045);   // latch handle
+  return finish(g, [['Type', 'Hard top \u00b7 3-piece'], ['Material', 'Fibreglass, body colour'], ['Front panels', '2 \u00d7 removable'], ['Glass', 'Tinted, heated rear'], ['Fits', 'Over roll cage, open doors'], ['Weight', '\u2248 68 kg']], { paint: body });
+}
+
+// Part 8 \u2014 Rear spare-tyre carrier (sheet): HS steel 4 mm, up to a 35" tyre, 14.5 kg, heavy-duty hinge, lockable latch,
+// 870 mm frame, 310 mm stand-off. Swing-out carrier built from 50 \u00d7 50 bevelled box section, pivoting on a gusseted
+// hinge welded to the steel rear bumper and latching on a striker block at the other end.
+// Jeep model coordinates (metres, forward +z): tailgate face z \u22122.16, steel bumper top y 0.69 / face z \u22122.36,
+// tail lights x \u00b10.75, tailgate x \u00b10.6.
+
+
+// Box with bevelled edges (chamfered like cut-and-welded plate), centred on its origin.
+function bevelBox(THREE, w, h, d, mat, bev = .008) {
+  const s = new THREE.Shape(), a = w / 2 - bev, b = h / 2 - bev;
+  s.moveTo(-a, -b); s.lineTo(a, -b); s.lineTo(a, b); s.lineTo(-a, b); s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: Math.max(.001, d - bev * 2), bevelEnabled: true, bevelSize: bev, bevelThickness: bev, bevelSegments: 1 });
+  g.translate(0, 0, -(d - bev * 2) / 2);
+  const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; return m;
+}
+
+function buildSpareCarrier(THREE, { rim = 'm6', tread = 'mt', R = .438 } = {}) {
+  const g = new THREE.Group(); g.name = 'SpareCarrier';
+  const steel = new THREE.MeshStandardMaterial({ color: 0x1a1c1e, roughness: .58, metalness: .42 });
+  const steel2 = new THREE.MeshStandardMaterial({ color: 0x26292c, roughness: .5, metalness: .48 });
+  const bolt = new THREE.MeshStandardMaterial({ color: 0x9aa0a5, roughness: .3, metalness: .9 });
+  const rubber = new THREE.MeshStandardMaterial({ color: 0x0d0e10, roughness: .9 });
+  const red = new THREE.MeshStandardMaterial({ color: 0xd01818, emissive: 0x600000, roughness: .3 });
+  const part = (name, ex) => { const p = new THREE.Group(); p.name = name; p.userData.explode = new THREE.Vector3(...ex); g.add(p); return p };
+  const put = (p, m, x, y, z, rz = 0) => { m.position.set(x, y, z); m.rotation.z = rz; p.add(m); return m };
+  const box = (p, w, h, d, x, y, z, mat = steel, bev = .008) => put(p, bevelBox(THREE, w, h, d, mat, bev), x, y, z);
+  const beam = (p, x0, y0, x1, y1, z, s = .05) => { const L = Math.hypot(x1 - x0, y1 - y0); return put(p, bevelBox(THREE, L + s, s, s, steel, .007), (x0 + x1) / 2, (y0 + y1) / 2, z, Math.atan2(y1 - y0, x1 - x0)) };
+  const hex = (p, x, y, z, r = .011, axis = 'z') => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .012, 6), bolt); m.position.set(x, y, z); if (axis === 'z') m.rotation.x = Math.PI / 2; m.castShadow = true; p.add(m); return m };
+  const tri = (p, x, y, z, w, h, mat) => { const t = new THREE.Shape(); t.moveTo(0, 0); t.lineTo(w, 0); t.lineTo(0, h); t.closePath(); const m = new THREE.Mesh(new THREE.ExtrudeGeometry(t, { depth: .008, bevelEnabled: false }), mat); m.position.set(x, y, z); m.castShadow = true; p.add(m); return m };
+  const BT = .69, ZF = -2.24, PX = -.6, LX = .56;   // bumper top, frame plane (80 mm off the tailgate), pivot x, latch x
+
+  // Hinge: gusseted base welded to the bumper top, spindle housing, top cap with grease bolt
+  const hinge = part('Heavy-duty hinge', [-.12, 0, -.05]);
+  box(hinge, .16, .03, .2, PX, BT + .015, -2.27, steel2);
+  for (const dx of [-.065, .057]) { const gs = new THREE.Shape(); gs.moveTo(0, 0); gs.lineTo(.1, 0); gs.lineTo(0, .1); gs.closePath(); const gg = new THREE.ExtrudeGeometry(gs, { depth: .008, bevelEnabled: false }); gg.rotateY(-Math.PI / 2); const gm = new THREE.Mesh(gg, steel2); gm.position.set(PX + dx + .008, BT + .03, -2.35); gm.rotation.y = Math.PI; gm.castShadow = true; hinge.add(gm) }
+  { const h = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, .16, 20), steel); h.position.set(PX, BT + .11, ZF); h.castShadow = true; hinge.add(h) }
+  { const c = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .02, 20), steel2); c.position.set(PX, BT + .2, ZF); hinge.add(c); hex(hinge, PX, BT + .216, ZF, .012, 'y') }
+  for (const dx of [-.05, .05]) for (const dz of [-.06, .06]) hex(hinge, PX + dx, BT + .032, -2.27 + dz, .009, 'y');
+
+  // Swing frame: 50 \u00d7 50 box section \u2014 pivot post, rails, latch post, diagonal, corner gussets
+  const arm = part('Swing frame', [0, 0, -.2]);
+  const YB = BT + .2, YT = 1.36;
+  beam(arm, PX, BT + .21, PX, YT, ZF);
+  beam(arm, PX, YB, LX, YB, ZF);
+  beam(arm, PX, YT, LX - .04, YT, ZF);
+  beam(arm, LX, YB, LX - .04, YT, ZF);
+  beam(arm, PX + .05, YT - .05, -.06, YB + .05, ZF, .04);
+  tri(arm, PX + .025, YT - .025, ZF - .03, .09, -.09, steel2);
+  tri(arm, PX + .025, YB + .025, ZF - .03, .09, .09, steel2);
+  tri(arm, LX - .065, YT - .025, ZF - .03, -.09, -.09, steel2);
+  tri(arm, LX - .025, YB + .025, ZF - .03, -.09, .09, steel2);
+  // rubber bump stops against the tailgate
+  for (const [x, y] of [[-.25, YB], [.35, YB], [.1, YT]]) { const s = new THREE.Mesh(new THREE.CylinderGeometry(.022, .026, .05, 14), rubber); s.rotation.x = Math.PI / 2; s.position.set(x, y, ZF + .05); arm.add(s) }
+  // tyre mount: box arm out of the frame, 5-stud plate
+  const TY = Math.max(YB + R * .55, BT + R + .07), TX = -.02;
+  beam(arm, TX, YB, TX, YT, ZF, .045);
+  box(arm, .12, .12, .12, TX, TY, ZF - .085, steel);
+  { const pl = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, .012, 32), steel2); pl.rotation.x = Math.PI / 2; pl.position.set(TX, TY, ZF - .15); arm.add(pl) }
+  for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2, s = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .06, 8), bolt); s.rotation.x = Math.PI / 2; s.position.set(TX + Math.cos(a) * .057, TY + Math.sin(a) * .057, ZF - .18); arm.add(s) }
+  // third brake light on a short mast above the pivot post, clear of the tyre
+  box(arm, .04, .14, .04, PX, YT + .095, ZF);
+  box(arm, .22, .05, .05, PX + .08, YT + .17, ZF - .01);
+  box(arm, .19, .028, .008, PX + .08, YT + .17, ZF - .037, red, .002);
+
+  // Lockable latch: striker block welded on the bumper + latch body on the frame
+  const latch = part('Lockable latch', [.14, 0, -.06]);
+  box(latch, .1, .1, .1, LX, BT + .05, -2.27, steel2);
+  box(latch, .08, .08, .07, LX, YB - .07, ZF, steel);
+  { const h = new THREE.Mesh(new THREE.CylinderGeometry(.009, .009, .14, 10), bolt); h.rotation.z = Math.PI / 2; h.position.set(LX + .08, YB - .06, ZF - .03); latch.add(h) }
+  { const k = new THREE.Mesh(new THREE.CylinderGeometry(.016, .016, .02, 16), bolt); k.rotation.x = Math.PI / 2; k.position.set(LX, YB - .07, ZF - .04); latch.add(k) }
+  for (const dx of [-.03, .03]) hex(latch, LX + dx, BT + .102, -2.27, .008, 'y');
+
+  // Spare wheel (matches the fitted rim, tread and size), face out on the studs
+  const sp = part('Spare wheel', [0, 0, -.45]);
+  const wh = buildWheel(THREE, { R, rim, tread, low: true }); wh.rotation.y = Math.PI / 2; wh.position.set(TX, TY, ZF - .156 - .16 * R / .438); sp.add(wh);
+
+  for (const p of g.children) p.userData.home = p.position.clone();
+  return {
+    group: g, spare: sp,
+    explode(t) { for (const p of g.children) p.position.copy(p.userData.home).addScaledVector(p.userData.explode, t * 1.6) },
+    spec: [['Material', 'HS steel (4 mm)'], ['Frame', '50 \u00d7 50 box section'], ['Tyre capacity', 'Up to 35 in'], ['Frame width', '870 mm'], ['Stand-off', '310 mm'], ['Hinge', 'Gusseted spindle on bumper'], ['Latch', 'Lockable, bumper striker'], ['Weight', '14.5 kg']]
+  };
+}
+
+// Steel rear bumper (pairs with the swing-out spare carrier). Jeep model coordinates.
+
+function buildRearBumper(THREE, HW = .93, rz = -2.225) {
+  const g = new THREE.Group(); g.name = 'SteelRearBumper';
+  const STEEL = new THREE.MeshStandardMaterial({ color: 0x1c1e20, metalness: .55, roughness: .5 });
+  const ALLOY = new THREE.MeshStandardMaterial({ color: 0x34383b, metalness: .7, roughness: .38 });
+  const RED = new THREE.MeshStandardMaterial({ color: 0xb2271d, metalness: .3, roughness: .45 });
+  const CHROME = new THREE.MeshStandardMaterial({ color: 0xc9cdd0, metalness: 1, roughness: .2 });
+  const bb = (w, h, d, x, y, z, m = STEEL, bv = .012, ry = 0) => { const q = bevelBox(THREE, w, h, d, m, bv); q.position.set(x, y, z); q.rotation.y = ry; g.add(q); return q };
+  const W2 = HW - .2;
+  bb(W2 * 2, .18, .22, 0, .6, rz - .03);
+  bb(W2 * 2 - .04, .03, .2, 0, .705, rz - .03, ALLOY, .006);
+  for (const k of [-1, 1]) { bb(.26, .18, .2, k * (W2 + .1), .6, rz + .02, STEEL, .012, k * -.45);
+    bb(.12, .06, .16, k * .42, .5, rz - .02, ALLOY, .006);
+    for (const dz of [-.025, .025]) bb(.014, .09, .07, k * .3 + dz, .57, rz - .16, ALLOY, .003);
+    bb(.08, .025, .012, k * .62, .63, rz - .146, RED, .003) }
+  for (const x of [-.48, -.16, .16, .48]) { const h = new THREE.Mesh(new THREE.CylinderGeometry(.009, .009, .01, 6), CHROME); h.rotation.x = Math.PI / 2; h.position.set(x, .6, rz - .143); g.add(h) }
+  return { group: g };
+}
+
+return {createMudTerrainWheel,RIMS,buildWheel,buildFrontBumper,buildRoofRack,buildSnorkel,buildFenderFlares,buildKickoutSliders,buildFlatSliders,buildSoftTop,buildHardTop,buildSpareCarrier,buildRearBumper,bevelBox};})();
+const JP={stock:{bumper:[],flares:[],rails:[],spare:[]}};
 {
   const wipers=[];originalModel.traverse(o=>{if(o.userData?.htWiper)wipers.push(o);if(mobile&&o.isMesh){o.castShadow=false;o.receiveShadow=false;}});
   const skipJeep=new Set([jeep.steeringWheel,gauge,navScreen,...wipers,...(jeep.dynamic||[]),...axleParts.map(a=>a.o),...springParts.map(s=>s.o),...wheels.map(w=>w.pivot)].filter(Boolean));
+  /* V89: keep the stock bumper, flares, rock rails and tailgate spare as separate meshes so the new parts can replace them */
+  {originalModel.updateWorldMatrix(true,true);const inv=new THREE.Matrix4().copy(originalModel.matrixWorld).invert(),m4=new THREE.Matrix4();
+   originalModel.traverse(m=>{if(!m.isMesh||!m.visible||!m.geometry)return;m.geometry.computeBoundingBox();const b=m.geometry.boundingBox.clone().applyMatrix4(m4.multiplyMatrices(inv,m.matrixWorld)),cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2,c=m.material?.color?.getHex(),ax=Math.max(Math.abs(b.min.x),Math.abs(b.max.x));
+    if(b.max.y<=.9&&b.min.z>=1.9&&b.max.z>2.15&&Math.abs(cx)<1.05&&b.max.x-b.min.x<2.2)JP.stock.bumper.push(m);
+    else if(m.geometry.type==='ExtrudeGeometry'&&Math.abs(Math.abs(cz)-1.5)<.35&&b.max.y<1.08&&b.max.y>.9&&b.min.y>.3&&ax>.9&&(c===0x1a1d22||c===0x14161a||c===0x22262d))JP.stock.flares.push(m);
+    else if(b.max.z-b.min.z>1.4&&b.max.y<.62&&b.min.y>.36&&Math.min(Math.abs(b.min.x),Math.abs(b.max.x))>.7&&ax<.9)JP.stock.rails.push(m);
+    else if(b.min.z<-2.19&&b.max.z>-2.62&&b.min.y>.55&&b.max.y<1.5&&Math.abs(cx)<.5&&b.max.x-b.min.x<1.0)JP.stock.spare.push(m);});
+   for(const k in JP.stock){const g=new THREE.Group();g.name='stock-'+k;originalModel.add(g);for(const m of JP.stock[k])g.attach(m);JP.stock[k]=[g];skipJeep.add(g)}}
   mergeStaticGroup(originalModel,skipJeep);
+  for(const k in JP.stock)mergeStaticGroup(JP.stock[k][0],new Set());
   for(const w of jeep.wheelAssemblies)mergeStaticGroup(w,new Set());
   for(const d of [jeep.steeringWheel,...(jeep.dynamic||[])])if(d?.isObject3D)mergeStaticGroup(d,new Set());
 }
@@ -11064,7 +11815,7 @@ const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanv
 const platform=new THREE.Mesh(new THREE.CylinderGeometry(4.7,4.8,.16,96),new THREE.MeshStandardMaterial({color:0x242a2d,metalness:.35,roughness:.6}));platform.position.y=.03;showroom.add(platform);
 const rim=new THREE.Mesh(new THREE.TorusGeometry(4.55,.025,8,96),new THREE.MeshBasicMaterial({color:0xc4a675}));rim.rotation.x=-Math.PI/2;rim.position.y=.12;showroom.add(rim);
 let garageOpen=true,garageAngle=.8,garageElev=.32,garageZoom=1,garageManual=0;
-const stockCustom=()=>({paint:null,seat:null,tyre:0,power:0,light:false,rack:false,gear:0,lift:0,size:0,armor:false,snorkel:false});var custom=vehicleNames.map(stockCustom);try{const saved=JSON.parse(localStorage.getItem('ht-forest06-workshop-v24'));if(Array.isArray(saved))custom=custom.map((v,i)=>({...v,...saved[i]}));}catch(e){};
+const stockCustom=()=>({paint:null,seat:null,tyre:0,power:0,light:false,rack:false,gear:0,lift:0,size:0,armor:false,snorkel:false,top:0,topPaint:0,rims:0,flares:0,sliders:0,spare:0});var custom=vehicleNames.map(stockCustom);try{const saved=JSON.parse(localStorage.getItem('ht-forest06-workshop-v24'));if(Array.isArray(saved))custom=custom.map((v,i)=>({...v,...saved[i]}));}catch(e){};
 function customGrip(mud,depth){let t=custom[vehicleIndex].tyre;return t===1?(mud>.1||depth>.03?1.26:.92):t===2?(mud>.1||depth>.03?.68:1.08):1;}
 const paintCache=vehicleNames.map(()=>null),accessory=new THREE.Group();body.add(accessory);const rubberCache=new WeakMap();
 /* V88 workshop parts (Jeep Rubicon first): every part changes the physics, not only the look. */
@@ -11079,8 +11830,30 @@ function applyMods(){const c=custom[vehicleIndex];if(vehicleIndex!==0||activeGue
  for(const w of wheels)w.spin.scale.setScalar(k)}
 function addModParts(c,part){if(vehicleIndex!==0)return;const hw=Math.max(...wheels.map(w=>Math.abs(w.x)))+.13,zf=Math.max(...wheels.map(w=>w.z)),zr=Math.min(...wheels.map(w=>w.z)),bb={max:{x:hw,z:zf+.74},min:{z:zr-.72}};
  const Y=h=>h-.65,steel=0x1b1d1f,alloy=0x2a2d30;
- if(c.armor){part(bb.max.x*2-.1,.17,.2,0,Y(.6),bb.max.z+.03,steel);part(bb.max.x*2-.36,.06,.12,0,Y(.74),bb.max.z+.05,alloy);for(const x of [-.42,.42])part(.06,.3,.06,x,Y(.79),bb.max.z+.02,steel);part(bb.max.x*2-.12,.16,.2,0,Y(.6),bb.min.z-.03,steel);part(.96,.025,2.7,0,Y(.31+modL*.2),.05,alloy);for(const x of [-1,1])part(.09,.09,1.75,x*(bb.max.x-.06),Y(.38),.0,steel)}
- if(c.snorkel){const sx=bb.max.x+.035,sz=zf-.5;part(.085,1.0,.085,sx,Y(1.37),sz,steel);part(.1,.12,.2,sx,Y(1.9),sz+.05,steel);part(.09,.09,.18,sx-.05,Y(.9),sz+.02,steel)}}
+ if(c.armor&&typeof HTParts==='undefined'){part(bb.max.x*2-.1,.17,.2,0,Y(.6),bb.max.z+.03,steel);part(bb.max.x*2-.36,.06,.12,0,Y(.74),bb.max.z+.05,alloy);for(const x of [-.42,.42])part(.06,.3,.06,x,Y(.79),bb.max.z+.02,steel);part(bb.max.x*2-.12,.16,.2,0,Y(.6),bb.min.z-.03,steel);part(.96,.025,2.7,0,Y(.31+modL*.2),.05,alloy);for(const x of [-1,1])part(.09,.09,1.75,x*(bb.max.x-.06),Y(.38),.0,steel)}
+ if(c.snorkel&&typeof HTParts==='undefined'){const sx=bb.max.x+.035,sz=zf-.5;part(.085,1.0,.085,sx,Y(1.37),sz,steel);part(.1,.12,.2,sx,Y(1.9),sz+.05,steel);part(.09,.09,.18,sx-.05,Y(.9),sz+.02,steel)}}
+/* V89: real workshop parts on the Jeep (from src/parts): bull bar + winch, rear bumper, roof rack, snorkel, flares,
+   sliders, soft/hard top, spare carrier, mud-terrain tyre and rim designs. Built in the Jeep's own model coordinates. */
+let JPP=null;
+const JP_RIMS=['stock','ht','m6','bl','bz','mesh','steel','split'],JP_TOP=[null,[0x1d1f21,0x1b1c1d],[0xe8e9e6,0xcfccc4],[0x6b6f73,0x55585b],[0xb18a54,0x9c8662],[0x526447,0x4a5638],[0xa61920,0x5e1a1c]];
+function jeepPartsApply(c){if(typeof HTParts==='undefined')return;const on=vehicleIndex===0&&!activeGuest,T=THREE,P=HTParts;
+ if(!JPP){JPP={fb:P.buildFrontBumper(T),rb:P.buildRearBumper(T,.93,-2.225),rk:P.buildRoofRack(T),sn:P.buildSnorkel(T),ff:P.buildFenderFlares(T),s1:P.buildKickoutSliders(T),s2:P.buildFlatSliders(T),st:P.buildSoftTop(T),ht:P.buildHardTop(T)};
+  for(const k in JPP){const g=JPP[k].group;g.visible=false;g.traverse(o=>{if(o.isMesh&&mobile){o.castShadow=false;o.receiveShadow=false}});originalModel.add(g)}
+  JPP.wheels=[];JPP.wkey='';JPP.sc=null;JPP.skey='';JPP.stPaint=JPP.st.paint.color.getHex()}
+ const armor=!!c.armor,spare=on&&armor&&c.spare===1;
+ JPP.fb.group.visible=on&&armor;JPP.rb.group.visible=on&&armor;JPP.rk.group.visible=on&&!!c.rack;JPP.sn.group.visible=on&&!!c.snorkel;JPP.ff.group.visible=on&&c.flares===1;
+ JPP.s1.group.visible=on&&c.sliders===1;JPP.s2.group.visible=on&&c.sliders===2;JPP.st.group.visible=on&&c.top===1;JPP.ht.group.visible=on&&c.top===2;
+ const tp=JP_TOP[c.topPaint||0];JPP.ht.paint.color.setHex(tp?tp[0]:(c.paint??0x1565a8));JPP.st.paint.color.setHex(tp?tp[1]:JPP.stPaint);
+ for(const m of JP.stock.bumper)m.visible=!(on&&armor);for(const m of JP.stock.flares)m.visible=!(on&&c.flares===1);for(const m of JP.stock.rails)m.visible=!(on&&c.sliders>0);for(const m of JP.stock.spare)m.visible=!spare;
+ // wheels: custom rim and/or the mud-terrain tyre on all four road wheels
+ const rim=JP_RIMS[c.rims||0],tread=c.tyre===1?'mt':c.tyre===2?'rd':'at',custom=on&&(rim!=='stock'||c.tyre===1),wk=custom?rim+'|'+tread:'';
+ if(wk!==JPP.wkey){JPP.wkey=wk;for(const w of JPP.wheels){w.parent?.remove(w);w.traverse(o=>{o.geometry?.dispose()})}JPP.wheels.length=0;
+  jeep.wheelAssemblies.forEach((w,i)=>{for(const ch of w.children)if(!ch.userData.jpCustom)ch.visible=!custom;if(!custom)return;
+   const wh=P.buildWheel(T,{R:.419,rim:rim==='stock'?'m6':rim,tread,low:true});wh.userData.jpCustom=true;const sx=Math.sign(wheels[i].x)||1,d=new THREE.Vector3(sx,0,0).applyQuaternion(w.quaternion.clone().invert());if(d.x<0)wh.rotation.y=Math.PI;
+   if(mobile)wh.traverse(o=>{if(o.isMesh)o.receiveShadow=false});w.add(wh);JPP.wheels.push(wh)})}
+ // swing-out spare carrier with a matching spare wheel
+ const sk=spare?(rim==='stock'?'m6':rim)+'|'+tread+'|'+(c.size||0):'';
+ if(sk!==JPP.skey){JPP.skey=sk;if(JPP.sc){originalModel.remove(JPP.sc.group);JPP.sc=null}if(spare){JPP.sc=P.buildSpareCarrier(T,{rim:rim==='stock'?'m6':rim,tread,R:.419*[1,1.061,1.121][c.size||0]});if(mobile)JPP.sc.group.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});originalModel.add(JPP.sc.group)}}}
 function applyCustom(){applyMods();let c=custom[vehicleIndex],model=vehicleIndex?activeGuest?.root:originalModel;if(!model)return;for(const m of model.userData.upholstery||[]){if(m.userData.stockColor===undefined)m.userData.stockColor=m.color.getHex();m.color.setHex(c.seat??m.userData.stockColor);}if(activeGuest?.paint){
   const m=activeGuest.paint;
   m.userData.stockColor??=m.color.getHex();
@@ -11100,13 +11873,14 @@ if(gr){xMount=gr.half-.1;frontZ=gr.front-.13;rearZ=gr.rear+.16;const ms=[];activ
  baseAt=(x,z)=>{rc.set(new THREE.Vector3(x,4,z).applyMatrix4(body.matrixWorld),dn);const h=rc.intersectObjects(ms,false)[0];return h?h.point.applyMatrix4(inv).y:surface-CH};
  lightY=Math.max(baseAt(-xMount,frontZ),baseAt(xMount,frontZ))+.10;rackY=Math.max(...[frontZ-.18,rearZ].flatMap(z=>[baseAt(-xMount,z),baseAt(xMount,z)]))+.09;}
 function foot(x,z,top,base){let h=top-base;part(.095,.025,.12,x,base+.012,z,0x202326);if(h>.025)part(.055,h,.065,x,base+h/2,z,0x25292c);}
-if(c.light){for(const x of [-xMount,xMount])foot(x,frontZ,lightY-.045,gr?baseAt(x,frontZ):(trx?1.885:1.81)-CH);part(xMount*2+.12,.09,.13,0,lightY,frontZ,0x151719);for(let i=0;i<8;i++)part(.13,.052,.018,-.56+i*.16,lightY,frontZ+.071,0xfff0c0,true);}
-if(c.rack){let zFront=frontZ-.18,zRear=rearZ,mid=(zFront+zRear)/2,len=zFront-zRear;for(const x of [-xMount,xMount]){for(const z of [zFront,zRear])foot(x,z,rackY-.035,gr?baseAt(x,z):surface-CH);part(.045,.07,len+.12,x,rackY,mid,0x242729);}for(let i=0;i<5;i++)part(xMount*2+.045,.045,.055,0,rackY,zRear+len*i/4,0x242729);}
-addModParts(c,part);try{localStorage.setItem('ht-forest06-workshop-v24',JSON.stringify(custom));}catch(e){} }
-function syncCustom(){let c=custom[vehicleIndex];document.querySelectorAll('#seatSwatches button').forEach(b=>{b.style.outline=Number(b.dataset.seat)===c.seat?'2px solid #d3ad68':'';});$('tyreChoice').value=c.tyre;$('powerChoice').value=c.power;$('roofLight').checked=c.light;$('roofRack').checked=c.rack;$('tuneInfo').textContent=['Stock tune','Stage 1: +15% drive force','Stage 2: +30% drive force'][c.power]+' \u00b7 '+['Balanced grip','Extra mud grip','Extra dry grip'][c.tyre];const jm=vehicleIndex===0;$('gearChoice').value=c.gear||0;$('liftChoice').value=c.lift||0;$('sizeChoice').value=c.size||0;$('armorKit').checked=!!c.armor;$('snorkelKit').checked=!!c.snorkel;document.querySelectorAll('#customPanel .jmod').forEach(e=>e.classList.toggle('modoff',!jm));$('modNote').classList.toggle('modoff',jm);if(jm){const m=modSummary();$('tuneInfo').textContent+=' \u00b7 Clearance '+m.clear+' cm \u00b7 Wading '+m.wade+' cm \u00b7 Crawl torque '+m.torque+'%'}if(typeof hgSync==='function'&&$('hg'))hgSync()}
+const jNew=vehicleIndex===0&&!activeGuest&&typeof HTParts!=='undefined';
+if(c.light&&!(jNew&&c.rack)){for(const x of [-xMount,xMount])foot(x,frontZ,lightY-.045,gr?baseAt(x,frontZ):(trx?1.885:1.81)-CH);part(xMount*2+.12,.09,.13,0,lightY,frontZ,0x151719);for(let i=0;i<8;i++)part(.13,.052,.018,-.56+i*.16,lightY,frontZ+.071,0xfff0c0,true);}
+if(c.rack&&!jNew){let zFront=frontZ-.18,zRear=rearZ,mid=(zFront+zRear)/2,len=zFront-zRear;for(const x of [-xMount,xMount]){for(const z of [zFront,zRear])foot(x,z,rackY-.035,gr?baseAt(x,z):surface-CH);part(.045,.07,len+.12,x,rackY,mid,0x242729);}for(let i=0;i<5;i++)part(xMount*2+.045,.045,.055,0,rackY,zRear+len*i/4,0x242729);}
+addModParts(c,part);jeepPartsApply(c);try{localStorage.setItem('ht-forest06-workshop-v24',JSON.stringify(custom));}catch(e){} }
+function syncCustom(){let c=custom[vehicleIndex];document.querySelectorAll('#seatSwatches button').forEach(b=>{b.style.outline=Number(b.dataset.seat)===c.seat?'2px solid #d3ad68':'';});$('tyreChoice').value=c.tyre;$('powerChoice').value=c.power;$('roofLight').checked=c.light;$('roofRack').checked=c.rack;$('tuneInfo').textContent=['Stock tune','Stage 1: +15% drive force','Stage 2: +30% drive force'][c.power]+' \u00b7 '+['Balanced grip','Extra mud grip','Extra dry grip'][c.tyre];const jm=vehicleIndex===0;$('gearChoice').value=c.gear||0;$('liftChoice').value=c.lift||0;$('sizeChoice').value=c.size||0;$('armorKit').checked=!!c.armor;for(const [id,k] of [['topChoice','top'],['topPaintChoice','topPaint'],['rimChoice','rims'],['flareChoice','flares'],['sliderChoice','sliders'],['spareChoice','spare']])$(id).value=c[k]||0;$('snorkelKit').checked=!!c.snorkel;document.querySelectorAll('#customPanel .jmod').forEach(e=>e.classList.toggle('modoff',!jm));$('modNote').classList.toggle('modoff',jm);if(jm){const m=modSummary();$('tuneInfo').textContent+=' \u00b7 Clearance '+m.clear+' cm \u00b7 Wading '+m.wade+' cm \u00b7 Crawl torque '+m.torque+'%'}if(typeof hgSync==='function'&&$('hg'))hgSync()}
 for(let color of [0x1565a8,0xa61920,0xe8e9e6,0x202326,0x526447,0xb18a54]){let b=document.createElement('button');b.style.background='#'+color.toString(16).padStart(6,'0');b.setAttribute('aria-label','Paint '+b.style.background);b.onclick=()=>{custom[vehicleIndex].paint=color;applyCustom();syncCustom()};$('paintSwatches').appendChild(b);}
 for(const [name,color] of [['Black',0x18191b],['Tan',0xb58b60],['Cognac',0x79452b],['Burgundy',0x70272c],['Ivory',0xd8d0bf],['Grey',0x62666b]]){const b=document.createElement('button');b.style.background='#'+color.toString(16).padStart(6,'0');b.dataset.seat=color;b.title=name;b.setAttribute('aria-label',name+' seats');b.onclick=()=>{custom[vehicleIndex].seat=color;applyCustom();syncCustom()};$('seatSwatches').appendChild(b);}
-for(let [id,k] of [['tyreChoice','tyre'],['powerChoice','power'],['roofLight','light'],['roofRack','rack'],['gearChoice','gear'],['liftChoice','lift'],['sizeChoice','size'],['armorKit','armor'],['snorkelKit','snorkel']])$(id).onchange=e=>{custom[vehicleIndex][k]=e.target.type==='checkbox'?e.target.checked:Number(e.target.value);applyCustom();syncCustom()};$('restoreCustom').onclick=()=>{custom[vehicleIndex]=stockCustom();applyCustom();syncCustom()};
+for(let [id,k] of [['tyreChoice','tyre'],['powerChoice','power'],['roofLight','light'],['roofRack','rack'],['gearChoice','gear'],['liftChoice','lift'],['sizeChoice','size'],['armorKit','armor'],['snorkelKit','snorkel'],['topChoice','top'],['topPaintChoice','topPaint'],['rimChoice','rims'],['flareChoice','flares'],['sliderChoice','sliders'],['spareChoice','spare']])$(id).onchange=e=>{custom[vehicleIndex][k]=e.target.type==='checkbox'?e.target.checked:Number(e.target.value);applyCustom();syncCustom()};$('restoreCustom').onclick=()=>{custom[vehicleIndex]=stockCustom();applyCustom();syncCustom()};
 const specs=['4\u00d74 \u00b7 Short wheelbase \u00b7 Technical trails','4\u00d74 \u00b7 Performance pickup \u00b7 High-speed trails',...extraVehicleBuilders.map(vehicle=>vehicle.spec)];
 function garageSelect(i){selectVehicle(i);applyCustom();syncCustom();$('garageName').textContent=vehicleNames[vehicleIndex];$('garageSpec').textContent=specs[vehicleIndex];$('vehiclePosition').textContent=(vehicleIndex+1)+' / '+vehicleNames.length;}
 function openGarage(){driverHide();if(!garageOpen&&hasDriven)saveExpedition();garageOpen=true;releaseInputs();$('hud').hidden=true;$('garage').hidden=false;garageSelect(vehicleIndex);showroom.add(car);}

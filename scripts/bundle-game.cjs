@@ -9,6 +9,9 @@ html = html.replace(vehicleMarker, () => 'const extraVehicleBuilders = ' + requi
 // The 3D workshop (src/garage/garage-scene.js) is shared with the standalone garage module; inline it as a plain function.
 const garageMarker = '/*@garage-scene*/';
 if (html.split(garageMarker).length !== 2) throw Error('Expected exactly one garage scene marker');
+const partsMarker = '/*@jeep-parts*/';
+if (html.split(partsMarker).length !== 2) throw Error('Expected exactly one jeep parts marker');
+html = html.replace(partsMarker, () => require('./bundle-parts.cjs')());
 html = html.replace(garageMarker, () => fs.readFileSync(path.join(__dirname, '..', 'src', 'garage', 'garage-scene.js'), 'utf8').replace('export function buildGarageScene', 'function buildGarageScene'));
 const extensionMarker = 'const worldExtensions = [];';
 if (html.split(extensionMarker).length !== 2) throw Error('Expected exactly one world extension marker');
