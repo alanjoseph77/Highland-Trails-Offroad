@@ -10921,7 +10921,7 @@ const missions=[
 ];
 let activeMission=0,missionPaused=false,missionStartAt=performance.now();
 const missionCompleteModal=document.createElement('div');missionCompleteModal.id='missionCompleteModal';missionCompleteModal.style.cssText='position:fixed;inset:0;z-index:38;background:rgba(8,15,15,.84);display:none;align-items:center;justify-content:center;padding:16px;pointer-events:auto';
-missionCompleteModal.innerHTML='<div style="width:min(420px,92vw);background:linear-gradient(155deg,#182824,#0f181a);border:1.5px solid #f0be72;border-radius:16px;padding:22px;color:#f3f5ee;text-align:center;box-shadow:0 16px 40px #000b"><div style="font-size:11px;letter-spacing:2.5px;color:#f0be72;font-weight:900">MISSION COMPLETED</div><h2 id="mcTitle" style="margin:6px 0 4px;font-size:24px;color:#fff">Expedition Complete</h2><p id="mcStats" style="margin:6px 0 16px;font-size:13px;color:#c2d0c7;line-height:1.5"></p><div style="display:grid;gap:8px"><button id="mcNext" hidden style="background:#f0be72;color:#142019;font-weight:900;padding:13px;border:0;font-size:15px">NEXT MISSION \u203a</button><button id="mcReplay" style="background:#d3ad68;color:#142019;font-weight:900;padding:12px;border:0">PLAY AGAIN</button><button id="mcFree" style="background:#21322e;border-color:#749488">CONTINUE FREE DRIVE</button><button id="mcExit" style="background:#172224;border-color:#ffffff38">MISSIONS</button></div></div>';
+missionCompleteModal.innerHTML='<div style="width:min(420px,92vw);background:linear-gradient(155deg,#182824,#0f181a);border:1.5px solid #f0be72;border-radius:16px;padding:22px;color:#f3f5ee;text-align:center;box-shadow:0 16px 40px #000b"><div style="font-size:11px;letter-spacing:2.5px;color:#f0be72;font-weight:900">MISSION COMPLETED</div><h2 id="mcTitle" style="margin:6px 0 4px;font-size:24px;color:#fff">Expedition Complete</h2><p id="mcStats" style="margin:6px 0 16px;font-size:13px;color:#c2d0c7;line-height:1.5"></p><div style="display:grid;gap:8px"><button id="mcNext" hidden style="background:#f0be72;color:#142019;font-weight:900;padding:13px;border:0;font-size:15px;touch-action:manipulation;pointer-events:auto">NEXT MISSION \u203a</button><button id="mcReplay" style="background:#d3ad68;color:#142019;font-weight:900;padding:12px;border:0;touch-action:manipulation;pointer-events:auto">PLAY AGAIN</button><button id="mcFree" style="background:#21322e;border-color:#749488;touch-action:manipulation;pointer-events:auto">CONTINUE FREE DRIVE</button><button id="mcExit" style="background:#172224;border-color:#ffffff38;touch-action:manipulation;pointer-events:auto">MISSIONS</button></div></div>';
 document.body.appendChild(missionCompleteModal);
 function formatMissionTime(ms){const s=Math.max(1,Math.round(ms/1000)),m=Math.floor(s/60);return m+':'+String(s%60).padStart(2,'0');}
 function showMissionComplete(cfg){
@@ -10937,12 +10937,14 @@ function showMissionComplete(cfg){
     freeDrive=true;target=null;$('free').textContent='Resume expedition';
     if(paused)pause();updateMarker();hud();
   };
-  /* Next mission: the app/site sets window.__HT_NEXT_MISSION={id,number,title} on each mission page (null on the last). */
-  const nextM=window.__HT_IN_MISSION&&window.__HT_NEXT_MISSION;
+  /* Next mission: standalone missions use window.__HT_NEXT_MISSION; MainGame advances through missions[]. */
+  const worldNext=!window.__HT_IN_MISSION&&missions[activeMission+1];
+  const nextM=(window.__HT_IN_MISSION&&window.__HT_NEXT_MISSION)||(worldNext?{id:worldNext.id,number:String(activeMission+2),title:worldNext.title,worldIdx:activeMission+1}:null);
   $('mcNext').hidden=!nextM;
-  $('mcReplay').style.cssText=nextM?'background:#21322e;color:#fff;font-weight:800;padding:12px;border:1px solid #d3ad68':'background:#d3ad68;color:#142019;font-weight:900;padding:12px;border:0';
-  if(nextM){$('mcNext').textContent='NEXT: MISSION '+nextM.number+' \u00b7 '+nextM.title.toUpperCase()+' \u203a';
+  $('mcReplay').style.cssText=nextM?'background:#21322e;color:#fff;font-weight:800;padding:12px;border:1px solid #d3ad68;touch-action:manipulation;pointer-events:auto':'background:#d3ad68;color:#142019;font-weight:900;padding:12px;border:0;touch-action:manipulation;pointer-events:auto';
+  if(nextM){$('mcNext').textContent=nextM.worldIdx!==undefined?'NEXT: '+nextM.title.toUpperCase()+' \u203a':'NEXT: MISSION '+nextM.number+' \u00b7 '+nextM.title.toUpperCase()+' \u203a';
     $('mcNext').onclick=()=>{missionCompleteModal.style.display='none';
+      if(nextM.worldIdx!==undefined){startMission(nextM.worldIdx);return;}
       if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage('HT_NEXT_MISSION:'+nextM.id);
       else if(window.parent!==window)window.parent.postMessage({source:'highland-trails',type:'nextMission',id:nextM.id},'*');
       else location.href='mission-'+nextM.number+'.html';};}
@@ -10998,6 +11000,12 @@ const missionsModal=document.createElement('div');missionsModal.id='missionsModa
 missionsModal.innerHTML='<div style="width:min(640px,94vw);max-height:86vh;overflow:auto;background:#121e20;border:1px solid #f0be7266;border-radius:14px;padding:18px;color:#edf2ec;touch-action:pan-y"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px"><div><small style="color:#d4ae67;letter-spacing:2px;font-weight:800">EXPEDITION CONTRACTS</small><h2 style="margin:2px 0 0;font-size:22px">Select Mission</h2></div><div id="missionsCash" style="font-weight:800;color:#f0be72"></div></div><div id="missionsList" style="display:grid;gap:9px"></div><div style="margin-top:12px;display:flex;justify-content:flex-end"><button id="missionsClose">Close</button></div></div>';
 document.body.appendChild(missionsModal);
 function openMissions(){
+  if(window.__HT_IN_MISSION){
+    if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage('HT_MISSIONS');
+    else if(window.parent!==window)window.parent.postMessage({source:'highland-trails',type:'missions'},'*');
+    else location.href=window.__HT_SITE&&!window.__HT_WORLD?'./missions.html':'./';
+    return;
+  }
   if(missionsModal.style.display==='flex')return;
   missionPaused=paused;if(!garageOpen&&!paused)pause();
   $('missionsCash').textContent=career.cash+' Credits \u00b7 '+career.done+' Done';
@@ -11361,7 +11369,7 @@ function installPlayerControls(){
 /* V85 Online multiplayer. Rooms live on a small Cloudflare relay (server/multiplayer). Each phone runs its own
    vehicle physics and shares a compact state ~12 times a second; friends' vehicles are drawn from that state,
    smoothed by interpolation, and bump into you instead of driving through. */
-const MP={url:String(window.__HT_MP_URL||'').replace(/\/+$/,''),ws:null,room:'',id:'',peers:new Map(),sendClock:0,map:String(window.__HT_MISSION_ID||'valley'),name:'',group:new THREE.Group(),retry:0,want:false,pool:{},status:'Not connected'};
+const MP={url:String(window.__HT_MP_URL||'').replace(/\/+$/,''),ws:null,room:'',id:'',peers:new Map(),sendClock:0,map:String(window.__HT_MISSION_ID||'valley'),name:'',group:new THREE.Group(),retry:0,want:false,pool:{},status:'Not connected',slot:0,pendingSpawn:false};
 try{MP.name=localStorage.getItem('ht-mp-name')||''}catch(e){}
 if(!MP.name)MP.name='Driver '+Math.floor(100+Math.random()*900);
 MP.group.name='Online players';
@@ -11381,12 +11389,34 @@ function mpPeer(id){let p=MP.peers.get(id);if(!p){p={id,name:'Friend',states:[],
 function mpRelease(p){if(p.model){p.model.carR.removeFromParent();(MP.pool[p.model.i]=MP.pool[p.model.i]||[]).push(p.model);p.model=null}if(p.tag){p.tag.removeFromParent();p.tag.material.map.dispose();p.tag.material.dispose();p.tag=null}}
 function mpDrop(id){const p=MP.peers.get(id);if(!p)return;mpRelease(p);MP.peers.delete(id)}
 function mpSetStatus(t){MP.status=t;mpUi()}
+function mpNearPeer(x,z,skipId=''){
+  for(const p of MP.peers.values()){
+    if(p.id===skipId||p.garage||p.map!==MP.map)continue;
+    const c=p.cur||p.states[p.states.length-1];
+    if(c&&Math.hypot(x-c.x,z-c.z)<4.4)return true;
+  }
+  return false;
+}
+function mpPickSpawn(bx,bz,byaw,preferCenter=false){
+  const fx=Math.sin(byaw),fz=Math.cos(byaw),rx=Math.cos(byaw),rz=-Math.sin(byaw);
+  const offsets=[[0,0],[3.2,-5.5],[-3.2,-5.5],[0,-11],[3.2,-16.5],[-3.2,-16.5],[6.2,0],[-6.2,0]];
+  const start=preferCenter?0:(MP.slot%offsets.length);
+  const order=[offsets[start],...offsets.filter((_,idx)=>idx!==start)];
+  for(const [sx,sz] of order){
+    const x=bx+rx*sx+fx*sz,z=bz+rz*sx+fz*sz;
+    if(mpNearPeer(x,z))continue;
+    if(solid.some(o=>Math.hypot(x-o.x,z-o.z)<o.r+1.7))continue;
+    return {x,z};
+  }
+  const fb=order[0];
+  return {x:bx+rx*fb[0]+fx*fb[1],z:bz+rz*fb[0]+fz*fb[1]};
+}
 function mpOnMessage(e){let m;try{m=JSON.parse(e.data)}catch(_){return}
- if(m.t==='welcome'){MP.id=m.id;mpSetStatus(m.peers&&m.peers.length?'In room '+MP.room:'In room '+MP.room+' \u00b7 waiting for your friend')}
+ if(m.t==='welcome'){MP.id=m.id;MP.slot=Array.isArray(m.peers)?m.peers.length:0;MP.pendingSpawn=!!MP.room;mpSetStatus(m.peers&&m.peers.length?'In room '+MP.room:'In room '+MP.room+' \u00b7 waiting for your friend');}
  else if(m.t==='join'){toast('A friend joined room '+MP.room);mpSetStatus('In room '+MP.room)}
  else if(m.t==='leave'){const p=MP.peers.get(m.id);toast((p?p.name:'Your friend')+' left the room');mpDrop(m.id);mpUi()}
  else if(m.from&&(m.t==='s'||m.t==='g')){const p=mpPeer(m.from),fresh=!p.last;p.name=String(m.n||'Friend').slice(0,16);p.map=String(m.m||'');p.want=validVehicle(m.v)?m.v:0;p.color=Number.isFinite(m.c)?m.c:null;p.last=performance.now();p.garage=m.t==='g';
-  if(m.t==='s'){p.states.push({t:p.last,x:+m.x,y:+m.y,z:+m.z,yw:+m.yw,p:+m.p,r:+m.r,sp:+m.sp,st:+m.st});if(p.states.length>8)p.states.shift()}
+  if(m.t==='s'){p.states.push({t:p.last,x:+m.x,y:+m.y,z:+m.z,yw:+m.yw,p:+m.p,r:+m.r,sp:+m.sp,st:+m.st});if(p.states.length>8)p.states.shift();if(MP.pendingSpawn&&!garageOpen&&p.map===MP.map&&Math.abs(speed)<.8){MP.pendingSpawn=false;if(Math.hypot(pos.x-m.x,pos.z-m.z)<4.4){const sp=mpPickSpawn(pos.x,pos.z,yaw);reset(V(sp.x,0,sp.z),yaw);}}}
   if(fresh)mpUi()}}
 function mpConnect(room){
  if(!MP.url){mpSetStatus('Online server is not set up yet (see server/multiplayer/README.md).');return}
@@ -11430,8 +11460,9 @@ function mpTick(dt){
   p.cur={x,y,z,yw};
  }
 }
-function mpBump(){if(garageOpen)return;for(const p of MP.peers.values()){const c=p.cur;if(!c)continue;const dx=pos.x-c.x,dz=pos.z-c.z,d=Math.hypot(dx,dz),minD=2.5;if(d>=minD||d<.01||Math.abs(pos.y-c.y)>1.8)continue;const nx=dx/d,nz=dz/d;pos.x+=nx*(minD-d);pos.z+=nz*(minD-d);const head=Math.sin(yaw)*nx+Math.cos(yaw)*nz;if(speed*head<0)speed*=.45}}
+function mpBump(){if(garageOpen)return;for(const p of MP.peers.values()){const c=p.cur;if(!c)continue;const dx=pos.x-c.x,dz=pos.z-c.z,d=Math.hypot(dx,dz),minD=3.1;if(d>=minD||d<.01||Math.abs(pos.y-c.y)>1.8)continue;const nx=dx/d,nz=dz/d;pos.x+=nx*(minD-d);pos.z+=nz*(minD-d);const head=Math.sin(yaw)*nx+Math.cos(yaw)*nz;if(speed*head<0)speed*=.45}}
 {const mpStep0=stepPhysics;stepPhysics=function(dt){mpStep0(dt);if(MP.peers.size)mpBump()}}
+{const mpReset0=reset;reset=function(at=lastSafe,angle=lastSafeYaw){if(MP.room&&at&&(MP.pendingSpawn||mpNearPeer(at.x,at.z))){MP.pendingSpawn=false;const sp=mpPickSpawn(at.x,at.z,angle);return mpReset0(V(sp.x,at.y||0,sp.z),angle);}return mpReset0(at,angle);};}
 // ---- Online panel (toolbar and garage buttons)
 const mpPanel=document.createElement('div');mpPanel.id='mpPanel';
 mpPanel.innerHTML='<style>#mpPanel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;width:min(360px,92vw);max-height:90dvh;overflow:auto;background:#101a1cf2;border:1px solid #e8d4a560;border-radius:14px;padding:16px;color:#eef0e8;font:14px system-ui;display:none;box-shadow:0 12px 40px #000a}#mpPanel h3{margin:0 0 4px;font-size:18px}#mpPanel small{color:#b9c4bd}#mpPanel input{width:100%;font:inherit;padding:10px;border-radius:9px;border:1px solid #ffffff35;background:#1b2a2b;color:#fff;margin:6px 0}#mpPanel .row{display:flex;gap:8px;margin:6px 0}#mpPanel button{flex:1;font:700 14px system-ui;padding:11px 10px;border-radius:10px;border:1px solid #e8d4a580;background:#1e3133;color:#f3ead2;min-height:44px}#mpPanel button.go{background:#d8b16b;color:#142019;border:0}#mpCode{font:900 34px/1.1 system-ui;letter-spacing:6px;text-align:center;color:#f0be72;margin:6px 0}#mpList div{padding:6px 0;border-top:1px solid #ffffff18}#mpStatus{margin:8px 0;color:#cfe3d9;min-height:20px}@media(max-height:500px){#mpPanel{padding:10px 14px;width:min(560px,94vw)}#mpPanel small{display:none}#mpPanel h3{font-size:15px}#mpPanel input{padding:8px;margin:3px 0}#mpPanel button{min-height:38px;padding:8px}#mpCode{font-size:24px;margin:2px 0}#mpStatus{margin:4px 0}}</style>'+
@@ -11452,7 +11483,7 @@ mpq('mpName').onchange=e=>{MP.name=(e.target.value.trim()||MP.name).slice(0,16);
 mpq('mpCreate').onclick=()=>{mpq('mpName').onchange({target:mpq('mpName')});mpConnect(mpNewCode())};
 mpq('mpJoin').onclick=()=>{mpq('mpName').onchange({target:mpq('mpName')});mpConnect(mpq('mpJoinCode').value)};
 mpq('mpLeave').onclick=()=>mpLeave(false);mpq('mpClose').onclick=()=>{mpPanel.style.display='none'};
-mpq('mpGoto').onclick=()=>{const p=[...MP.peers.values()].find(q=>q.cur);if(!p)return;const c=p.cur;mpPanel.style.display='none';if(garageOpen)startDrive();reset(V(c.x-Math.sin(c.yw)*8,0,c.z-Math.cos(c.yw)*8),c.yw);toast('Behind '+p.name)};
+mpq('mpGoto').onclick=()=>{const p=[...MP.peers.values()].find(q=>q.cur);if(!p)return;const c=p.cur;mpPanel.style.display='none';if(garageOpen)startDrive();const sp=mpPickSpawn(c.x-Math.sin(c.yw)*7,c.z-Math.cos(c.yw)*7,c.yw,true);reset(V(sp.x,0,sp.z),c.yw);toast('Behind '+p.name)};
 {const tb=document.querySelector('#hud .toolbar');if(tb){const b=document.createElement('button');b.className='mpOpenBtn';b.textContent='Online';b.onclick=mpOpen;tb.appendChild(b)}
  const gs=$('garageStart');if(gs&&gs.parentElement){const b=document.createElement('button');b.className=(resumeBtn&&resumeBtn.className)||'';b.classList.add('mpOpenBtn');b.textContent='Online';b.onclick=mpOpen;gs.insertAdjacentElement('afterend',b)}}
 setTimeout(()=>window.HighlandTrails&&Object.defineProperty(window.HighlandTrails,'online',{get(){return {room:MP.room,id:MP.id,status:MP.status,peers:[...MP.peers.values()].map(p=>({name:p.name,vehicle:p.want,map:p.map,cur:p.cur}))}},configurable:true}),0);
