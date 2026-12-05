@@ -9313,6 +9313,54 @@ function installPlayerControls(){
 
 /* V79 game HUD skin: round glass icon controls, round minimap, tilt gauges and a quick recovery dock. It restyles the
    existing controls only (every button keeps its original handler), so all modes, missions and maps keep working. */
+/* V84: clear home screen. A "Choose how to play" panel of mode cards, each saying what it leads to. The cards press the
+   original garage buttons (START DRIVE, MISSIONS, CLIFFSIDE, HIGHLAND FOREST, Online, Resume), so every route keeps
+   working in the app and on the website; the old button row keeps only the vehicle picker. */
+function installHomeMenu(){
+ const garage=$('garage');if(!garage||$('htHome'))return;
+ const st=document.createElement('style');st.id='htHomeStyle';st.textContent=`
+ #htHome{position:absolute;right:max(16px,env(safe-area-inset-right));top:64px;bottom:14px;width:min(400px,46vw);display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:8px;overflow:auto;z-index:6;pointer-events:auto;scrollbar-width:none}
+ #htHome::-webkit-scrollbar{display:none}
+ #htHome .hh-head{grid-column:1/-1;font:800 11px/1 system-ui;letter-spacing:.22em;color:#e2bd72;margin:2px 4px 0;text-shadow:0 1px 4px #000}#htHome .hh-card.wide{grid-column:1/-1}
+ #htHome .hh-card{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:9px 11px;border-radius:14px;border:1px solid #ffffff22;background:linear-gradient(120deg,#0b1714f0,#0b1714c8);color:#f3ead6;box-shadow:0 8px 20px #0007;cursor:pointer;font-family:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s,border-color .12s}
+ #htHome .hh-card:active{transform:scale(.98)}#htHome .hh-card:hover{border-color:#e2bd72aa}
+ #htHome .hh-card.primary{background:linear-gradient(120deg,#e2bd72,#c9963f);color:#1b140a;border-color:#fff3d0}
+ #htHome .hh-card.primary .hh-desc{color:#2b1f0d}#htHome .hh-card.primary .hh-ic{background:#1b140a;color:#e2bd72}
+ #htHome .hh-ic{flex:0 0 36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#e2bd7222;color:#e2bd72;font-size:20px}
+ #htHome .hh-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ #htHome .hh-txt{flex:1;min-width:0}#htHome .hh-title{font:900 14px/1.1 system-ui;letter-spacing:.04em}
+ #htHome .hh-desc{font:500 11px/1.28 system-ui;color:#cfd8cf;margin-top:2px}
+ #htHome .hh-go{font:900 18px/1 system-ui;opacity:.7}
+ #htHome .hh-sub{display:flex;gap:8px;margin-top:7px}#htHome .hh-sub button{flex:1;padding:7px 8px;border-radius:10px;border:1px solid #9fc48a88;background:#2f4a2ccc;color:#e9f3d8;font:800 11px/1.1 system-ui;letter-spacing:.06em;touch-action:manipulation}
+ #htHome .hh-sub button small{display:block;font:500 9.5px/1.2 system-ui;letter-spacing:0;opacity:.8;margin-top:2px}
+ #garage .choices #garageStart,#garage .choices #extStart,#garage .choices #missionsOpen,#garage .choices #forestOpen,#garage .choices .mpOpenBtn,#garage .ht-home-hidden{display:none!important}
+ #garage .choices{left:max(16px,env(safe-area-inset-left))!important;right:auto!important;width:auto!important;transform:none!important;justify-content:flex-start!important}
+ #garage .choices::before{content:'VEHICLE';font:800 10px/1 system-ui;letter-spacing:.2em;color:#e2bd72;align-self:center;margin-right:4px}
+ #garageMissionBtn::before{content:'Open World goal: ';opacity:.7;font-weight:500}
+ #garage.hh-custom #htHome{display:none}
+ @media (orientation:portrait){#htHome{left:12px;right:12px;width:auto;top:auto;bottom:86px;max-height:52vh}}@media (orientation:landscape) and (max-height:440px){#htHome{top:56px;bottom:10px;gap:6px}#htHome .hh-card{padding:7px 10px}#htHome .hh-ic{flex-basis:32px;height:32px}#htHome .hh-ic svg{width:19px;height:19px}#htHome .hh-sub{margin-top:5px}#htHome .hh-sub button{padding:5px 6px}#htHome .hh-head{display:none}#htHome [data-mode=maps] .hh-desc{display:none}}
+ `;document.head.appendChild(st);
+ const ic={play:'<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>',map:'<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',flag:'<svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',mtn:'<svg viewBox="0 0 24 24"><path d="M2 20l7-12 4 6 3-4 6 10z"/></svg>',ppl:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6M15 15c3 0 6 1.5 6 5"/></svg>'};
+ const home=document.createElement('div');home.id='htHome';home.innerHTML='<div class="hh-head">CHOOSE HOW TO PLAY</div>';garage.appendChild(home);
+ const press=sel=>{const b=typeof sel==='string'?(document.getElementById(sel)||garage.querySelector(sel)):sel;if(b){b.click();return true}return false};
+ const card=(key,icon,title,desc,run,primary,wide)=>{const b=document.createElement('button');b.type='button';b.className='hh-card'+(primary?' primary':'')+(wide?' wide':'');b.dataset.mode=key;b.innerHTML='<span class="hh-ic">'+ic[icon]+'</span><span class="hh-txt"><div class="hh-title">'+title+'</div><div class="hh-desc">'+desc+'</div></span><span class="hh-go">›</span>';b.onclick=run;home.appendChild(b);return b};
+ const resumeBtn=[...garage.querySelectorAll('button')].find(b=>/Resume saved expedition/i.test(b.textContent));if(resumeBtn)resumeBtn.classList.add('ht-home-hidden');
+ const cont=card('continue','play','CONTINUE','Back to your last drive: same place, vehicle and goal.',()=>press(resumeBtn),false,true);
+ card('world','map','OPEN WORLD','Valley + Cliffside as one big map. Drive anywhere or follow the checkpoints.',()=>press('garageStart'),true,true);
+ const mis=card('missions','flag','MISSIONS','Short challenges: mud, rivers, rocks, night rescue.',()=>{if(!press('missionsOpen')&&typeof openMissions==='function')openMissions()});
+ const online=card('online','ppl','ONLINE','Drive together with friends in a room.',()=>press(garage.querySelector('.mpOpenBtn')||document.querySelector('.mpOpenBtn')));
+ const maps=card('maps','mtn','BIG MAPS','Load one map on its own — faster on phones.',()=>{},false,true);maps.querySelector('.hh-go').remove();
+ const sub=document.createElement('div');sub.className='hh-sub';maps.querySelector('.hh-txt').appendChild(sub);
+ const sb=(label,hint,run)=>{const b=document.createElement('button');b.type='button';b.innerHTML=label+'<small>'+hint+'</small>';b.onclick=e=>{e.stopPropagation();run()};sub.appendChild(b);return b};
+ const cliff=sb('CLIFFSIDE','Cliffs, lakes & summit',()=>press('extStart'));const forest=sb('HIGHLAND FOREST','Forest network & rivers',()=>press('forestOpen'));
+ const sync=()=>{let has=false;try{has=!!localStorage.getItem('ht-expedition')}catch{}cont.style.display=resumeBtn&&has?'':'none';
+  cliff.style.display=$('extStart')?'':'none';forest.style.display=$('forestOpen')?'':'none';maps.style.display=$('extStart')||$('forestOpen')?'':'none';
+  online.style.display=(garage.querySelector('.mpOpenBtn')||document.querySelector('.mpOpenBtn'))?'':'none';
+  const cp=$('customPanel');garage.classList.toggle('hh-custom',!!cp&&cp.classList.contains('garage-panel-open'));
+  /* keep the 3D vehicle clear of the panel */const land=innerWidth>innerHeight,showP=!garage.hidden&&!garage.classList.contains('hh-custom');
+  if(typeof showroomCam!=='undefined'){if(showP&&land)showroomCam.setViewOffset(innerWidth,innerHeight,innerWidth*.2,0,innerWidth,innerHeight);else if(showroomCam.view)showroomCam.clearViewOffset();}};
+ sync();setInterval(sync,500);addEventListener('resize',sync);
+}
 function installGameSkin(){
  const root=$('hud');if(!root||root.classList.contains('ht-game'))return;root.classList.add('ht-game');
  const svg=d=>'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>')+'")';
@@ -9523,5 +9571,5 @@ mpq('mpGoto').onclick=()=>{const p=[...MP.peers.values()].find(q=>q.cur);if(!p)r
 setTimeout(()=>window.HighlandTrails&&Object.defineProperty(window.HighlandTrails,'online',{get(){return {room:MP.room,id:MP.id,status:MP.status,peers:[...MP.peers.values()].map(p=>({name:p.name,vehicle:p.want,map:p.map,cur:p.cur}))}},configurable:true}),0);
 window.__htOnline={connect:mpConnect,leave:mpLeave,open:mpOpen,MP};
 
-trafficTick(0);hud();cameraUpdate(.016,1);installPlayerControls();installGameSkin();reportProgress(100,'Ready to drive!');$('loading').hidden=true;openGarage();requestAnimationFrame(frame);
+trafficTick(0);hud();cameraUpdate(.016,1);installPlayerControls();installGameSkin();installHomeMenu();reportProgress(100,'Ready to drive!');$('loading').hidden=true;openGarage();requestAnimationFrame(frame);
 </script><script>window.addEventListener('error',e=>{const t=document.getElementById('loadText');if(!document.getElementById('loading').hidden)t.textContent='Could not initialize: '+(e.message||'Check WebGL and internet connection.')});setTimeout(()=>{if(!document.getElementById('loading').hidden)document.getElementById('loadText').textContent='Still loading. Check internet access to the Three.js CDN and browser WebGL support.'},25000);</script></body></html>
