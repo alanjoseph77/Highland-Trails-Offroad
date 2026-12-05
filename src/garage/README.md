@@ -32,4 +32,11 @@ The returned object exposes `garage`, `scene`, `renderer`, `camera`, `controls`,
 
 ## Integration status
 
-This is a standalone module on a separate branch, not a replacement of the existing game garage yet. It uses DOM and WebGL APIs, not native React Native rendering. The existing offline WebView game bundler must also bundle this module and its Three.js addons before in-game integration. The JavaScript was syntax-checked, but browser rendering, mobile FPS and actual vehicle fit have not yet been tested.
+The workshop itself lives in `garage-scene.js` (`buildGarageScene(THREE, {renderer, Reflector, reflections})`), which only
+builds objects and lights into one group. `vehicle-garage.js` uses it for the standalone viewer described above.
+
+The game uses the same file for its garage screen: `scripts/bundle-game.cjs` inlines `garage-scene.js` into the offline
+game bundle at the `/*@garage-scene*/` marker in `src/game.html`. The game builds the workshop once into its showroom
+scene with its own renderer (no second WebGL context), scales it to the selected vehicle, and stands the live vehicle on
+the turntable, which spins with it (drag sideways to turn it, up/down to tilt the view, pinch to zoom). Reflections and
+shadows are off on phones. If the workshop cannot be built, the garage falls back to the photo backdrop.
