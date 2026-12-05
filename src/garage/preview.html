@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Highland Trails | Garage UI preview</title>
+<style>
+html,body,#garage{margin:0;width:100%;height:100%;overflow:hidden;background:#101313}
+#garage{position:relative;height:100dvh}dialog{color:#f4f1ea;background:#171a1b;border:1px solid #e7a752;border-radius:10px;max-width:min(380px,85vw);font:15px system-ui;padding:20px}dialog::backdrop{background:#0008}dialog button,dialog label{display:block;margin-top:10px;padding:10px;border:1px solid #e7a752;border-radius:5px;color:#f4f1ea;background:#252b2c;cursor:pointer}dialog input{max-width:100%}#error{position:absolute;left:20%;right:20%;top:35%;color:white;text-align:center;font:16px system-ui;z-index:10;background:#151515;padding:20px}
+</style>
+<script type="importmap">{"imports":{"three":"../../node_modules/three/build/three.module.js","three/addons/":"../../node_modules/three/examples/jsm/"}}</script>
+</head>
+<body><main id="garage"></main><dialog id="panel"><h2 id="panel-title"></h2><p id="panel-text"></p><div id="panel-controls"></div><form method="dialog"><button>Close</button></form></dialog>
+<script type="module">
+import {createVehicleGarage} from './vehicle-garage.js';
+import {mountGarageUI} from './garage-ui.js';
+const container=document.querySelector('#garage');
+let garage;
+try{garage=createVehicleGarage(container,{quality:'low'});}catch(error){
+ const message=document.createElement('div');message.id='error';message.textContent='3D renderer unavailable: '+error.message;container.append(message);
+}
+const panel=document.querySelector('#panel'),title=document.querySelector('#panel-title'),body=document.querySelector('#panel-text'),controls=document.querySelector('#panel-controls');
+const vehicles=[
+ {name:'Jeep Rubicon',description:'4×4 · Technical trails'},
+ {name:'Ford Bronco',description:'4×4 · Trail exploration'},
+ {name:'RAM TRX',description:'4×4 · Off-road pickup'}
+];
+const files=new Map();
+let ui;
+function openPanel(heading,message){title.textContent=heading;body.textContent=message;controls.replaceChildren();if(!panel.open)panel.showModal();}
+function control(label,fn){const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.addEventListener('click',fn);controls.append(btn);}
+function modelPicker(vehicle){const input=document.createElement('input');input.type='file';input.accept='.glb';input.addEventListener('change',async()=>{const file=input.files?.[0];if(!file||!garage)return;try{await garage.loadGLB(file);files.set(vehicle.name,file);panel.close();ui.notify('Vehicle model loaded');}catch(error){ui.notify(error.message);}});controls.append(input);}
+ui=mountGarageUI(container,{
+ vehicles,canContinue:false,
+ async onSelect(vehicle){if(!garage)return;const file=files.get(vehicle.name);if(file)await garage.loadGLB(file);else{garage.clearVehicle();ui.notify('Use Customize to import a GLB for '+vehicle.name);}},
+ async onAction(action,{vehicle}){
+  if(action==='garage'){panel.close();return true;}
+  if(action==='settings'){openPanel('Garage settings','Preview rendering controls');control('Low graphics',()=>garage?.setQuality('low'));control('High graphics',()=>garage?.setQuality('high'));control('Rotate platform',()=>garage?.setSpin(true));control('Stop rotation',()=>garage?.setSpin(false));control('Reset camera',()=>garage?.resetView());control('Lights on',()=>garage?.setLights(true));control('Lights off',()=>garage?.setLights(false));return true;}
+  if(action==='customize'){openPanel('Customize '+vehicle.name,'Import your actual vehicle GLB for this preview.');modelPicker(vehicle);return true;}
+  if(['paint','upgrades','parts','interior'].includes(action)){openPanel(action[0].toUpperCase()+action.slice(1),'This button is ready to connect to the existing vehicle customization system. No changes are applied in this standalone preview.');return false;}
+  openPanel(action==='start'?'Start drive':action[0].toUpperCase()+action.slice(1),'Preview only. This action must be connected to the existing game screen or driving engine.');return false;
+ }
+});
+ui.notify('Garage UI preview · Customize to import a vehicle');
+window.addEventListener('pagehide',()=>{ui.dispose();garage?.dispose();},{once:true});
+</script>
+</body></html>
