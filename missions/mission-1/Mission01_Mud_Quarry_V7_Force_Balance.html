@@ -51,7 +51,7 @@ function installMudBasin(){
   // Jagged, higher terrain beyond the driveable quarry floor.
   h+=outer*(7*g01(x,z,-95,-77,30,42)+8*g01(x,z,88,-36,31,47)+5*g01(x,z,85,75,26,34));const lab=splitZone7(x,z);const off7=x-center01(z);h=lerp(h,base01(84)+.035*Math.sin(z*.45)-.10*Math.exp(-(((off7-1.0)/.65)**2)),lab);return h;
  }
- const keep=new Set([sky,sun,sun.target,car,beacon,tracks,spray,cable,rain,towLine,contactShadow,...wakePool.map(a=>a.m),...bowPool]);
+ const keep=new Set([sky,sun,sun.target,car,beacon,tracks,spray,cable,rain,towLine,contactShadow,...wakePool.map(a=>a.m),...bowPool,plumes,...foamPool]);
  for(const o of [...scene.children])if(!keep.has(o)&&!o.isLight)scene.remove(o);
  spatialBatches.length=0;solid.length=0;collisionGrid.clear();traffic.length=0;target=null;career.active=null;
  const landscape=new THREE.Group();landscape.name='Mission01 Mud Quarry';scene.add(landscape);
