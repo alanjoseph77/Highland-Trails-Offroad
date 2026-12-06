@@ -2888,8 +2888,8 @@ const momentumBlend=driveMode==='D'&&!brake&&!rev&&!low&&!winching&&depth<.10&&m
  ?smooth(5,10,v)
  :0;
 // Steering never commands longitudinal braking.
-let drive=modDrive*(waterDepth(pos.x,pos.z)>modIntake?.3:1)*throttle*(condition[vehicleIndex].fuel>0?1:0)*(1-condition[vehicleIndex].damage*.006)*mass*driveProfile.drive*(1+custom[vehicleIndex].power*.15)*(low?7.0:lerp(5.8,7.0,roadGrip))*([1,.94,.85,.75,.65,.56][gear-1]||1)*(tow?.72:1)*(1-smooth(maxV*.72,maxV,Math.abs(v))),limit=mu*mass*gravity;drive=clamp(drive,-limit,limit);// V60: engine power limit (force <= P/v) so top-end acceleration matches each vehicle; low-speed climbing torque is unchanged.
-const powerCap=mass*(driveProfile.power||56)*(1+custom[vehicleIndex].power*.15)/Math.max(Math.abs(v),4);drive=clamp(drive,-powerCap,powerCap);/* V93: realistic pull-away. High range launches at ~0.4 g on dirt (more on asphalt, upgrades add a little) instead of up to 0.85 g; on a descent the driver feathers the gas, so engine drive is reduced by the downhill pull and gravity alone sets the pace. 4L crawling torque is unchanged. */if(!low&&drive>0){const gr=-Math.tan(s.pitch),pg=Math.max(0,-gr);drive=Math.min(drive,mass*gravity*(lerp(.38,.52,roadGrip)*(1+custom[vehicleIndex].power*.06)+clamp(gr,0,.75)));drive=Math.max(0,drive-mass*gravity*Math.min(pg,.75)*lerp(1.2,.4,roadGrip))}
+let drive=modDrive*(waterDepth(pos.x,pos.z)>modIntake?.3:1)*throttle*(condition[vehicleIndex].fuel>0?1:0)*(1-condition[vehicleIndex].damage*.006)*mass*driveProfile.drive*(1+custom[vehicleIndex].power*.15)*(low?7.0:lerp(5.8,7.0,roadGrip))*(gearboxRatio(gear,rev,low)/gearboxRatio(1,false,low))*engineTorqueFactor(rpm)*(shiftCut>0?.45+.55*(1-shiftCut/.22):1)*(tow?.72:1)*(1-smooth(maxV*.72,maxV,Math.abs(v))),limit=mu*mass*gravity;drive=clamp(drive,-limit,limit);// V60: engine power limit (force <= P/v) so top-end acceleration matches each vehicle; low-speed climbing torque is unchanged.
+const powerCap=mass*(driveProfile.power||56)*(1+custom[vehicleIndex].power*.15)/Math.max(Math.abs(v),low?1.8:4);drive=clamp(drive,-powerCap,powerCap);/* V93: realistic pull-away. High range launches at ~0.4 g on dirt (more on asphalt, upgrades add a little) instead of up to 0.85 g; on a descent the driver feathers the gas, so engine drive is reduced by the downhill pull and gravity alone sets the pace. 4L crawling torque is unchanged. */if(!low&&drive>0){const gr=-Math.tan(s.pitch),pg=Math.max(0,-gr);drive=Math.min(drive,mass*gravity*(lerp(.38,.52,roadGrip)*(1+custom[vehicleIndex].power*.06)+clamp(gr,0,.75)));drive=Math.max(0,drive-mass*gravity*Math.min(pg,.75)*lerp(1.2,.4,roadGrip))}
 if(!inQuarry&&mud>.18&&!low){const bogCap=mass*gravity*lerp(.46,.28,smooth(.25,1.1,mud))*(.75+.25*smooth(2.5,6,Math.abs(v)));drive=clamp(drive,-bogCap,bogCap);}
 const loadTransferBlend=low||winching||depth>.10||mud>.65?0:smooth(.5,3,Math.hypot(v,lat));
 updateTyreLoads(mass,loadTransferBlend);
@@ -2943,7 +2943,7 @@ if(!brake&&!winching&&Math.abs(drive)>1e-6){
 drive=signedTractionLimit(drive,p03Capacity);
 p03LongUsed=Math.abs(drive);
 let grade=-Math.tan(s.pitch),cross=Math.tan(s.roll),// V59: terrain slope only; body squat/lean is visual
-rolling=mass*gravity*(.018+mud*.032+terrainResistance()*.55),Fx=clamp(-lat*mass*4,-limit*.7,limit*.7)*(1-momentumBlend)-mass*gravity*clamp(cross,-.6,.6)*.65,Fz=drive-mass*gravity*clamp(grade,-.75,.75)-rolling*Math.tanh(v*3)-v*Math.abs(v)*(lerp(8,2.2,roadGrip)+depth*80)-v*Math.abs(v)*mass*.05*smooth(.06,.7,depth);if(!inQuarry&&mud>.18){const churn=v*Math.abs(v)*mass*(low?.045:.125)*mudInfo.activeMud*(1+.25*clamp((setup.psi-14)/26,0,1));Fz-=clamp(churn,-mass*5.5,mass*5.5);if((gas||rev)&&anyAxleLocked()&&Math.abs(steer)>.12)Fx-=lat*mass*.38*Math.abs(steer);if(gas&&!low&&mud>.55&&Math.abs(v)<1.5){mudBogWarn+=dt;if(mudBogWarn>2.2){mudBogWarn=-6;toast('Deep mud! Switch to 4L & Diff Locks');}}else mudBogWarn=Math.max(0,mudBogWarn-dt);}Fz-=Math.sign(v)*mass*driftAmount*.35;if(!gas&&!rev&&!brake)Fz-=mass*v*(low?.55:.22)*([1,.78,.6,.46,.36,.3][gear-1]||1);if(gas&&!low&&v>0)Fz-=mass*v*.22*smooth(.04,.2,Math.max(0,Math.tan(s.pitch)))*(1-roadGrip);/* V93: engine braking still holds a loose descent while on the gas */
+rolling=mass*gravity*(.018+mud*.032+terrainResistance()*.55),Fx=clamp(-lat*mass*4,-limit*.7,limit*.7)*(1-momentumBlend)-mass*gravity*clamp(cross,-.6,.6)*.65,Fz=drive-mass*gravity*clamp(grade,-.75,.75)-rolling*Math.tanh(v*3)-v*Math.abs(v)*(lerp(8,2.2,roadGrip)+depth*80)-v*Math.abs(v)*mass*.05*smooth(.06,.7,depth);if(!inQuarry&&mud>.18){const churn=v*Math.abs(v)*mass*(low?.045:.125)*mudInfo.activeMud*(1+.25*clamp((setup.psi-14)/26,0,1));Fz-=clamp(churn,-mass*5.5,mass*5.5);if((gas||rev)&&anyAxleLocked()&&Math.abs(steer)>.12)Fx-=lat*mass*.38*Math.abs(steer);if(gas&&!low&&mud>.55&&Math.abs(v)<1.5){mudBogWarn+=dt;if(mudBogWarn>2.2){mudBogWarn=-6;toast('Deep mud! Switch to 4L & Diff Locks');}}else mudBogWarn=Math.max(0,mudBogWarn-dt);}Fz-=Math.sign(v)*mass*driftAmount*.35;if(!gas&&!rev&&!brake&&(driveMode==='D'||driveMode==='R')){const engineDrag=Math.min(Math.abs(v)*mass*(low?.70:.32)*gearboxRatio(gear,v<0,low)/gearboxRatio(1,false,low),Math.max(0,p03Capacity-p03LongUsed));Fz-=Math.sign(v)*engineDrag;p03LongUsed+=engineDrag;}if(gas&&!low&&v>0)Fz-=mass*v*.22*smooth(.04,.2,Math.max(0,Math.tan(s.pitch)))*(1-roadGrip);/* V93: engine braking still holds a loose descent while on the gas */
 if(!inQuarry&&p06Soil>0){const psiPenalty=clamp(Math.pow(setup.psi/28,.55),.65,1.3);Fz-=mudBreakaway(v,Fz,mass,dt,p06Soil*psiPenalty);}
 /* P02: friction-limited braking in the horizontal integration plane. Cancel only the
  * predicted velocity that available brake impulse can actually oppose; never pin a sliding vehicle. */
@@ -9053,7 +9053,42 @@ const terrainDirt=vehicleNames.map(()=>0);
 function terrainSink(x,z){const sf=surface(x,z),c=custom?.[vehicleIndex];const base=sf==='Deep mud'?(.16+.10*smooth(.64,.95,mudMask(x,z))):sf==='Wet mud'?.06:0;const psiScale=clamp(Math.pow((setup?.psi??28)/28,.75),.55,1.32);const treadScale=c?.tyre===1?.85:c?.tyre===2?1.15:1;return base*psiScale*treadScale}
 function terrainResistance(){return contacts.reduce((a,w)=>a+(w.contact?terrainSink(w.wx,w.wz):0),0)/contacts.length*1.15}
 function terrainMudMaterial(m){if(m.userData.terrainMud)return;m.userData.terrainMud=true;m.onBeforeCompile=s=>{s.uniforms.dirtAmount=dirtUniform;s.uniforms.mudBodyBase=mudBodyBase;s.vertexShader='varying vec3 vTerrainMud;\n'+s.vertexShader;s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvTerrainMud=(modelMatrix*vec4(position,1.0)).xyz;');s.fragmentShader='uniform float dirtAmount; uniform float mudBodyBase; varying vec3 vTerrainMud;\n'+s.fragmentShader;s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nfloat mudNoise=sin(vTerrainMud.x*71.0+vTerrainMud.z*61.0)*sin(vTerrainMud.z*107.0+vTerrainMud.y*63.0); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.18,.126,.075),smoothstep(.1,.8,mudNoise*.5+.5)*dirtAmount*(1.-smoothstep(.15,.85,vTerrainMud.y-mudBodyBase)));');};m.customProgramCacheKey=()=> 'terrain-mud-trx';m.needsUpdate=true;}
-let shiftWait=0;function transmissionTick(dt){const ratios=[4.7,3.1,2.1,1.67,1.28,1];shiftWait=Math.max(0,shiftWait-dt);let wheelRPM=Math.abs(speed)*60/(2*Math.PI*R), ratio=ratios[gear-1]||4.7;let targetRPM=wheelRPM*ratio*3.7*(low?2.7:1)+Math.abs(throttle)*900;if(low||speed<0||Math.abs(speed)<.7)gear=1;else if(!shiftWait){if(targetRPM>5100&&gear<6){gear++;shiftWait=.65}else if(targetRPM<(Math.abs(throttle)>.55?2500:1600)&&gear>1){gear--;shiftWait=.45}}rpm=lerp(rpm,clamp(wheelRPM*ratios[gear-1]*3.7*(low?2.7:1)+Math.abs(throttle)*900,850,6500),1-Math.exp(-dt*8));}
+// P07: shared gearbox, converter slip, torque curve and shift hysteresis.
+let shiftWait=0,shiftCut=0;
+function gearboxRatio(g,reverse=false,range=false){
+ const ratios=[4.7,3.1,2.1,1.67,1.28,1];
+ return (reverse?3.4:ratios[Math.max(0,Math.min(5,g-1))])*3.7*(range?2.7:1);
+}
+function engineTorqueFactor(r){
+ if(r<1800)return .68+.32*Math.max(0,(r-850)/950);
+ if(r<3600)return 1;
+ if(r<5600)return 1-.25*(r-3600)/2000;
+ return Math.max(.35,.75-.40*(r-5600)/900);
+}
+function gearboxRPM(roadSpeed,radius,ratio,throttleDemand){
+ const coupled=Math.abs(roadSpeed)*60/(2*Math.PI*Math.max(.15,radius))*ratio;
+ const converter=850+1700*Math.abs(throttleDemand);
+ return Math.max(coupled,converter);
+}
+function transmissionTick(dt){
+ shiftWait=Math.max(0,shiftWait-dt);shiftCut=Math.max(0,shiftCut-dt);
+ const reverse=driveMode==='R'||throttle<-.05||speed<-.7;
+ const engaged=driveMode==='D'||driveMode==='R';
+ if(reverse||!engaged||Math.abs(speed)<.7){gear=1;}
+ else if(!shiftWait){
+  const coupled=gearboxRPM(speed,R,gearboxRatio(gear,false,low),0);
+  const up=low?4800:4500+650*Math.abs(throttle);
+  const down=low?1500:1450+900*Math.abs(throttle);
+  if(coupled>up&&gear<6&&(!low||gear<3)){gear++;shiftWait=.55;shiftCut=.22;}
+  else if(coupled<down&&gear>1){gear--;shiftWait=.45;shiftCut=.16;}
+ }
+ let wheelSpeed=Math.abs(speed),weighted=0,count=0;
+ for(const w of contacts)if(w.contact){weighted+=Math.abs(w.omega*R);count++;}
+ if(count&&Math.abs(throttle)>.1)wheelSpeed=Math.max(wheelSpeed,Math.min(weighted/count,wheelSpeed+3.0));
+ const target=engaged?gearboxRPM(wheelSpeed,R,gearboxRatio(gear,reverse,low),throttle):850;
+ rpm=lerp(rpm,clamp(target,850,6500),1-Math.exp(-dt*8));
+}
+
 let tipTime=0,overturned=false,tipSide=1;
 const recoverOverlay=document.createElement('button');recoverOverlay.id='recoverOverlay';recoverOverlay.textContent='RECOVER VEHICLE';recoverOverlay.style.cssText='position:absolute;left:50%;top:57%;transform:translateX(-50%);z-index:8;pointer-events:auto;background:#b97c2f;color:#fff;font-weight:900;letter-spacing:.6px;padding:12px 22px;border-radius:10px;border:1.5px solid #ffe4a8;box-shadow:0 6px 18px #000a';recoverOverlay.hidden=true;$('hud').appendChild(recoverOverlay);recoverOverlay.onclick=()=>{reset();toast('Recovered')};
 function rolloverTick(dt){
@@ -9065,7 +9100,7 @@ function rolloverTick(dt){
  tipTime=severe?tipTime+dt:Math.max(0,tipTime-dt*2);
  if(tipTime>1.25){overturned=true;tipSide=Math.sign(risk)||1;velocity.set(0,0,0);speed=throttle=turnRate=0;releaseInputs();recoverOverlay.hidden=false;toast('Vehicle overturned — tap Recover');}
 }
-const resetBase=reset;reset=function(...a){overturned=false;tipTime=0;shiftWait=0;recoverOverlay.hidden=true;releaseInputs();return resetBase(...a)};
+const resetBase=reset;reset=function(...a){overturned=false;tipTime=0;shiftWait=0;shiftCut=0;recoverOverlay.hidden=true;releaseInputs();return resetBase(...a)};
 const beamGroup=new THREE.Group();body.add(beamGroup);
 // Soft feathered 2D headlight fan planes (zero hollow 3D cone rings) + crimson brake halo bloom sprites.
 const beamTex=(()=>{const c=document.createElement('canvas');c.width=128;c.height=256;const g=c.getContext('2d');g.clearRect(0,0,128,256);const grd=g.createRadialGradient(64,244,4,64,132,124);grd.addColorStop(0,'rgba(255,248,232,.52)');grd.addColorStop(.32,'rgba(248,252,255,.18)');grd.addColorStop(.72,'rgba(240,248,255,.04)');grd.addColorStop(1,'rgba(240,248,255,0)');g.fillStyle=grd;g.fillRect(0,0,128,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;})();
