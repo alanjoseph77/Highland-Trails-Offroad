@@ -88,7 +88,7 @@ function installMonsoonGhat(){
   if(endFlat>0)h=lerp(h,elevAt05(1)+0.08*(noiseMid-.5)-shoulder*2.5,endFlat);
   return h;
  }
- const keep=new Set([sky,sun,sun.target,car,beacon,tracks,spray,cable,rain,towLine,contactShadow,...wakePool.map(a=>a.m),...bowPool]);
+ const keep=new Set([sky,sun,sun.target,car,beacon,tracks,spray,cable,rain,towLine,contactShadow,...wakePool.map(a=>a.m),...bowPool,plumes,...foamPool]);
  for(const o of [...scene.children])if(!keep.has(o)&&!o.isLight)scene.remove(o);
  spatialBatches.length=0;solid.length=0;collisionGrid.clear();traffic.length=0;target=null;career.active=null;
  if($('garageMissionBtn'))$('garageMissionBtn').style.display='none';
