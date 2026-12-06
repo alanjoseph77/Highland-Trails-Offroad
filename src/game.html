@@ -2782,7 +2782,7 @@ function sixWheelLongitudinalWeights(wheels,accel,cgHeight,gravity){
 }
 function signedTractionLimit(drive,capacity){
  const cap=Math.max(0,capacity);
- return Math.max(-cap,Math.min(cap,drive));
+ return cap===0?0:Math.max(-cap,Math.min(cap,drive));
 }
 /* MAMMOTH_PHYSICS_HELPERS_END */
 function updateTyreLoads(mass,blend){
@@ -8673,7 +8673,7 @@ const garageInitial=garageLatestSnapshot([window.__HT_GARAGE_SEED,...garageStore
 let garageRevision=garageRevisionOf(garageInitial),garageLastPayload=null;
 const garageLegacy=garageParse(garageRead('ht-workshop-v24'));
 const garageInitialSelected=garageInitial?.selected??parseInt(garageRead('ht-sel-vehicle'),10);
-var custom=vehicleNames.map((_,i)=>({...stockCustom(),...((garageInitial?.custom||garageLegacy)?.[i]||{})}));
+var custom=vehicleNames.map((name,i)=>{const c={...stockCustom(),...((garageInitial?.custom||garageLegacy)?.[i]||{})};return name==='Highland Mammoth X6'&&typeof HTMammoth!=='undefined'?{...c,...HTMammoth.mammothOptions(c)}:c;});
 let garageCommitted=custom.map(c=>({...c}));
 let garageOwned=garageInitial?.owned||garageParse(garageRead('ht-ws-owned'))||{};
 let garageTester=garageInitial?.tester||garageRead('ht-ws-tester')==='1',garageReady=false;
@@ -8702,7 +8702,7 @@ var MOD={lift:[0,.064,.102],size:[1,1.061,1.121],gear:[1,1.19,1.25],travel:[0,.0
 
 function modSummary(){const c=custom[0],L=MOD.lift[c.lift||0],k=MOD.size[c.size||0];return {clear:Math.round(27+(L+.419*(k-1))*100),wade:c.snorkel?150:76,torque:Math.round(MOD.gear[c.gear||0]/k*100)}}
 function applyMods(){const c=custom[vehicleIndex];if(vehicleIndex!==0||activeGuest){modL=0;modClear=0;modDrive=1;modTop=1;modGrip=1;modTip=0;modArmor=false;modIntake=9;modTyreK=1;modTravelDown=.29;modTravelUp=.16;
-  if(activeGuest?.gk){modDrive=1+.03*(c.lvE||0);modTop=1+.015*(c.lvG||0);modArmor=!!(c.kf||c.kr||c.ksl);modClear=[0,.05,.102][c.lift||0]}return}
+  if(activeGuest?.mammoth){const o=HTMammoth.mammothOptions(c);modDrive=1+.03*(c.lvE||0);modTop=1+.015*(c.lvG||0);modArmor=!!(o.mxSkid||o.mxSlider);modIntake=o.mxSnorkel?1.75:.85;driveProfile.mass=3750+HTMammoth.mammothPartsMass(c);}else if(activeGuest?.gk){modDrive=1+.03*(c.lvE||0);modTop=1+.015*(c.lvG||0);modArmor=!!(c.kf||c.kr||c.ksl);modClear=[0,.05,.102][c.lift||0]}return}
  const L=MOD.lift[c.lift||0],k=MOD.size[c.size||0],g=MOD.gear[c.gear||0];modL=L;modTyreK=k;R=.419*k;CH=.65+L+(R-.419);WHEEL_Y=R-CH;originalModel.position.y=-.65;
  modClear=L+(R-.419);modDrive=g/k*(1+.03*(c.lvE||0));modTop=Math.min(1,k/g*1.02)*(1+.015*(c.lvG||0));modGrip=1+(k-1)*.55;modTip=L*1.15+(k-1)*.35;modArmor=!!c.armor||!!c.skids;modIntake=c.snorkel?1.5:.76;
  modTravelDown=.29+MOD.travel[c.lift||0];modTravelUp=.16+MOD.travel[c.lift||0]*.5;
@@ -8789,7 +8789,7 @@ for(const o of named(/rear armour|armour rear|rearbumper/i))gkCoat(o,k==='ridge'
   v.root.position.y=-CH+L+(R)*(K-1)}}
 
 // workshop catalogue for each kit vehicle (same card UI as the Jeep; values live in custom[i])
-const GK_INFO={trx:{name:'RAM TRX',short:'TRX',engine:'6.2L supercharged V8',base:{power:702,top:190,crawl:100,clear:30,wade:81,trac:74,stab:76,prot:24,weight:2900}},
+const GK_INFO={mammoth:{name:'HIGHLAND MAMMOTH X6',short:'Mammoth X6',engine:'Experimental 550 hp',base:{power:550,top:140,crawl:100,clear:31,wade:85,trac:86,stab:76,prot:32,weight:3750}},trx:{name:'RAM TRX',short:'TRX',engine:'6.2L supercharged V8',base:{power:702,top:190,crawl:100,clear:30,wade:81,trac:74,stab:76,prot:24,weight:2900}},
  ridge:{name:'RIDGE X4',short:'Ridge X4',engine:'3.0L turbo I6',base:{power:275,top:175,crawl:100,clear:26,wade:70,trac:70,stab:80,prot:18,weight:2240}},
  bronco:{name:'FORD BRONCO',short:'Bronco',engine:'2.7L EcoBoost V6',base:{power:330,top:170,crawl:100,clear:29,wade:85,trac:72,stab:78,prot:20,weight:2380}},
  lc:{name:'LAND CRUISER',short:'Land Cruiser',engine:'4.5L V8 turbo-diesel',base:{power:268,top:175,crawl:100,clear:23,wade:70,trac:68,stab:84,prot:22,weight:2570}},
@@ -8800,6 +8800,20 @@ const GK_NAMES={
  bronco:{front:'Compact stinger bumper',rear:'Rock-crawler rear armour',carrier:'Swing-away spare carrier',tube:'Kick-out tube sliders',armour:'Armour side protection',rack:'Hardtop rack',exp:'Expedition rack',heavy:'Heavy rack + lights',flares:'Wide sculpted fenders',snorkel:'Raised intake'},
  lc:{front:'Safari hoop bumper',rear:'Expedition rear armour',carrier:'Spare + jerry-can carrier',tube:'Tube side protection',armour:'Armour side protection',rack:'Cargo rack',exp:'Rooftop tent + awning',heavy:'Heavy rack + lights',flares:'Wide sculpted fenders',snorkel:'Raised intake'},
  pajero:{front:'Chrome safari hoop + rally lamps',rear:'Angular steel rear armour',carrier:'Hinged swing-away carrier',tube:'Tube rock sliders',armour:'Armour rock sliders',rack:'Low basket rack',exp:'Cargo basket',heavy:'Four-lamp rack',flares:'Wide flares',snorkel:'Snorkel'}};
+function mammothCats(){return [
+ {id:'engine',name:'Engine',ang:.65,el:.1,slots:[{id:'lv',name:'Power-ups',kind:'levels'},{id:'power',name:'ECU tune',opts:[wo(0,'Stock tune',0,0),wo(1,'Stage 1 ECU',1,2400,{power:83},{note:'+15% drive force'}),wo(2,'Stage 2 ECU',2,5800,{power:165},{note:'+30% drive force'})]}]},
+ {id:'wheels',name:'Wheels',ang:.95,el:.06,slots:[{id:'tyre',name:'Tyre compound',opts:[wo(0,'Balanced',0,0),wo(1,'Mud-terrain compound',1,900,{trac:8},{note:'Extra mud grip'}),wo(2,'Dry-road compound',1,900,{trac:-4},{note:'Extra dry grip'})]}]},
+ {id:'armor',name:'Armour',ang:.6,el:.09,slots:[
+ {id:'mxSlider',name:'Rock sliders',opts:[wo(0,'Factory rails',0,0),wo(1,'Kick-out tube sliders',1,1200,{prot:15,weight:22}),wo(2,'Steel plate sliders',2,1600,{prot:20,weight:34})]},
+ {id:'mxFlare',name:'Fender flares',opts:[wo(0,'Factory arches',0,0),wo(1,'Six wide arch extensions',1,1100,{prot:3,weight:8})]},
+ {id:'mxSkid',name:'Skid plates',opts:[wo(0,'Factory protection',0,0),wo(1,'Three underbody skid plates',2,1800,{prot:18,weight:24})]}]},
+ {id:'util',name:'Utility',ang:.8,el:.16,slots:[
+ {id:'mxRack',name:'Roof rack',opts:[wo(0,'Bare roof',0,0),wo(1,'Low platform rack',1,950,{weight:24}),wo(2,'Raised expedition basket',2,1450,{weight:42}),wo(3,'Cab and bed expedition rack',3,2600,{weight:85})]},
+ {id:'mxCargo',name:'Cargo',opts:[wo(0,'Empty bed',0,0),wo(1,'Expedition cargo & jerry cans',2,1400,{weight:48},{req:['mxRack',3,'Fit cab and bed expedition rack first']})]},
+ {id:'mxLight',name:'Light bar',opts:[wo(0,'No auxiliary light bar',0,0),wo(1,'Front LED bar',1,650,{weight:6},{note:'Visual accessory'})]},
+ {id:'mxSnorkel',name:'Snorkel',opts:[wo(0,'Factory intake',0,0),wo(1,'Raised-air intake',1,1000,{wade:90,weight:6})]},
+ {id:'mxSpare',name:'Spare wheel',opts:[wo(0,'Empty spare mount',0,0),wo(1,'Horizontal bed spare',1,1250,{weight:38})]}]},
+ {id:'paint',name:'Paint',ang:.75,el:.1,slots:[{id:'paint',name:'Body colour',opts:WS_PAINTS.map(([c,n],i)=>wo(c,n,0,i?300:0,{},{color:c??0x526447}))},{id:'seat',name:'Seats',opts:WS_SEATS.map(([c,n],i)=>wo(c,n,0,i?250:0,{},{color:c??0x18191b}))}]}]}
 function gkCats(kind){const N=GK_NAMES[kind],I=GK_INFO[kind],trx=kind==='trx',hp=I.base.power,frontReq=trx?['kf',v=>v>0,'Fit a front bumper first']:['kf',1,'Fit the front bumper first'];
  const rims=kind==='ridge'?['Ridge 6-spoke alloy','Beadlock 17×9','Multi-spoke forged']:['Forged 6-spoke','Beadlock','Turbine wheel'];
  const paints=[[null,'Factory colour'],[0xa61920,'Firecracker red'],[0xe8e9e6,'Bright white'],[0x202326,'Granite black'],[0x526447,'Sarge green'],[0xb18a54,'Gobi sand'],[0x6b6f73,'Sting grey'],[0xe36b16,'Punk\'n orange']];
@@ -8849,8 +8863,8 @@ if(gr){xMount=gr.half-.1;frontZ=gr.front-.13;rearZ=gr.rear+.16;const ms=[];activ
  lightY=Math.max(baseAt(-xMount,frontZ),baseAt(xMount,frontZ))+.10;rackY=Math.max(...[frontZ-.18,rearZ].flatMap(z=>[baseAt(-xMount,z),baseAt(xMount,z)]))+.09;}
 function foot(x,z,top,base){let h=top-base;part(.095,.025,.12,x,base+.012,z,0x202326);if(h>.025)part(.055,h,.065,x,base+h/2,z,0x25292c);}
 const jNew=vehicleIndex===0&&!activeGuest&&typeof HTParts!=='undefined';
-if(c.light&&!(jNew&&c.rack)&&!(activeGuest?.mammoth&&c.rack)){for(const x of [-xMount,xMount])foot(x,frontZ,lightY-.045,gr?baseAt(x,frontZ):(trx?1.885:1.81)-CH);part(xMount*2+.12,.09,.13,0,lightY,frontZ,0x151719);for(let i=0;i<8;i++)part(.13,.052,.018,-.56+i*.16,lightY,frontZ+.071,0xfff0c0,true);}
-if(activeGuest?.mammoth)activeGuest.configure({expedition:!!c.rack});
+if(c.light&&!(jNew&&c.rack)&&!activeGuest?.mammoth){for(const x of [-xMount,xMount])foot(x,frontZ,lightY-.045,gr?baseAt(x,frontZ):(trx?1.885:1.81)-CH);part(xMount*2+.12,.09,.13,0,lightY,frontZ,0x151719);for(let i=0;i<8;i++)part(.13,.052,.018,-.56+i*.16,lightY,frontZ+.071,0xfff0c0,true);}
+if(activeGuest?.mammoth)activeGuest.configure({parts:c});
 if(c.rack&&!jNew&&!activeGuest?.mammoth){let zFront=frontZ-.18,zRear=rearZ,mid=(zFront+zRear)/2,len=zFront-zRear;for(const x of [-xMount,xMount]){for(const z of [zFront,zRear])foot(x,z,rackY-.035,gr?baseAt(x,z):surface-CH);part(.045,.07,len+.12,x,rackY,mid,0x242729);}for(let i=0;i<5;i++)part(xMount*2+.045,.045,.055,0,rackY,zRear+len*i/4,0x242729);}
 addModParts(c,part);jeepPartsApply(c);if(vehicleIndex&&activeGuest?.gk)gkApply(c);if(commit)saveGarageState(true); }
 function syncCustom(){let c=custom[vehicleIndex];document.querySelectorAll('#seatSwatches button').forEach(b=>{b.style.outline=Number(b.dataset.seat)===c.seat?'2px solid #d3ad68':'';});$('tyreChoice').value=c.tyre;$('powerChoice').value=c.power;$('roofLight').checked=c.light;$('roofRack').checked=c.rack;$('tuneInfo').textContent=['Stock tune','Stage 1: +15% drive force','Stage 2: +30% drive force'][c.power]+' · '+['Balanced grip','Extra mud grip','Extra dry grip'][c.tyre];const jm=vehicleIndex===0;$('gearChoice').value=c.gear||0;$('liftChoice').value=c.lift||0;$('sizeChoice').value=c.size||0;$('armorKit').checked=!!c.armor;for(const [id,k] of [['topChoice','top'],['topPaintChoice','topPaint'],['rimChoice','rims'],['flareChoice','flares'],['sliderChoice','sliders'],['spareChoice','spare']])$(id).value=c[k]||0;$('snorkelKit').checked=!!c.snorkel;document.querySelectorAll('#customPanel .jmod').forEach(e=>e.classList.toggle('modoff',!jm));$('modNote').classList.toggle('modoff',jm);if(jm){const m=modSummary();$('tuneInfo').textContent+=' · Clearance '+m.clear+' cm · Wading '+m.wade+' cm · Crawl torque '+m.torque+'%'}if(typeof hgSync==='function'&&$('hg'))hgSync()}
@@ -9826,8 +9840,8 @@ body.ws-open #hg .top,body.ws-open #hg .left,body.ws-open #hg .side,body.ws-open
  setInterval(()=>{if(!W.hidden&&$('garage').hidden)htwsClose()},400);
  W._pick=pickCat;W._slot=pickSlot;W._render=render;
 }
-function htwsOpen(sec){const W=$('htws');if(!W||!((vehicleIndex===0&&!activeGuest)||activeGuest?.gk))return false;const S=wsState;
- wsKind=vehicleIndex?activeGuest.gk.kind:null;WSC=wsKind?(gkCatCache[wsKind]??=gkCats(wsKind)):WS_CATS;WSB=wsKind?GK_INFO[wsKind].base:WS_BASE;$('wsVeh').textContent=wsKind?GK_INFO[wsKind].name:'JEEP RUBICON';S.cat=WSC[0];S.slot=WSC[0].slots[0];
+function htwsOpen(sec){const W=$('htws');if(!W||!((vehicleIndex===0&&!activeGuest)||activeGuest?.gk||activeGuest?.mammoth))return false;const S=wsState;
+ wsKind=activeGuest?.mammoth?'mammoth':vehicleIndex?activeGuest.gk.kind:null;WSC=wsKind?(gkCatCache[wsKind]??=(wsKind==='mammoth'?mammothCats():gkCats(wsKind))):WS_CATS;WSB=wsKind?GK_INFO[wsKind].base:WS_BASE;$('wsVeh').textContent=wsKind?GK_INFO[wsKind].name:'JEEP RUBICON';S.cat=WSC[0];S.slot=WSC[0].slots[0];
  S.fitted=JSON.parse(JSON.stringify(custom[vehicleIndex]));
  const o=wsOwned();for(const cat of WSC)for(const s of cat.slots)if(s.opts){const v=custom[vehicleIndex][s.id];if(v!=null&&v!==false&&v!==0)o[wsKey(s,v)]=true}wsSaveOwned(o);
  W.hidden=false;document.body.classList.add('ws-open');$('customPanel')?.classList.remove('garage-panel-open');
@@ -9854,7 +9868,7 @@ function hgBackdropTick(){if(!hgBackdrop())return false;const W=innerWidth,H=inn
  const p=new THREE.Vector3(0,.15,0).project(showroomCam),px=(p.x+1)/2*W,py=(1-p.y)/2*H;showroomCam.setViewOffset(W,H,Math.round(px-tx),Math.round(py-ty),W,H);showroomCam.updateProjectionMatrix();hg.carPx=k*W;return true}
 function hgThumbPrepass(){hg.prepassed=true;} // Capture thumbnails only after the player actually selects that vehicle.
 function hgThumbTick(force){const i=vehicleIndex;if(i!==hg.lastSel){hg.lastSel=i;hg.selFrames=0}if(hg.thumbs[i]||(!force&&++hg.selFrames<6))return;try{const cv=renderer.domElement,pr=cv.width/innerWidth,cw=hg.carPx*1.25,ch=cw*.58,sx=(hg.target[0]-cw/2)*pr,sy=(hg.target[1]-ch*.72)*pr,c=document.createElement('canvas');c.width=192;c.height=Math.round(192*ch/cw);c.getContext('2d').drawImage(cv,sx,sy,cw*pr,ch*pr,0,0,c.width,c.height);hg.thumbs[i]=c.toDataURL('image/jpeg',.72);hgSync(true)}catch(e){hg.thumbs[i]='x'}}
-const HG_STATS={'Jeep Rubicon':[92,62,85,96],'RAM TRX':[78,96,88,70],'Ridge X4':[85,74,80,84],'Toyota Land Cruiser':[86,72,84,86],'Ford Bronco':[88,76,86,90],'Mitsubishi Pajero':[82,68,78,80]};
+const HG_STATS={'Jeep Rubicon':[92,62,85,96],'RAM TRX':[78,96,88,70],'Ridge X4':[85,74,80,84],'Toyota Land Cruiser':[86,72,84,86],'Ford Bronco':[88,76,86,90],'Mitsubishi Pajero':[82,68,78,80],'Highland Mammoth X6':[92,86,83,88]};
 let hgSync=()=>{};
 function installGarageUI(){const garage=$('garage');if(!garage||$('hg'))return;
  const I={logo:'<svg viewBox="0 0 64 34"><path d="M2 32L22 6l7 9 9-13 24 30z" fill="#f3ead6"/><path d="M22 6l-5 9 5-3 4 5zM38 2l-6 10 6-3 5 6z" fill="#0b1210" opacity=".55"/></svg>',
@@ -10158,7 +10172,7 @@ function mpOnMessage(e){let m;try{m=JSON.parse(e.data)}catch(_){return}
  if(m.t==='welcome'){MP.id=m.id;MP.slot=Array.isArray(m.peers)?m.peers.length:0;MP.pendingSpawn=!!MP.room;mpSetStatus(m.peers&&m.peers.length?'In room '+MP.room:'In room '+MP.room+' · waiting for your friend');}
  else if(m.t==='join'){toast('A friend joined room '+MP.room);mpSetStatus('In room '+MP.room)}
  else if(m.t==='leave'){const p=MP.peers.get(m.id);toast((p?p.name:'Your friend')+' left the room');mpDrop(m.id);mpUi()}
- else if(typeof m.from==='string'&&m.from&&m.from!==MP.id&&(m.t==='s'||m.t==='g')){if(m.t==='s'&&!mpValidDrive(m))return;const p=mpPeer(m.from),fresh=!p.last,map=String(m.m||'').slice(0,40),index=mpVehicleIndex(m,vehicleNames),garage=m.t==='g';if(mpResetHistory(p,map,index,garage)){p.states=[];p.cur=null;}p.name=String(m.n||'Friend').slice(0,16);p.map=map;p.want=index;p.color=Number.isInteger(m.c)&&m.c>=0&&m.c<=0xffffff?m.c:null;p.rack=m.k===true;p.last=performance.now();p.garage=garage;
+ else if(typeof m.from==='string'&&m.from&&m.from!==MP.id&&(m.t==='s'||m.t==='g')){if(m.t==='s'&&!mpValidDrive(m))return;const p=mpPeer(m.from),fresh=!p.last,map=String(m.m||'').slice(0,40),index=mpVehicleIndex(m,vehicleNames),garage=m.t==='g';if(mpResetHistory(p,map,index,garage)){p.states=[];p.cur=null;}p.name=String(m.n||'Friend').slice(0,16);p.map=map;p.want=index;p.color=Number.isInteger(m.c)&&m.c>=0&&m.c<=0xffffff?m.c:null;p.rack=m.k===true;p.mammothParts=typeof HTMammoth!=='undefined'?HTMammoth.mammothOptions(m.mx&&typeof m.mx==='object'?m.mx:{rack:p.rack}):null;p.last=performance.now();p.garage=garage;
   if(m.t==='s'){p.states.push({t:p.last,x:+m.x,y:+m.y,z:+m.z,yw:+m.yw,p:+m.p,r:+m.r,sp:+m.sp,st:+m.st});if(p.states.length>8)p.states.shift();if(MP.pendingSpawn&&!garageOpen&&p.map===MP.map&&Math.abs(speed)<.8){MP.pendingSpawn=false;if(Math.hypot(pos.x-m.x,pos.z-m.z)<4.4){const sp=mpPickSpawn(pos.x,pos.z,yaw);reset(V(sp.x,0,sp.z),yaw);}}}
   if(fresh||p.states.length<=1)mpUi()}}
 function mpConnect(room){
@@ -10174,7 +10188,7 @@ function mpLeave(quiet){MP.want=false;const ws=MP.ws;MP.ws=null;if(ws)try{ws.clo
 function mpNewCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
 function mpSend(){const ws=MP.ws;if(!ws||ws.readyState!==1)return;
  const fitted=garageCommitted[vehicleIndex]||custom[vehicleIndex];
- const base={n:MP.name,m:MP.map,v:vehicleIndex,vn:vehicleNames[vehicleIndex],c:Number.isFinite(fitted?.paint)?fitted.paint:null,k:!!fitted?.rack};
+ const base={n:MP.name,m:MP.map,v:vehicleIndex,vn:vehicleNames[vehicleIndex],c:Number.isFinite(fitted?.paint)?fitted.paint:null,k:activeGuest?.mammoth?HTMammoth.mammothOptions(fitted).mxRack===3:!!fitted?.rack,...(activeGuest?.mammoth?{mx:HTMammoth.mammothOptions(fitted)}:{})};
  if(garageOpen){ws.send(JSON.stringify({t:'g',...base}));return}
  const fw=(contacts||[]).find(w=>w.front);const r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000;
  ws.send(JSON.stringify({t:'s',...base,x:r2(pos.x),y:r2(pos.y),z:r2(pos.z),yw:r3(yaw),p:r3(pitch),r:r3(roll),sp:r2(speed),st:r3(fw?fw.steer:steer*.5)}))}
@@ -10200,7 +10214,7 @@ function mpTick(dt){
   M.spin+=sp*dt/M.r;for(const w of M.wh){w.w.quaternion.copy(w.q);if(w.front)w.w.rotateY(st);w.w.rotateX(M.spin)}
   if(M.v.steeringWheel)M.v.steeringWheel.rotation.z=-st*1.8;
   const col=p.color??M.stock;for(const m of M.paints)if(m.color.getHex()!==col)m.color.setHex(col);
-   if(M.v.mammoth&&M.rack!==p.rack){M.v.configure({expedition:p.rack});M.rack=p.rack}
+   if(M.v.mammoth){const key=JSON.stringify(p.mammothParts);if(M.rack!==key){M.v.configure({parts:p.mammothParts||{rack:p.rack}});M.rack=key}}
   const dCam=camera.position.distanceTo(M.carR.position);p.tag.visible=dCam<160;p.tag.position.set(x,y+2.3,z);
   p.cur={x,y,z,yw,length:M.length,width:M.width};
  }
