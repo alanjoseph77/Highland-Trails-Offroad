@@ -17,6 +17,7 @@ const unlockScript = target + 'W.__htUnlockMusic&&W.__htUnlockMusic();true;';
 
 export default function Game() {
   const game = useRef(null);
+  const garageSnapshot = useRef(null);
   const [ready, setReady] = useState(false);
   const [progress, setProgress] = useState(6);
   const [progressLabel, setProgressLabel] = useState('');
@@ -30,7 +31,11 @@ export default function Game() {
   screenRef.current = screen;
 
   const mission = playing ? missionById(playing) : null;
-  const viewHtml = useMemo(() => (mission ? mission.build(html) : html), [mission]);
+  const viewHtml = useMemo(() => {
+    const seed = JSON.stringify(garageSnapshot.current).replace(/</g, '\\u003c');
+    const page = mission ? mission.build(html) : html;
+    return page.replace('<head>', '<head><script>window.__HT_GARAGE_SEED='+seed+';</script>');
+  }, [mission, key]);
 
   const pause = () => game.current?.injectJavaScript(pauseScript);
   const resume = () => game.current?.injectJavaScript(resumeScript);
@@ -120,6 +125,7 @@ export default function Game() {
     reload();
   };
   const onGameMessage = message => {
+    if (message.startsWith('garageState:')) { try { const state=JSON.parse(message.slice(12)); if(state.version===1&&Array.isArray(state.custom)&&Number.isInteger(state.selected))garageSnapshot.current=state; } catch {} return; }
     if (message === 'missions') openMissions();
     if (message === 'exitMission') exitMission();
     if (message.startsWith('nextMission:') && missionById(message.slice(12))) playMission(message.slice(12));

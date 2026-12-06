@@ -10,6 +10,7 @@ const GameViewport = forwardRef(function GameViewport({html, onReady, onError, o
     const unlock = () => frame.current?.contentWindow?.__htUnlockMusic?.();
     const receive = event => {
       if (event.source !== frame.current?.contentWindow || event.data?.source !== 'highland-trails') return;
+      if (event.data.type === 'garageState') onMessage?.('garageState:' + JSON.stringify(event.data.state));
       if (event.data.type === 'ready') onReady();
       if (event.data.type === 'progress') onProgress?.(Number(event.data.pct) || 0, event.data.label || '');
       if (event.data.type === 'error') onError();
