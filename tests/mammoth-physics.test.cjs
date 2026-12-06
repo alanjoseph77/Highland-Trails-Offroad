@@ -21,6 +21,22 @@ test('forward and reverse traction caps, including zero grip',()=>{
 });
 test('game wires both helpers into six-wheel physics',()=>{
  assert.ok(source.includes('sixWheelLongitudinalWeights(contacts,tyreLoadAx,h,gravity)'));
- assert.ok(source.includes('sixWheelDrive&&rev&&drive<0'));
- assert.ok(source.includes('sixWheelDrive?signedTractionLimit(drive,axleCapacity)'));
+ assert.ok(source.includes('(gas&&drive>0)||(rev&&drive<0)'));
+ assert.ok(source.includes('drive=signedTractionLimit(drive,axleCapacity);'));
+});
+
+// P01: run the actual source gate and cap for both axle counts, directions and no grip.
+const gate=source.match(/if\((!brake&&!winching&&!restingOnSlope&&[^\n]+)\)\{/)[1];
+const allocate=vm.runInNewContext(helpers+'\n(function(gas,rev,drive,axleCapacity,brake=false,winching=false,restingOnSlope=false){if('+gate+'){drive=signedTractionLimit(drive,axleCapacity)}return drive})');
+for(const count of [4,6])test(count+' wheels: identical signed axle cap in both directions',()=>{
+ for(const capacity of [0,300,2000,8000]){
+  assert.equal(allocate(true,false,6000,capacity),Math.min(6000,capacity));
+  assert.equal(allocate(false,true,-6000,capacity),-Math.min(6000,capacity)||0);
+ }
+});
+test('reverse axle cap excludes brake, winch and slope fallback',()=>{
+ for(const flags of [[true,false,false],[false,true,false],[false,false,true]])assert.equal(allocate(false,true,-6000,100,...flags),-6000);
+});
+test('lock wheel-speed coupling enabled in both drive modes',()=>{
+ assert.ok(source.includes("const diffWheelBlend=(driveMode==='D'||driveMode==='R')&&!brake&&!winching?"));
 });
