@@ -26,8 +26,21 @@ The six independent wheel groups are in vehicle.wheelAssemblies (left rear, left
 - Chromium software-rendered preview tests from the original V1 passed; no page errors.
 - Three.js r160 adapter instantiated using the repository's embedded Three.js; all six pivot positions and door, cutaway and expedition visibility controls checked.
 
+## Experimental game integration
+
+The model is registered as the seventh vehicle in the game and is included in the offline app bundle, website and seven mission/map pages. The existing engine uses six contact patches with three axle pairs, front-wheel steering and the mean rear-axle position for effective steering wheelbase (3.655 m). Rear lock couples both rear axle pairs separately. Per-axle grip capacity is computed independently. This is an initial simcade implementation, not a validated 6x6 drivetrain; there are no independent three-axle or inter-axle lock controls yet. Paint, seat colour, generic tuning and the expedition equipment toggle use the existing garage. The expedition equipment is currently a combined kit, not a full dedicated workshop catalog.
+
+## Garage persistence
+
+A versioned shared snapshot preserves the selected vehicle, committed modifications on every vehicle and owned parts. Existing workshop and selection keys are migrated. Previewing a part does not persist it before fitting. The mobile/WebView and web iframe host carry the latest snapshot between scene reloads, with localStorage and sessionStorage used for browser persistence. The automatic thumbnail vehicle-cycling prepass is disabled; thumbnails are captured after the player selects a vehicle. Storage-disabled native sessions can retain state across modes in memory, but persistence after an app process restart is not guaranteed.
+
+## Integration checks
+
+- Legacy save migration, preview isolation, committed save, part ownership and in-memory handover with blocked browser storage tested using mock storage.
+- All seven mission builders ran and generated modules passed an async JavaScript syntax check.
+- Mammoth registered using repository Three.js r160: six finite wheel groups, three axle positions, two front contacts, correct effective wheelbase, paint and expedition toggle checked.
+- The main website and all seven map pages were regenerated from the patched game bundle.
+
 ## Pending
 
-Native Three.js WebGL rendering and game integration remain untested. Materials/glass are simplified; cabin and exterior refinement, collision checks and runtime mobile optimization remain. Proposed 550 HP, 850 Nm, 3,750 kg are game design targets, not tested performance. Before game integration generalize four-wheel assumptions to six contact patches, three axles, 6×6 torque allocation, axle/inter-axle locks, suspension, traction/braking/steering, and garage/save-state compatibility.
-
-This branch is isolated from the existing game. No vehicle registration, game-physics changes, generated bundle edits or APK build. Screenshots and ZIP are kept out of the repository to avoid redundant binary assets.
+Full WebGL driving, physical fit, all mission exit/return flows on real Android devices and browsers, online multiplayer with the new vehicle, independent differential controls, mobile FPS and collision verification remain untested. The mass, power and torque are proposed design targets, not measured performance. No APK was built. The standalone V1 preview is retained unchanged.
