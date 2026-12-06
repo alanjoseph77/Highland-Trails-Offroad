@@ -11,7 +11,8 @@ const paint = new THREE.MeshPhysicalMaterial({color:0x526477,metalness:.57,rough
 const dark=mat(0x161c20,.48,.24), rubber=mat(0x18191a,.85), tread=mat(0x191a1b,.84), alloy=mat(0x899196,.31,.79), rim=mat(0x40484b,.35,.72), gap=mat(0x101619), under=mat(0x26292b,.78);
 const lens=mat(0xc8e8f6,.23,.27), red=mat(0x850f19,.26,.27), amber=mat(0xcc6e21,.33,.25), plate=mat(0xa9aaa1,.59);
 lens.emissive.setHex(0xc6e8ff); red.emissive.setHex(0xff0913);
-lens.emissiveIntensity=.075; red.emissiveIntensity=.055;
+const reverseLens=lens.clone();reverseLens.emissiveIntensity=0;
+lens.emissiveIntensity=0; red.emissiveIntensity=0;
 function mesh(geometry, material, parent=car){
   const object=new THREE.Mesh(geometry,material); parent.add(object); return object;
 }
@@ -350,7 +351,7 @@ for(const s of [-1,1]){
   cushion(0,0,.032,.152,.43,.02,.026,smoke,rearLamp);
   for(const x of [-.042,.042])cushion(x,.03,.046,.022,.30,.01,.008,red,rearLamp);
   cushion(0,.178,.046,.106,.022,.01,.008,red,rearLamp);
-  cushion(0,.02,.045,.04,.12,.01,.008,lens,rearLamp);
+  cushion(0,.02,.045,.04,.12,.01,.008,reverseLens,rearLamp);
   cushion(0,-.182,.046,.13,.034,.01,.008,red,rearLamp);
   cushion(0,0,.058,.165,.445,.008,.03,lensCover,rearLamp);
   cushion(s*.676,.738,-2.466,.155,.021,.012,.008,red,ridgeStock.rear);
@@ -570,7 +571,7 @@ const rearLogo=mesh(new THREE.PlaneGeometry(.354,.068),badge);rearLogo.position.
       roof: {front: .40 * car.scale.z, rear: -2.04 * car.scale.z, half: .70 * car.scale.x},
       profile: {mass: 2240, power: 69, drive: 1.04, halfLength: 1.90 * car.scale.z,
         width: wheelAssemblies[0].position.x * -1, r: radius, ch: radius + .27},
-      lamps: {headlightLED: lens, taillightLED: red, brakeLightLED: red, amberLED: amber},
+      lamps: {headlightLED: lens, taillightLED: red, brakeLightLED: red, reverseLightLED: reverseLens, amberLED: amber},
     };
   }
 },
@@ -587,7 +588,8 @@ const paint = new THREE.MeshPhysicalMaterial({color:0xd3bb99,metalness:.57,rough
 const dark=mat(0x161c20,.48,.24), rubber=mat(0x18191a,.85), tread=mat(0x191a1b,.84), alloy=mat(0x899196,.31,.79), rim=mat(0x40484b,.35,.72), gap=mat(0x101619), under=mat(0x26292b,.78);
 const lens=mat(0xc8e8f6,.23,.27), red=mat(0x850f19,.26,.27), amber=mat(0xcc6e21,.33,.25), plate=mat(0xa9aaa1,.59);
 lens.emissive.setHex(0xc6e8ff); red.emissive.setHex(0xff0913);
-lens.emissiveIntensity=.075; red.emissiveIntensity=.055;
+const reverseLens=lens.clone();reverseLens.emissiveIntensity=0;
+lens.emissiveIntensity=0; red.emissiveIntensity=0;
 function mesh(geometry, material, parent=car){
   const object=new THREE.Mesh(geometry,material); parent.add(object); return object;
 }
@@ -950,7 +952,7 @@ for(const s of [-1,1]){
   cushion(0,0,0,.172,.44,.06,.022,gap,rearLamp);
   cushion(0,.045,.034,.148,.31,.02,.018,red,rearLamp);
   for(const y of [.17,.10,.03,-.04])cushion(0,y,.047,.12,.014,.008,.004,mat(0xd01a22,.2,.2),rearLamp);
-  cushion(0,-.15,.036,.148,.10,.02,.016,lens,rearLamp);
+  cushion(0,-.15,.036,.148,.10,.02,.016,reverseLens,rearLamp);
   cushion(0,-.15,.048,.06,.05,.008,.008,alloy,rearLamp);
   cushion(0,0,.056,.162,.43,.008,.022,lensCover,rearLamp);
 }
@@ -1252,7 +1254,7 @@ for(const s of [-1,1]){
       roof: {front: .40 * car.scale.z, rear: -2.04 * car.scale.z, half: .70 * car.scale.x},
       profile: {mass: 2570, power: 73, drive: 1.08, halfLength: 1.90 * car.scale.z,
         width: wheelAssemblies[0].position.x * -1, r: radius, ch: radius + .27},
-      lamps: {headlightLED: lens, taillightLED: red, brakeLightLED: red, amberLED: amber},
+      lamps: {headlightLED: lens, taillightLED: red, brakeLightLED: red, reverseLightLED: reverseLens, amberLED: amber},
     };
   }
 },
@@ -1277,7 +1279,7 @@ const paint = new THREE.MeshPhysicalMaterial({color:0x979e9f,metalness:.57,rough
 const dark=mat(0x161c20,.48,.24), rubber=mat(0x18191a,.85), tread=mat(0x191a1b,.84), alloy=mat(0x899196,.31,.79), rim=mat(0x40484b,.35,.72), gap=mat(0x101619), under=mat(0x26292b,.78);
 const lens=mat(0xe1e7e8,.23,.27), red=mat(0x850f19,.26,.27), amber=mat(0xcc6e21,.33,.25), plate=mat(0xa9aaa1,.59);
 lens.emissive.setHex(0xe0e8ef); red.emissive.setHex(0xff0913);
-lens.emissiveIntensity=.075; red.emissiveIntensity=.055;
+lens.emissiveIntensity=0; red.emissiveIntensity=0;
 function mesh(geometry, material, parent=assembly){
   const object=new THREE.Mesh(geometry,material); parent.add(object); return object;
 }
@@ -1685,7 +1687,7 @@ cushion(0,.580,2.349,.834,.044,.353,.045,rim,chassis,-.23);
 for(const x of [-.31,-.12,.12,.31])cushion(x,.562,2.39,.031,.020,.186,.008,under,chassis,-.23);
 // Tailgate, spare carrier and corner lamps are modeled as separate assemblies.
 const rearPlastic=mat(0x2e3233,.67,.15);
-const reverseLens=mat(0xc3cbd0,.24,.30);
+const reverseLens=mat(0xc3cbd0,.24,.30);reverseLens.emissive.setHex(0xeaf4ff);reverseLens.emissiveIntensity=0;
 const rearLampCover=paneMaterial(.16);
 function rearBumper(){
   const rings=[];
@@ -1942,7 +1944,7 @@ car.updateMatrixWorld(true);
       roof: {front: .40 * car.scale.z, rear: -2.04 * car.scale.z, half: .70 * car.scale.x},
       profile: {mass: 2380, power: 84, drive: 1.1, halfLength: 1.90 * car.scale.z,
         width: wheelAssemblies[0].position.x * -1, r: radius, ch: radius + .27},
-      lamps: {headlightLED: lens, taillightLED: red, brakeLightLED: red, amberLED: amber},
+      lamps: {headlightLED: lens, taillightLED: red, brakeLightLED: red, reverseLightLED: reverseLens, amberLED: amber},
     };
   }
 },
@@ -2040,7 +2042,7 @@ car.updateMatrixWorld(true);
     for(const s of [-1,1]){line(exterior,black,[[s*.13,1.323,.781],[s*.39,1.37,.742],[s*.59,1.37,.742]],.009)}
     // Front fascia: rectangular headlamp lenses with internal fluting, grille and chrome trim.
     function lensTexture(kind){let c=document.createElement('canvas');c.width=256;c.height=128;const ctx=c.getContext('2d'),g=ctx.createLinearGradient(0,0,0,128);g.addColorStop(0,kind==='amber'?'#eeb155':'#fafaf2');g.addColorStop(.5,kind==='amber'?'#9c430c':'#a9b1b1');g.addColorStop(1,kind==='amber'?'#d68528':'#e6e8e1');ctx.fillStyle=g;ctx.fillRect(0,0,256,128);for(let i=0;i<256;i+=9){ctx.fillStyle='rgba(255,255,255,.28)';ctx.fillRect(i,0,2,128);ctx.fillStyle='rgba(0,0,0,.14)';ctx.fillRect(i+3,0,1,128)}for(let i=0;i<128;i+=18){ctx.fillStyle='rgba(30,30,30,.13)';ctx.fillRect(0,i,256,1)}const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;return tx}
-    const headMat=mat(0xffffff,.28,.24,{map:lensTexture('clear'),emissive:0xffefcf,emissiveIntensity:0}),turnMat=mat(0xffffff,.15,.28,{map:lensTexture('amber')});tailRed.emissive.setHex(0xff0913);tailRed.emissiveIntensity=.055;turnMat.emissive.setHex(0xff8a1a);turnMat.emissiveIntensity=0;
+    const headMat=mat(0xffffff,.28,.24,{map:lensTexture('clear'),emissive:0xffefcf,emissiveIntensity:0}),turnMat=mat(0xffffff,.15,.28,{map:lensTexture('amber')});tailRed.emissive.setHex(0xff0913);tailRed.emissiveIntensity=0;const reverseMat=clear.clone();reverseMat.emissive.setHex(0xeaf4ff);reverseMat.emissiveIntensity=0;turnMat.emissive.setHex(0xff8a1a);turnMat.emissiveIntensity=0;
     box(exterior,black,0,1.022,2.183,1.565,.247,.079,.031);box(exterior,silverDark,0,1.027,2.228,.872,.207,.019,.009);box(exterior,black,0,1.027,2.241,.83,.174,.021,.008);for(let i=0;i<4;i++)box(exterior,silverDark,0,.957+i*.045,2.259,.813,.014,.025,.006);for(let j=0;j<5;j++)box(exterior,black,-.34+j*.17,1.026,2.248,.014,.174,.016,.002);
     // Three diamond emblem, separate geometry.
     const emblem=mat(0xbe2224,.48,.28);for(const [x,y,a] of [[0,1.062,0],[-.022,1.026,2.094],[.022,1.026,-2.094]]){const q=box(exterior,emblem,x,y,2.278,.024,.044,.008,.002);q.rotation.z=a}
@@ -2051,7 +2053,7 @@ car.updateMatrixWorld(true);
     box(exterior,darkMetal,0,.603,2.151,.92,.079,.21,.02);box(exterior,black,0,.766,2.31,.316,.129,.018,.006);plateMesh(0,.766,2.321,0,'KL 01','PJ 4X4');});
     // Rear tailgate, segmented vertical lamps, rear bumper and tow hitch.
     box(exterior,red,0,1.008,-2.164,1.51,.426,.091,.035);line(exterior,seal,[[-.72,.83,-2.215],[-.72,1.21,-2.215],[.72,1.21,-2.215],[.72,.83,-2.215]],.004);
-    for(const s of [-1,1]){box(exterior,black,s*.767,1.023,-2.193,.148,.325,.062,.016);box(exterior,tailRed,s*.767,1.11,-2.23,.131,.14,.021,.009);box(exterior,turnMat,s*.767,1.015,-2.23,.131,.047,.022,.005);box(exterior,clear,s*.767,.967,-2.23,.131,.043,.022,.004);box(exterior,tailRed,s*.767,.901,-2.23,.131,.079,.022,.005)}captureStock('rear',()=>{box(exterior,silver,0,.736,-2.194,1.714,.224,.177,.06);for(const s of [-1,1])box(exterior,tailRed,s*.62,.723,-2.29,.137,.053,.013,.005);box(exterior,black,-.27,.742,-2.294,.316,.129,.019,.005);plateMesh(-.27,.742,-2.305,Math.PI,'KL 01','PJ 4X4');box(exterior,darkMetal,0,.51,-2.16,.14,.12,.19,.012);sphere(exterior,steel,0,.55,-2.3,.043,.043,.043);});box(exterior,black,-.27,1.06,-2.227,.17,.046,.026,.01);
+    for(const s of [-1,1]){box(exterior,black,s*.767,1.023,-2.193,.148,.325,.062,.016);box(exterior,tailRed,s*.767,1.11,-2.23,.131,.14,.021,.009);box(exterior,turnMat,s*.767,1.015,-2.23,.131,.047,.022,.005);box(exterior,reverseMat,s*.767,.967,-2.23,.131,.043,.022,.004);box(exterior,tailRed,s*.767,.901,-2.23,.131,.079,.022,.005)}captureStock('rear',()=>{box(exterior,silver,0,.736,-2.194,1.714,.224,.177,.06);for(const s of [-1,1])box(exterior,tailRed,s*.62,.723,-2.29,.137,.053,.013,.005);box(exterior,black,-.27,.742,-2.294,.316,.129,.019,.005);plateMesh(-.27,.742,-2.305,Math.PI,'KL 01','PJ 4X4');box(exterior,darkMetal,0,.51,-2.16,.14,.12,.19,.012);sphere(exterior,steel,0,.55,-2.3,.043,.043,.043);});box(exterior,black,-.27,1.06,-2.227,.17,.046,.026,.01);
     // Separate ladder-frame chassis, driveline, floor and interior components.
     for(const s of [-1,1]){box(frame,darkMetal,s*.39,.57,0,.106,.156,3.75,.02);box(frame,black,s*.65,.53,0,.086,.10,2.0,.015)}for(const z of [-1.77,-.9,.02,.95,1.79])box(frame,darkMetal,0,.565,z,.88,.102,.103,.017);box(frame,black,0,.729,-.15,1.35,.095,3.54,.035);box(frame,darkMetal,0,.657,1.17,.60,.35,.75,.06);box(frame,darkMetal,0,.57,.45,.34,.24,.48,.045);box(frame,black,-.31,.53,-.78,.38,.19,.67,.035);rod(frame,steel,[0,.51,.4],[0,.389,-ax],.038);rod(frame,steel,[0,.54,.4],[0,.389,ax],.032);line(frame,steel,[[.36,.49,1.19],[.38,.47,.65],[.44,.44,-.15],[.44,.45,-1.75],[.48,.50,-2.21]],.034);cyl(frame,silverDark,.44,.46,-.85,.083,.083,.36,'z');
     // ---- Cabin interior (right-hand drive). The body shell is hollow now, so every surface here is visible.
@@ -2187,7 +2189,7 @@ car.updateMatrixWorld(true);
       roof: {front: .33, rear: -1.98, half: .66},
       profile: {mass: 2150, power: 72, drive: 1.05, halfLength: 2.0,
         width: wheelAssemblies[0].position.x * -1, r: radius, ch: radius + .27},
-      lamps: {headlightLED: headMat, taillightLED: tailRed, brakeLightLED: tailRed, amberLED: turnMat},
+      lamps: {headlightLED: headMat, taillightLED: tailRed, brakeLightLED: tailRed, reverseLightLED: reverseMat, amberLED: turnMat},
     };
   }
 }
