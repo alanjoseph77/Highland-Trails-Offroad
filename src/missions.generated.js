@@ -30,7 +30,7 @@ function makeTest01(s){
  patch('velocity.addScaledVector(f,Fz/mass*dt).addScaledVector(r,Fx/mass*dt);','if(quarryV4)quarryV4.telemetry(drive,mass,grade,mud);if(quarryV4){Fz-=quarryV4.drag(v,drive,grade,mass,Fz,dt,rolling);if((gas||rev)&&(setup.rear||setup.front)&&Math.abs(steer)>.1)Fx-=lat*mass*.45*Math.abs(steer);}velocity.addScaledVector(f,Fz/mass*dt).addScaledVector(r,Fx/mass*dt);');
  patch('Object.assign(p,{life,maxLife:life,x,z,y:wet?', 'Object.assign(p,{bodyHit6:false,life,maxLife:life,x,z,y:wet?');
  patch('transmissionTick(dt);for(let w of contacts)','transmissionTick(dt);if(quarryV4)rpm=quarryV4.stalled?0:clamp(quarryV4.rpm(rpm),850,6500);for(let w of contacts)');
- return s.replace(/(localStorage\.(?:getItem|setItem|removeItem)\(\s*)(["'])ht-/g,'$1$2ht-quarry07-').replace(anchor,INJECT_01+anchor);
+ return s.replace(/(localStorage\.(?:getItem|setItem|removeItem)\(\s*)(["'])ht-(?!workshop-v24|ws-owned|ws-tester|sel-vehicle)/g,'$1$2ht-quarry07-').replace(anchor,INJECT_01+anchor);
 }
 const INFO_01 = "<script>window.__HT_MISSION_ID=\"mission01\";window.__HT_NEXT_MISSION={\"id\":\"mission02\",\"number\":\"02\",\"title\":\"River Crossing\"};window.__HT_WORLD=false;</script>";
 export function buildMission01(gameHtml) {
@@ -55,7 +55,7 @@ function makeTest02(s){
  patch('let grade=-Math.tan(s.pitch),cross=Math.tan(s.roll),','if(riverV2&&riverV2.stalled)drive=0;let grade=-Math.tan(s.pitch),cross=Math.tan(s.roll),');
  patch('velocity.addScaledVector(f,Fz/mass*dt).addScaledVector(r,Fx/mass*dt);','velocity.addScaledVector(f,Fz/mass*dt).addScaledVector(r,Fx/mass*dt);if(riverV2)riverV2.forces(v,lat,depth,mass,dt,f,r,velocity);');
  patch('transmissionTick(dt);for(let w of contacts)','transmissionTick(dt);if(riverV2&&riverV2.stalled)rpm=0;for(let w of contacts)');
- return s.replace(/(localStorage\.(?:getItem|setItem|removeItem)\(\s*)(["'])ht-/g,'$1$2ht-river02-').replace(anchor,INJECT_02+anchor);
+ return s.replace(/(localStorage\.(?:getItem|setItem|removeItem)\(\s*)(["'])ht-(?!workshop-v24|ws-owned|ws-tester|sel-vehicle)/g,'$1$2ht-river02-').replace(anchor,INJECT_02+anchor);
 }
 const INFO_02 = "<script>window.__HT_MISSION_ID=\"mission02\";window.__HT_NEXT_MISSION={\"id\":\"mission03\",\"number\":\"03\",\"title\":\"Rock Garden Crawl\"};window.__HT_WORLD=false;</script>";
 export function buildMission02(gameHtml) {
@@ -80,7 +80,7 @@ function makeTest03(s){
  patch('let grade=-Math.tan(s.pitch),cross=Math.tan(s.roll),','if(rockV3)drive=rockV3.driveAdjust(drive,v,-Math.tan(s.pitch));let grade=-Math.tan(s.pitch),cross=Math.tan(s.roll),');
  patch('const tcShare=.7;','const tcShare=rockV3?0.35:.7;');
  patch('const tyreMu=clamp((grip[w.stepSurface]||.55)*tractionMultiplier,.10,1.35);','const tyreMu=clamp((grip[w.stepSurface]||.55)*tractionMultiplier*(rockV3&&w.stepSurface===\'Rock\'?rockV3.grip(s.pitch):1),.10,1.35);');
- return s.replace(/(localStorage\.(?:getItem|setItem|removeItem)\(\s*)(["'])ht-/g,'$1$2ht-rock03-').replace(anchor,INJECT_03+anchor);
+ return s.replace(/(localStorage\.(?:getItem|setItem|removeItem)\(\s*)(["'])ht-(?!workshop-v24|ws-owned|ws-tester|sel-vehicle)/g,'$1$2ht-rock03-').replace(anchor,INJECT_03+anchor);
 }
 const INFO_03 = "<script>window.__HT_MISSION_ID=\"mission03\";window.__HT_NEXT_MISSION={\"id\":\"mission04\",\"number\":\"04\",\"title\":\"Night Rescue\"};window.__HT_WORLD=false;</script>";
 export function buildMission03(gameHtml) {
@@ -103,7 +103,7 @@ function makeTest04(s){
  s=s.replace(treeAnchor,treeAnchor+'\nquarryTreeAssets={leaf:LN[0],pine:PN,trunkMat,leafMat,needleMat};\n');
  const patch=(from,to)=>{let count=s.split(from).length-1;if(count!==1)throw Error('Night04 engine mismatch: '+from.slice(0,70));s=s.replace(from,to)};
  patch('velocity.addScaledVector(f,Fz/mass*dt).addScaledVector(r,Fx/mass*dt);','velocity.addScaledVector(f,Fz/mass*dt).addScaledVector(r,Fx/mass*dt);if(rescueV4)rescueV4.forceApply(v,-Math.tan(s.pitch),mud>.15,mass,dt,f,velocity);');
- return s.replace(/(localStorage\.(?:getItem|setItem|removeItem)\(\s*)(["'])ht-/g,'$1$2ht-night04-').replace(anchor,INJECT_04+anchor);
+ return s.replace(/(localStorage\.(?:getItem|setItem|removeItem)\(\s*)(["'])ht-(?!workshop-v24|ws-owned|ws-tester|sel-vehicle)/g,'$1$2ht-night04-').replace(anchor,INJECT_04+anchor);
 }
 const INFO_04 = "<script>window.__HT_MISSION_ID=\"mission04\";window.__HT_NEXT_MISSION={\"id\":\"mission05\",\"number\":\"05\",\"title\":\"Monsoon Ghat Climb\"};window.__HT_WORLD=false;</script>";
 export function buildMission04(gameHtml) {
@@ -127,7 +127,7 @@ function makeTest05(s){
  const patch=(from,to)=>{let count=s.split(from).length-1;if(count!==1)throw Error('Ghat05 engine mismatch: '+from.slice(0,70));s=s.replace(from,to)};
  patch('let grade=-Math.tan(s.pitch),cross=Math.tan(s.roll),','if(ghatV5)drive=ghatV5.driveAdjust(drive,v,-Math.tan(s.pitch),mud>.15);let grade=-Math.tan(s.pitch),cross=Math.tan(s.roll),');
  patch('const tyreMu=clamp((grip[w.stepSurface]||.55)*tractionMultiplier,.10,1.35);','const tyreMu=clamp((grip[w.stepSurface]||.55)*tractionMultiplier*(ghatV5?ghatV5.grip(w.stepSurface,s.pitch,waterDepth(w.wx,w.wz)):1),.10,1.35);');
- return s.replace(/(localStorage\.(?:getItem|setItem|removeItem)\(\s*)(["'])ht-/g,'$1$2ht-ghat05-').replace(anchor,INJECT_05+anchor);
+ return s.replace(/(localStorage\.(?:getItem|setItem|removeItem)\(\s*)(["'])ht-(?!workshop-v24|ws-owned|ws-tester|sel-vehicle)/g,'$1$2ht-ghat05-').replace(anchor,INJECT_05+anchor);
 }
 const INFO_05 = "<script>window.__HT_MISSION_ID=\"mission05\";window.__HT_NEXT_MISSION=null;window.__HT_WORLD=false;</script>";
 export function buildMission05(gameHtml) {
@@ -153,7 +153,7 @@ function makeTest06(s){
  const soundMap={music:sf('alex-morgan-car-car-music-545487.mp3'),start:sf('-car-engine-start-44357.mp3'),rev:sf('engine-start-and-rev-28544.mp3'),gravel:sf('freesound_community-gravel-road-6747.mp3'),mud:sf('freesound_community-squelch-106250.mp3'),brake:sf('universfield-car-braking-153305.mp3'),water:sf('universfield-water-splash-199583.mp3')};
  s=s.replace(moduleAnchor,'<scr'+'ipt>window.__HT_IN_MISSION=true;window.__HT_SOUNDS=window.__HT_SOUNDS||'+JSON.stringify(soundMap)+';</scr'+'ipt>'+moduleAnchor);
  s=s.replace(treeAnchor,treeAnchor+'\nquarryTreeAssets={leaf:LN[0],pine:PN,trunkMat,leafMat,needleMat};\n');
- return s.replace(/(localStorage\.(?:getItem|setItem|removeItem)\(\s*)(["'])ht-/g,'$1$2ht-forest06-').replace(anchor,INJECT_06+anchor);
+ return s.replace(/(localStorage\.(?:getItem|setItem|removeItem)\(\s*)(["'])ht-(?!workshop-v24|ws-owned|ws-tester|sel-vehicle)/g,'$1$2ht-forest06-').replace(anchor,INJECT_06+anchor);
 }
 const INFO_06 = "<script>window.__HT_MISSION_ID=\"mission06\";window.__HT_NEXT_MISSION=null;window.__HT_WORLD=true;</script>";
 export function buildMission06(gameHtml) {

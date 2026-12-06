@@ -91,6 +91,10 @@ function loadMissionBuilder(relPath, makeStart, toolStart, toolEnd, injectExpr, 
   const injected = new Function(toolSrc + '\nreturn ' + injectExpr)();
   if (!makeSrc.includes(injectExpr)) throw Error(relPath + ': injection expression changed');
   makeSrc = makeSrc.replace(makeStart, 'function ' + makeFnName + '(s){').replace(injectExpr, injectName);
+  // Mission pages keep their own saves, but share the garage: chosen vehicle, fitted mods and owned parts.
+  const keyRe = '(["\'])ht-/g';
+  if (!makeSrc.includes(keyRe)) throw Error(relPath + ': storage key rename changed');
+  makeSrc = makeSrc.replace(keyRe, '(["\'])ht-(?!workshop-v24|ws-owned|ws-tester|sel-vehicle)/g');
   return 'const ' + injectName + ' = ' + JSON.stringify(injected) + ';\n' +
     makeSrc + '\n' +
     'const INFO_' + outFnName.slice(-2) + ' = ' + JSON.stringify(missionInfoScript(outFnName)) + ';\n' +
