@@ -20,9 +20,7 @@ function makeTest01(s){
  patch('const tcShare=.7;', 'const tcShare=quarryV4?(quarryV4.tc?.30:0):.7;');
  patch('const tyreMu=clamp((grip[w.stepSurface]||.55)*tractionMultiplier,.10,1.35);','const tyreMu=clamp((grip[w.stepSurface]||.55)*tractionMultiplier*(quarryV4?quarryV4.grip(w):1),.08,1.35);');
  patch('const tyreMu=clamp((grip[sf]||.55)*tractionMultiplier,.10,1.35);','const tyreMu=clamp((grip[sf]||.55)*tractionMultiplier*(quarryV4?quarryV4.grip(w):1),.08,1.35);');
- patch('if(!brake&&!winching&&!restingOnSlope&&((gas&&drive>0)||(sixWheelDrive&&rev&&drive<0))){','if((gas||rev)&&!brake&&!winching&&Math.abs(drive)>0&&!restingOnSlope){');
- patch('drive=sixWheelDrive?signedTractionLimit(drive,axleCapacity):Math.min(drive,axleCapacity);','if(quarryV4)quarryV4.axlePull=axleCapacity;drive=signedTractionLimit(drive,axleCapacity);');
- patch('const diffWheelBlend=(isSixDrive()?(driveMode===\'D\'||driveMode===\'R\'):(driveMode===\'D\'&&!rev))&&!brake&&!winching?','const diffWheelBlend=(driveMode===\'D\'||driveMode===\'R\')&&!brake&&!winching?');
+ patch('drive=signedTractionLimit(drive,axleCapacity);','if(quarryV4)quarryV4.axlePull=axleCapacity;drive=signedTractionLimit(drive,axleCapacity);');
  patch('w.omega=lerp(w.omega,targetOmega,1-Math.exp(-dt*(brake?22:16)));','if(quarryV4)targetOmega=quarryV4.spin(w,rollingSpeed,targetOmega,throttle,brake);w.omega=lerp(w.omega,targetOmega,1-Math.exp(-dt*(brake?22:16)));');
  patch('rolling=mass*gravity*(.018+mud*.032+terrainResistance()*.55)', 'rolling=mass*gravity*(quarryV4?(.018+mud*.012):(.018+mud*.032+terrainResistance()*.55))');
  patch('rolling*Math.tanh(v*3)', '(quarryV4?0:rolling*Math.tanh(v*3))');
