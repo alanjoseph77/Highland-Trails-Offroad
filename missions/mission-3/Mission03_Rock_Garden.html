@@ -238,12 +238,7 @@ function installRockGarden(){
  $('hud').appendChild(bar03);
  const gearBtn03=document.createElement('button');gearBtn03.textContent='4×4 ▾';gearBtn03.onclick=()=>{const open=bar03.style.display==='none';bar03.style.display=open?'flex':'none';gearBtn03.textContent=open?'4×4 ▴':'4×4 ▾';updateUi03();};document.querySelector('.toolbar').appendChild(gearBtn03);
  const mkBtn=(lbl,fn)=>{const b=document.createElement('button');b.textContent=lbl;b.style.cssText='font-size:10px;padding:6px 8px;min-height:28px;background:#172521e6';b.onclick=fn;bar03.appendChild(b);return b};
- function lockToggle(front){
-  if(front&&vehicleIndex!==0){toast('Front lock is Rubicon only');return}
-  if(Math.abs(speed)>3){toast('Slow below 11 km/h to switch locks');return}
-  const k=front?'front':'rear';setup[k]=!setup[k];$(k+'Lock').checked=setup[k];
-  toast((front?'Front':'Rear')+(setup[k]?' locked':' unlocked'));
- }
+ function lockToggle(front){const k=front?'front':'rear';setAxleLock(k,!setup[k]);}
  const lowBtn=mkBtn('4L OFF',()=>{low=!low;toast(low?'4L Low Range ON':'4H High Range');});
  const rBtn=mkBtn('R LOCK',()=>lockToggle(false));
  const fBtn=mkBtn('F LOCK',()=>lockToggle(true));
@@ -254,7 +249,7 @@ function installRockGarden(){
   if(tb&&hudEl){const b=tb.getBoundingClientRect(),h=hudEl.getBoundingClientRect();if(b.height>0)bar03.style.top=Math.round(b.bottom-h.top+6)+'px';}
   lowBtn.textContent='4L '+(low?'ON':'OFF');lowBtn.style.background=low?'#3f6948':'#172521e6';
   rBtn.textContent='R LOCK '+(setup.rear?'ON':'OFF');rBtn.style.background=setup.rear?'#3f6948':'#172521e6';
-  fBtn.textContent='F LOCK '+(setup.front&&vehicleIndex===0?'ON':'OFF');fBtn.disabled=vehicleIndex!==0;fBtn.style.background=setup.front&&vehicleIndex===0?'#3f6948':'#172521e6';
+  fBtn.textContent='F LOCK '+(axleLocked('front')?'ON':'OFF');fBtn.disabled=!frontLockAvailable();fBtn.style.background=axleLocked('front')?'#3f6948':'#172521e6';
   psiBtn.textContent=setup.psi+' PSI';psiBtn.style.background=setup.psi<=20?'#596134':'#172521e6';
   const pitchDeg=Math.round(Math.abs(pitch)*180/Math.PI),rollDeg=Math.round(Math.abs(roll)*180/Math.PI);
   const meta=$('missionMeta');
@@ -292,11 +287,11 @@ function installRockGarden(){
   let gripped=0;
   for(const w of contacts)if(w.contact&&(w.tyreSuspWeight??1)>.45)gripped++;
   rockSim.loadedWheels=gripped;
-  rockSim.axleScale=rp.crossAxlePenalty(gripped,contacts.length,setup.rear,setup.front&&vehicleIndex===0,low);
+  rockSim.axleScale=rp.crossAxlePenalty(gripped,contacts.length,isSixDrive()?(setup.rear&&setup.middle):setup.rear,axleLocked('front'),low);
   const tiltDeg=Math.max(Math.abs(pitch),Math.abs(roll))*180/Math.PI;
   rockSim.tiltDeg=tiltDeg;rockSim.maxTilt=Math.max(rockSim.maxTilt||0,tiltDeg);
   const chUnder=crawlHeight03(pos.x,pos.z);
-  rockSim.spotter=tiltDeg>=23?'HIGH TILT! Turn slightly downhill':gripped<contacts.length&&(!setup.rear||(!setup.front&&vehicleIndex===0))?'CROSS-AXLED! Lock Rear + Front diffs':chUnder>.22&&!low?'STEEP ROCKS! Switch 4L ON + Air Down':'HOLD STEADY CRAWL LINE';
+  rockSim.spotter=tiltDeg>=23?'HIGH TILT! Turn slightly downhill':gripped<contacts.length&&(!setup.rear||(!axleLocked('front')))?'CROSS-AXLED! Lock Rear + Front diffs':chUnder>.22&&!low?'STEEP ROCKS! Switch 4L ON + Air Down':'HOLD STEADY CRAWL LINE';
   oldStep03(dt);
   hudClock03+=dt;
   if(hudClock03>=.18){hudClock03=0;updateUi03();}
