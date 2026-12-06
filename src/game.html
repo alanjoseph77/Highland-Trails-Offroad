@@ -5009,6 +5009,8 @@ function createOriginalTRX(){
             lastY: 0
         };
 
+        const truckStockGroups={front:new THREE.Group(),rear:new THREE.Group(),sliders:new THREE.Group()};
+        for(const [key,g] of Object.entries(truckStockGroups))g.name='TRXStock_'+key;
         const buildGroups = {
             step1_chassisWheels: new THREE.Group(),
             step2_floorSlider: new THREE.Group(),
@@ -5364,34 +5366,34 @@ function createOriginalTRX(){
                 sliderTube.rotation.x = Math.PI / 2;
                 sliderTube.position.set(xSlide + sideSign * 0.04, 0.62, 0.12);
                 sliderTube.castShadow = true;
-                buildGroups.step2_floorSlider.add(sliderTube);
+                truckStockGroups.sliders.add(sliderTube);
 
                 // Inner Pinch-Weld Rail & Perforated Step Plate
                 const innerTube = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1.98, 14), trimBlack);
                 innerTube.rotation.x = Math.PI / 2;
                 innerTube.position.set(xSlide - sideSign * 0.04, 0.64, 0.12);
-                buildGroups.step2_floorSlider.add(innerTube);
+                truckStockGroups.sliders.add(innerTube);
 
                 const stepPlate = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.022, 1.94), steelFrame);
                 stepPlate.position.set(xSlide, 0.635, 0.12);
-                buildGroups.step2_floorSlider.add(stepPlate);
+                truckStockGroups.sliders.add(stepPlate);
 
                 // 3 Bolted Chassis Outrigger Mounting Brackets
                 [-0.68, 0.12, 0.92].forEach(zBrk => {
                     const outrigger = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.045, 0.065), steelFrame);
                     outrigger.position.set(xSlide - sideSign * 0.24, 0.62, zBrk);
-                    buildGroups.step2_floorSlider.add(outrigger);
+                    truckStockGroups.sliders.add(outrigger);
                 });
 
                 // Dual Amber LED Rock-Slider Light Bars
                 [0.64, -0.42].forEach(zLed => {
                     const ledHousing = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.038, 0.44), trimBlack);
                     ledHousing.position.set(xSlide + sideSign * 0.072, 0.62, zLed);
-                    buildGroups.step2_floorSlider.add(ledHousing);
+                    truckStockGroups.sliders.add(ledHousing);
 
                     const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.024, 0.40), amberLED);
                     ledStrip.position.set(xSlide + sideSign * 0.080, 0.62, zLed);
-                    buildGroups.step2_floorSlider.add(ledStrip);
+                    truckStockGroups.sliders.add(ledStrip);
                 });
             });
 
@@ -6564,26 +6566,26 @@ function createOriginalTRX(){
             ];
             const frontBumper = new THREE.Mesh(createLoftedSurface(fBumperSections, true), trimBlack);
             frontBumper.castShadow = true;
-            buildGroups.step8_completeTrim.add(registerFrontPart(frontBumper, 'Heavy-Duty Off-Road Front Bumper (32° Approach)'));
+            truckStockGroups.front.add(registerFrontPart(frontBumper, 'Heavy-Duty Off-Road Front Bumper (32° Approach)'));
 
             // Solid Bumper Core & Chassis Frame Mounting Brackets
             const bumperCoreBlock = new THREE.Mesh(new THREE.BoxGeometry(1.90, 0.19, 0.36), trimBlack);
             bumperCoreBlock.position.set(0, 0.82, 2.56);
-            buildGroups.step8_completeTrim.add(registerFrontPart(bumperCoreBlock, 'Heavy-Duty Off-Road Front Bumper (32° Approach)'));
+            truckStockGroups.front.add(registerFrontPart(bumperCoreBlock, 'Heavy-Duty Off-Road Front Bumper (32° Approach)'));
 
             [-0.46, 0.46].forEach(xBrk => {
                 const frameBracket = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.14, 0.24), steelFrame);
                 frameBracket.position.set(xBrk, 0.74, 2.66);
-                buildGroups.step8_completeTrim.add(registerFrontPart(frameBracket, 'Bumper Chassis Mounting Brackets'));
+                truckStockGroups.front.add(registerFrontPart(frameBracket, 'Bumper Chassis Mounting Brackets'));
             });
 
             const upperBumperBar = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.044, 0.30), steelFrame);
             upperBumperBar.position.set(0, 0.922, 2.65);
-            buildGroups.step8_completeTrim.add(registerFrontPart(upperBumperBar, 'Heavy-Duty Off-Road Front Bumper (32° Approach)'));
+            truckStockGroups.front.add(registerFrontPart(upperBumperBar, 'Heavy-Duty Off-Road Front Bumper (32° Approach)'));
 
             const lowerAirDam = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.068, 0.05), steelFrame);
             lowerAirDam.position.set(0, 0.860, 2.82);
-            buildGroups.step8_completeTrim.add(registerFrontPart(lowerAirDam, 'Heavy-Duty Off-Road Front Bumper (32° Approach)'));
+            truckStockGroups.front.add(registerFrontPart(lowerAirDam, 'Heavy-Duty Off-Road Front Bumper (32° Approach)'));
 
             // Recessed Dual-LED Fog Lamp Housings in Outer Bumper Wings
             [-0.73, 0.73].forEach(xFog => {
@@ -6592,18 +6594,18 @@ function createOriginalTRX(){
                 const fogHousing = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.095, 0.065), trimBlack);
                 fogHousing.position.set(xFog, 0.808, 2.735);
                 fogHousing.rotation.y = sideSign * -0.15;
-                buildGroups.step8_completeTrim.add(registerFrontPart(fogHousing, fogLabel));
+                truckStockGroups.front.add(registerFrontPart(fogHousing, fogLabel));
 
                 const fogBezel = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.075, 0.042), steelFrame);
                 fogBezel.position.set(xFog, 0.808, 2.752);
                 fogBezel.rotation.y = sideSign * -0.15;
-                buildGroups.step8_completeTrim.add(registerFrontPart(fogBezel, fogLabel));
+                truckStockGroups.front.add(registerFrontPart(fogBezel, fogLabel));
 
                 [-0.044, 0.044].forEach(ledOff => {
                     const fogLed = new THREE.Mesh(new THREE.BoxGeometry(0.064, 0.044, 0.024), headlightLED);
                     fogLed.position.set(xFog + ledOff, 0.808, 2.768);
                     fogLed.rotation.y = sideSign * -0.15;
-                    buildGroups.step8_completeTrim.add(registerFrontPart(fogLed, fogLabel));
+                    truckStockGroups.front.add(registerFrontPart(fogLed, fogLabel));
                 });
             });
 
@@ -6683,7 +6685,7 @@ function createOriginalTRX(){
             ];
             const rearBumper = new THREE.Mesh(createLoftedSurface(rBumperSections, false), trimBlack);
             rearBumper.castShadow = true;
-            buildGroups.step8_completeTrim.add(rearBumper);
+            truckStockGroups.rear.add(rearBumper);
 
             // Rear Bumper Center Step Pad, License Plate Pocket & Class IV Tow Hitch Receiver
             const rearStepPad = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.022, 0.14), steelFrame);
@@ -6692,7 +6694,7 @@ function createOriginalTRX(){
             platePocket.position.set(0, 0.75, -2.825);
             const hitchReceiver = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.16), steelFrame);
             hitchReceiver.position.set(0, 0.61, -2.74);
-            buildGroups.step8_completeTrim.add(rearStepPad, platePocket, hitchReceiver);
+            truckStockGroups.rear.add(rearStepPad, platePocket, hitchReceiver);
 
             [-0.82, 0.82].forEach(xTail => {
                 const sideSign = xTail < 0 ? -1 : 1;
@@ -8516,6 +8518,9 @@ function createOriginalTRX(){
     const root = new THREE.Group();
     root.name = 'Original TRX exterior and interior';
     Object.values(buildGroups).forEach(group => root.add(group));
+    buildGroups.step8_completeTrim.add(truckStockGroups.front,truckStockGroups.rear);
+    buildGroups.step2_floorSlider.add(truckStockGroups.sliders);
+    root.userData.safariTruckStock={car:root,...truckStockGroups,flares:buildGroups.step6_fenderFlares};
     Object.values(interiorGroups).forEach(group => root.add(group));
     const lamps = buildRamTRXModules();
     buildRamTRXInterior();
