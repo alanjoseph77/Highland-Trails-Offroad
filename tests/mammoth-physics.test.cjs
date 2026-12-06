@@ -21,6 +21,7 @@ test('forward and reverse traction caps, including zero grip',()=>{
 });
 test('game wires both helpers into six-wheel physics',()=>{
  assert.ok(source.includes('sixWheelLongitudinalWeights(contacts,tyreLoadAx,h,gravity)'));
- assert.ok(source.includes('sixWheelDrive&&rev&&drive<0'));
- assert.ok(source.includes('sixWheelDrive?signedTractionLimit(drive,axleCapacity)'));
+ assert.ok(source.includes('if(!brake&&!winching&&Math.abs(drive)>1e-6)'));
+ assert.ok(source.includes('drive=signedTractionLimit(drive,axleCapacity)'));
+ assert.ok(source.includes('drive=signedTractionLimit(drive,p03Capacity)'));
 });
