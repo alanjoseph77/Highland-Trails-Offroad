@@ -52,7 +52,7 @@ export function carrier(T,c){const ram=c===configurations.ram,a=kit(T,'Carrier f
  if(ram){
   // Low bed mount near the rear half; tyre tilted above bed floor, below rack cargo.
   a.box('Bed load spreader',[0,.035,0],1.34,.07,.38,'gun');for(const s of S){a.box('Hinge bracket',[s*.52,.13,0],.12,.19,.15);a.rod('Hinge pin',[s*.52-.07,.18,0],[s*.52+.07,.18,0],.023,'silver');k.beam('Cradle rail',[s*.41,0,.02],[s*.41,.42,-.60],.06,.055)}k.beam('Cradle cross rail',[-.42,.42,-.60],[.42,.42,-.60],.065);
-  k.box('Wheel mounting plate',[0,.21,-.31],.24,.07,.23,'gun');batch(T,a.g);batch(T,k.g);const w=wheel(T,c,'mt','beadlock');w.rotation.z=Math.PI/2;w.position.set(0,.35,-.30);k.g.add(w);k.g.position.y=.18;g.position.set(0,.95,-1.90);g.add(a.g,k.g);g.userData.setAngle=d=>{k.g.rotation.x=-Math.min(65,Math.max(0,d))*Math.PI/180};
+  k.box('Wheel mounting plate',[0,.21,-.31],.24,.07,.23,'gun');batch(T,a.g);batch(T,k.g);const w=wheel(T,c,'mt','beadlock');w.rotation.z=Math.PI/2;w.position.set(0,.35,-.30);k.g.add(w);k.g.position.y=.18;g.position.set(0,.95,-1.90);g.add(a.g,k.g);g.userData.setAngle=d=>{k.g.rotation.x=Math.min(65,Math.max(0,d))*Math.PI/180};
  }else{
   a.box('Bumper hinge base',[0,-.03,0],.14,.10,.14);a.rod('Fixed spindle',[0,0,0],[0,.29,0],.034,'gun');a.box('Latch receiver',[1.20,.12,0],.11,.18,.1);
   k.rod('Moving sleeve',[0,.06,0],[0,.25,0],.043,'steel');for(const [p,q,w] of [[[0,.07,0],[1.18,.07,0],.071],[[.07,.09,0],[.48,.46,0],.058],[[.48,.46,0],[1.12,.46,0],.06],[[1.12,.07,0],[1.12,.46,0],.06],[[.60,.07,0],[.60,.48,0],.08]])k.beam('Reinforced frame',p,q,w);
@@ -118,7 +118,7 @@ export function attachKit(T,vehicle,kind,initial={}){
  const visibility=new Map(Object.values(stock).filter(o=>o?.isObject3D&&o!==stock.car&&o!==stock.roof).map(o=>[o,o.visible]));
  let state={...defaults},dead=false;const cache=new Map(),wheelCache=new Map();
  function show(key,make,parent=group){if(!cache.has(key)){const o=make();parent.add(o);cache.set(key,o)}return cache.get(key)}
- function update(delta={}){if(dead)throw Error('Disposed');const n={...state,...delta};for(const key of ['front','winch','rear','carrier','snorkel','flares','seals'])if(typeof n[key]!=='boolean')throw Error('Invalid '+key);if(!['none','normal','expedition','heavy'].includes(n.rack)||!['none','tube','armour'].includes(n.slider)||!['stock','mt','at','ht'].includes(n.tyre)||!['stock','forged','beadlock','turbine'].includes(n.rim)||!Number.isFinite(n.angle)||n.angle<0||n.angle>100||(n.tyre==='stock')!==(n.rim==='stock')||n.winch&&!n.front||n.carrier&&!n.rear)throw Error('Invalid options');
+ function update(delta={}){if(dead)throw Error('Disposed');const n={...state,...delta};for(const key of ['front','winch','rear','carrier','snorkel','flares','seals'])if(typeof n[key]!=='boolean')throw Error('Invalid '+key);if(!['none','normal','expedition','heavy'].includes(n.rack)||!['none','tube','armour'].includes(n.slider)||!['stock','mt','at','ht'].includes(n.tyre)||!['stock','forged','beadlock','turbine'].includes(n.rim)||!Number.isFinite(n.angle)||n.angle<0||n.angle>(kind==='ram'?65:100)||(n.tyre==='stock')!==(n.rim==='stock')||n.winch&&!n.front||n.carrier&&!n.rear)throw Error('Invalid options');
  const active=new Set();function use(key,fn,parent){const o=show(key,fn,parent);active.add(key);return o}
  if(n.front)use('front',()=>front(T,c));if(n.winch)use('winch',()=>winch(T,c));if(n.rear)use('rear',()=>rear(T,c));if(n.carrier)use('carrier',()=>carrier(T,c)).userData.setAngle(n.angle);
  if(n.rack!=='none')use('rack:'+n.rack,()=>rack(T,c,n.rack),group);
