@@ -8606,9 +8606,15 @@ const garageKey='ht-workshop-v24-state';
 function garageRead(key){for(const area of ['localStorage','sessionStorage'])try{const v=window[area].getItem(key);if(v!==null)return v}catch(e){}return null}
 function garageWrite(key,value){for(const area of ['localStorage','sessionStorage'])try{window[area].setItem(key,value)}catch(e){}}
 function garageParse(s){try{return JSON.parse(s)}catch(e){return null}}
-const garageValid=s=>s&&s.version===1&&Array.isArray(s.custom)&&Number.isInteger(s.selected)&&s.selected>=0&&s.selected<vehicleNames.length;
-const garageStored=garageParse(garageRead(garageKey)),garageSeed=window.__HT_GARAGE_SEED;
-const garageInitial=garageValid(garageSeed)?garageSeed:garageValid(garageStored)?garageStored:null;
+/* GARAGE_PERSISTENCE_HELPERS_START */
+function garageRevisionOf(state){return Number.isSafeInteger(state?.revision)&&state.revision>=0?state.revision:0}
+function garageValidSnapshot(state,count){return !!state&&state.version===1&&Number.isInteger(state.selected)&&state.selected>=0&&state.selected<count&&Array.isArray(state.custom)&&state.custom.every(c=>c==null||(typeof c==='object'&&!Array.isArray(c)))}
+function garageLatestSnapshot(candidates,count){let best=null;for(const state of candidates)if(garageValidSnapshot(state,count)&&(!best||garageRevisionOf(state)>garageRevisionOf(best)))best=state;return best}
+function garageCommitVehicle(committed,working,index){return committed.map((c,i)=>({... (i===index?working[i]:c)}))}
+/* GARAGE_PERSISTENCE_HELPERS_END */
+function garageStoredSnapshots(){const candidates=[];for(const area of ['localStorage','sessionStorage'])try{candidates.push(garageParse(window[area].getItem(garageKey)))}catch(e){}return candidates}
+const garageInitial=garageLatestSnapshot([window.__HT_GARAGE_SEED,...garageStoredSnapshots()],vehicleNames.length);
+let garageRevision=garageRevisionOf(garageInitial),garageLastPayload=null;
 const garageLegacy=garageParse(garageRead('ht-workshop-v24'));
 const garageInitialSelected=garageInitial?.selected??parseInt(garageRead('ht-sel-vehicle'),10);
 var custom=vehicleNames.map((_,i)=>({...stockCustom(),...((garageInitial?.custom||garageLegacy)?.[i]||{})}));
@@ -8617,11 +8623,18 @@ let garageOwned=garageInitial?.owned||garageParse(garageRead('ht-ws-owned'))||{}
 let garageTester=garageInitial?.tester||garageRead('ht-ws-tester')==='1',garageReady=false;
 function saveGarageState(commit=false){
  if(!garageReady)return;
- if(commit)garageCommitted=custom.map(c=>({...c}));
- const state={version:1,selected:vehicleIndex,custom:garageCommitted,owned:garageOwned,tester:garageTester};
+ if(commit)garageCommitted=garageCommitVehicle(garageCommitted,custom,vehicleIndex);
+ const payload={version:1,selected:vehicleIndex,custom:garageCommitted,owned:garageOwned,tester:garageTester};
+ const serialized=JSON.stringify(payload);
+ const newest=garageLatestSnapshot(garageStoredSnapshots(),vehicleNames.length);
+ // An obsolete pagehide or old scene must not overwrite a newer committed save.
+ if(garageRevisionOf(newest)>garageRevision)return newest;
+ if(serialized!==garageLastPayload){garageRevision=Math.max(garageRevision+1,Date.now());garageLastPayload=serialized}
+ const state={...payload,revision:garageRevision};
  const raw=JSON.stringify(state);
  garageWrite(garageKey,raw);garageWrite('ht-sel-vehicle',String(vehicleIndex));garageWrite('ht-workshop-v24',JSON.stringify(garageCommitted));garageWrite('ht-ws-owned',JSON.stringify(garageOwned));if(garageTester)garageWrite('ht-ws-tester','1');
  try{if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage('HT_GARAGE_STATE:'+raw);else if(window.parent!==window)window.parent.postMessage({source:'highland-trails',type:'garageState',state},'*')}catch(e){}
+ return state;
 }
 window.__htSaveGarage=()=>saveGarageState(false);
 window.addEventListener('pagehide',window.__htSaveGarage);
@@ -8789,7 +8802,7 @@ for(let color of [0x1565a8,0xa61920,0xe8e9e6,0x202326,0x526447,0xb18a54]){let b=
 for(const [name,color] of [['Black',0x18191b],['Tan',0xb58b60],['Cognac',0x79452b],['Burgundy',0x70272c],['Ivory',0xd8d0bf],['Grey',0x62666b]]){const b=document.createElement('button');b.style.background='#'+color.toString(16).padStart(6,'0');b.dataset.seat=color;b.title=name;b.setAttribute('aria-label',name+' seats');b.onclick=()=>{custom[vehicleIndex].seat=color;applyCustom();syncCustom()};$('seatSwatches').appendChild(b);}
 for(let [id,k] of [['tyreChoice','tyre'],['powerChoice','power'],['roofLight','light'],['roofRack','rack'],['gearChoice','gear'],['liftChoice','lift'],['sizeChoice','size'],['armorKit','armor'],['snorkelKit','snorkel'],['topChoice','top'],['topPaintChoice','topPaint'],['rimChoice','rims'],['flareChoice','flares'],['sliderChoice','sliders'],['spareChoice','spare']])$(id).onchange=e=>{custom[vehicleIndex][k]=e.target.type==='checkbox'?e.target.checked:Number(e.target.value);applyCustom();syncCustom()};$('restoreCustom').onclick=()=>{custom[vehicleIndex]=stockCustom();applyCustom();syncCustom()};
 const specs=['4×4 · Short wheelbase · Technical trails','4×4 · Performance pickup · High-speed trails',...extraVehicleBuilders.map(vehicle=>vehicle.spec)];
-let hgSaveSel=()=>saveGarageState(false);function garageSelect(i){if(!validVehicle(i))return;if($('htws')&&!$('htws').hidden)htwsClose();selectVehicle(i);applyCustom();hgSaveSel();syncCustom();$('garageName').textContent=vehicleNames[vehicleIndex];$('garageSpec').textContent=specs[vehicleIndex];$('vehiclePosition').textContent=(vehicleIndex+1)+' / '+vehicleNames.length;}
+let hgSaveSel=()=>saveGarageState(false);function garageSelect(i){if(!validVehicle(i))return;if($('htws')&&!$('htws').hidden)htwsClose();selectVehicle(i);custom[vehicleIndex]={...garageCommitted[vehicleIndex]};applyCustom(false);hgSaveSel();syncCustom();$('garageName').textContent=vehicleNames[vehicleIndex];$('garageSpec').textContent=specs[vehicleIndex];$('vehiclePosition').textContent=(vehicleIndex+1)+' / '+vehicleNames.length;}
 function openGarage(){driverHide();if(!garageOpen&&hasDriven)saveExpedition();garageOpen=true;releaseInputs();$('hud').hidden=true;$('garage').hidden=false;garageSelect(vehicleIndex);showroom.add(car);}
 function startDrive(forceMissionReset=false){if($('htws')&&!$('htws').hidden)htwsClose();saveGarageState(false);hasDriven=true;garageOpen=false;scene.add(car);$('garage').hidden=true;$('hud').hidden=false;if($('missionCompleteModal'))$('missionCompleteModal').style.display='none';if(paused)pause();releaseInputs();if(typeof applyMissionSetup==='function')applyMissionSetup(forceMissionReset||checkpoint===0||checkpoint>=marks.length);else reset();camReady=false;if(typeof ensureAudio==='function'){ensureAudio();ensureSfxBuffers();}playEngineStart();}/* V62: un-pause via pause() so the button/toast reset */
 function cycleGarageVehicle(step){
@@ -9079,6 +9092,7 @@ function showMissionComplete(cfg){
   if(nextM){$('mcNext').textContent=nextM.worldIdx!==undefined?'NEXT: '+nextM.title.toUpperCase()+' ›':'NEXT: MISSION '+nextM.number+' · '+nextM.title.toUpperCase()+' ›';
     $('mcNext').onclick=()=>{missionCompleteModal.style.display='none';
       if(nextM.worldIdx!==undefined){startMission(nextM.worldIdx);return;}
+      window.__htSaveGarage?.();
       if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage('HT_NEXT_MISSION:'+nextM.id);
       else if(window.parent!==window)window.parent.postMessage({source:'highland-trails',type:'nextMission',id:nextM.id},'*');
       else location.href='mission-'+nextM.number+'.html';};}
@@ -9087,6 +9101,7 @@ function showMissionComplete(cfg){
   $('mcExit').onclick=()=>{
     missionCompleteModal.style.display='none';
     if(window.__HT_IN_MISSION){
+      window.__htSaveGarage?.();
       if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage('HT_EXIT_MISSION');
       else if(window.parent!==window)window.parent.postMessage({source:'highland-trails',type:'exitMission'},'*');
       else location.href='./';
@@ -9705,8 +9720,8 @@ body.ws-open #hg .top,body.ws-open #hg .left,body.ws-open #hg .side,body.ws-open
  const reqFail=op=>{if(!op.req)return'';const [k,t,msg]=op.req,v=val(S.fitted,k);return(typeof t==='function'?t(v):same(v,t))?'':msg};
  const toast=t=>{const e=$('wsToast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2000)};
  const bump=()=>{const c=$('wsCash');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')};
- function preview(){const c=cur();Object.assign(c,S.fitted);if(S.slot.opts&&S.sel!==undefined){c[S.slot.id]=S.sel;const op=S.slot.opts.find(o=>same(o.v,S.sel));if(op?.req&&typeof op.req[1]!=='function'&&!same(val(c,op.req[0]),op.req[1]))c[op.req[0]]=op.req[1]}applyCustom(false);if(typeof syncCustom==='function')syncCustom()}
- function revert(){Object.assign(cur(),S.fitted);applyCustom(false);if(typeof syncCustom==='function')syncCustom()}
+ function preview(){const c=custom[vehicleIndex]={...S.fitted};if(S.slot.opts&&S.sel!==undefined){c[S.slot.id]=S.sel;const op=S.slot.opts.find(o=>same(o.v,S.sel));if(op?.req&&typeof op.req[1]!=='function'&&!same(val(c,op.req[0]),op.req[1]))c[op.req[0]]=op.req[1]}applyCustom(false);if(typeof syncCustom==='function')syncCustom()}
+ function revert(){custom[vehicleIndex]={...S.fitted};applyCustom(false);if(typeof syncCustom==='function')syncCustom()}
  function sumOf(s){if(s.kind==='levels')return'Lv '+((S.fitted.lvE||0)+(S.fitted.lvG||0));const o=s.opts.find(o=>same(o.v,val(S.fitted,s.id)));const n=o?o.name:'';return n.length>18?n.slice(0,17)+'…':n}
  function render(){
   $('wsCashV').textContent=fmt(career.cash);
@@ -9733,7 +9748,7 @@ body.ws-open #hg .top,body.ws-open #hg .left,body.ws-open #hg .side,body.ws-open
   wsView=SV[id]||[S.cat.ang,S.cat.el];garageManual=0;render();$('wsCards').scrollTo({left:0})}
  W.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.cat){pickCat(t.dataset.cat);return}if(t.dataset.slot){pickSlot(t.dataset.slot);return}
-  if(t.dataset.lv){const L=WS_LEVELS.find(x=>x.id===t.dataset.lv),lv=S.fitted[L.id]||0,cost=Math.round(L.base*Math.pow(L.grow,lv)/50)*50;if(lv>=L.max||cost>career.cash)return;career.cash-=cost;saveCareer();S.fitted[L.id]=lv+1;Object.assign(cur(),S.fitted);applyCustom();bump();toast(L.name+' → level '+(lv+1));render();return}
+  if(t.dataset.lv){const L=WS_LEVELS.find(x=>x.id===t.dataset.lv),lv=S.fitted[L.id]||0,cost=Math.round(L.base*Math.pow(L.grow,lv)/50)*50;if(lv>=L.max||cost>career.cash)return;career.cash-=cost;saveCareer();S.fitted[L.id]=lv+1;custom[vehicleIndex]={...S.fitted};applyCustom();bump();toast(L.name+' → level '+(lv+1));render();return}
   if(t.dataset.i!==undefined){S.sel=S.slot.opts[+t.dataset.i].v;preview();render();return}});
  const visMeshes=()=>{const out=new Set(),root=car;root.updateMatrixWorld(true);root.traverse(m=>{if(!m.isMesh)return;for(let o=m;o&&o!==root;o=o.parent)if(!o.visible)return;out.add(m)});return out};
  function flashNew(before){const after=visMeshes(),glow=[];for(const m of after)if(!before.has(m)&&m.material&&!Array.isArray(m.material)&&m.material.emissive)glow.push(m);if(!glow.length)return;const t0=performance.now(),saved=glow.map(m=>[m,m.material]);
@@ -9742,11 +9757,11 @@ body.ws-open #hg .top,body.ws-open #hg .left,body.ws-open #hg .side,body.ws-open
  let fitting=false;
  $('wsFit').onclick=()=>{if(fitting)return;const s=S.slot,op=s.opts.find(o=>same(o.v,S.sel));if(!op||same(op.v,val(S.fitted,s.id))||reqFail(op))return;const own=isOwned(s,op.v);if(!own&&op.price>career.cash)return;
   const btn=$('wsFit');fitting=true;btn.disabled=true;btn.classList.add('fitting');$('wsFitT').textContent=own?'FITTING…':'BUYING…';
-  const fitVehicle=vehicleIndex,fitState=S.fitted;setTimeout(()=>{fitting=false;btn.classList.remove('fitting');if(W.hidden||vehicleIndex!==fitVehicle||S.fitted!==fitState)return;const before=(Object.assign(cur(),S.fitted),applyCustom(false),visMeshes());doFit(s,op,own);flashNew(before)},720)};
+  const fitVehicle=vehicleIndex,fitState=S.fitted;setTimeout(()=>{fitting=false;btn.classList.remove('fitting');if(W.hidden||vehicleIndex!==fitVehicle||S.fitted!==fitState)return;const before=(custom[vehicleIndex]={...S.fitted},applyCustom(false),visMeshes());doFit(s,op,own);flashNew(before)},720)};
  function doFit(s,op,own){
   if(!own){career.cash-=op.price;saveCareer();const o=wsOwned();o[wsKey(s,op.v)]=true;wsSaveOwned(o);bump()}
   S.fitted[s.id]=op.v;{const off=[];for(const cat of WSC)for(const d of cat.slots){if(!d.opts||d===s)continue;const fo=d.opts.find(o=>same(o.v,val(S.fitted,d.id)));if(fo&&reqFail(fo)){S.fitted[d.id]=d.opts[0].v;off.push(fo.name)}}toast(off.length?op.name+' fitted · removed '+off.join(', '):op.name+' fitted')}
-  Object.assign(cur(),S.fitted);applyCustom();if(typeof syncCustom==='function')syncCustom();render()}
+  custom[vehicleIndex]={...S.fitted};applyCustom();if(typeof syncCustom==='function')syncCustom();render()}
  $('wsClose').onclick=()=>htwsClose();
  $('wsStatsT').onclick=()=>{const s=$('wsStats');s.classList.toggle('min');$('wsStatsT').textContent=s.classList.contains('min')?'SHOW':'HIDE'};
  setInterval(()=>{if(!W.hidden&&$('garage').hidden)htwsClose()},400);
@@ -9758,7 +9773,7 @@ function htwsOpen(sec){const W=$('htws');if(!W||!((vehicleIndex===0&&!activeGues
  const o=wsOwned();for(const cat of WSC)for(const s of cat.slots)if(s.opts){const v=custom[vehicleIndex][s.id];if(v!=null&&v!==false&&v!==0)o[wsKey(s,v)]=true}wsSaveOwned(o);
  W.hidden=false;document.body.classList.add('ws-open');$('customPanel')?.classList.remove('garage-panel-open');
  if(sec==='SEAT UPHOLSTERY'){W._pick('paint');W._slot('seat')}else W._pick(WS_SEC[sec]||'engine');return true}
-function htwsClose(){const W=$('htws');if(!W||W.hidden)return;Object.assign(custom[vehicleIndex],wsState.fitted);applyCustom();if(typeof syncCustom==='function')syncCustom();W.hidden=true;document.body.classList.remove('ws-open');garageElev=.08}
+function htwsClose(){const W=$('htws');if(!W||W.hidden)return;custom[vehicleIndex]={...wsState.fitted};applyCustom(false);if(typeof syncCustom==='function')syncCustom();W.hidden=true;document.body.classList.remove('ws-open');garageElev=.08}
 
 /* V85: garage home screen redesign (top bar, stats, side workshop buttons, vehicle carousel, bottom navigation) over a
    photographic garage backdrop with the real 3D vehicle standing on its turntable. Every action presses the original
