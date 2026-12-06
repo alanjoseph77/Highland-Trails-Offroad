@@ -4694,9 +4694,8 @@ updateTyreLoads(mass,loadTransferBlend);
 // outside the contact tolerance while the vehicle is clearly resting on the slope. Only apply per-wheel allocation when
 // a wheel reports contact or the chassis is genuinely airborne; otherwise keep the grip-limited drive (as before V70).
 const restingOnSlope=!contacts.some(w=>w.contact)&&pos.y-(s.height+CH)<.35&&Math.abs(vy)<1.5;
-// Six-wheel drive must respect the same axle grip limits in reverse; preserve the legacy 4x4 behavior.
-const sixWheelDrive=contacts.length>4;
-if(!brake&&!winching&&!restingOnSlope&&((gas&&drive>0)||(sixWheelDrive&&rev&&drive<0))){
+// P01: every drivetrain uses the same signed axle grip limit in forward and reverse.
+if(!brake&&!winching&&!restingOnSlope&&((gas&&drive>0)||(rev&&drive<0))){
  let frontSum=0,rearSum=0,frontMin=Infinity,rearMin=Infinity,frontCount=0,rearCount=0;const axleLoads=new Map();
  for(const w of contacts){
   let available=0;
@@ -4731,7 +4730,7 @@ if(!brake&&!winching&&!restingOnSlope&&((gas&&drive>0)||(sixWheelDrive&&rev&&dri
  // Fade locking assistance at racing speeds
  const lockBlend=1-smooth(5,10,Math.abs(v));
  const axleCapacity=contacts.length>4?[...axleLoads.entries()].reduce((sum,[role,a])=>sum+mammothAxleCapacity(a,axleLocked(role),tcShare,lockBlend),0):lerp(openFront,lockedFront,setup.front&&vehicleIndex===0?lockBlend:0)+lerp(openRear,lockedRear,setup.rear?lockBlend:0);
- drive=sixWheelDrive?signedTractionLimit(drive,axleCapacity):Math.min(drive,axleCapacity);
+ drive=signedTractionLimit(drive,axleCapacity);
 }
 let grade=-Math.tan(s.pitch),cross=Math.tan(s.roll),// V59: terrain slope only; body squat/lean is visual
 rolling=mass*gravity*(.018+mud*.032+terrainResistance()*.55),Fx=clamp(-lat*mass*4,-limit*.7,limit*.7)*(1-momentumBlend)-mass*gravity*clamp(cross,-.6,.6)*.65,Fz=drive-mass*gravity*clamp(grade,-.75,.75)-rolling*Math.tanh(v*3)-v*Math.abs(v)*(lerp(8,2.2,roadGrip)+depth*80)-v*Math.abs(v)*mass*.05*smooth(.06,.7,depth);if(!inQuarry&&mud>.18){const churn=v*Math.abs(v)*mass*(low?.045:.125)*mudInfo.activeMud*(1+.25*clamp((setup.psi-14)/26,0,1));Fz-=clamp(churn,-mass*5.5,mass*5.5);if((gas||rev)&&anyAxleLocked()&&Math.abs(steer)>.12)Fx-=lat*mass*.38*Math.abs(steer);if(gas&&!low&&mud>.55&&Math.abs(v)<1.5){mudBogWarn+=dt;if(mudBogWarn>2.2){mudBogWarn=-6;toast('Deep mud! Switch to 4L & Diff Locks');}}else mudBogWarn=Math.max(0,mudBogWarn-dt);}Fz-=Math.sign(v)*mass*driftAmount*.35;if(!gas&&!rev&&!brake)Fz-=mass*v*(low?.55:.22)*([1,.78,.6,.46,.36,.3][gear-1]||1);if(gas&&!low&&v>0)Fz-=mass*v*.22*smooth(.04,.2,Math.max(0,Math.tan(s.pitch)))*(1-roadGrip);/* V93: engine braking still holds a loose descent while on the gas *//* V75: realistic ABS braking. Deceleration is capped by the brakes (~0.95 g Jeep, ~0.92 g TRX) and by surface grip, so dirt, grass, mud and water stop progressively longer; gravity, rolling and water drag keep acting, so a steep slippery descent can still slide; the vehicle only locks in place when the brakes can actually hold it. */let brakeHolds=false;if(brake){const brakeG=vehicleIndex===1?.92:.95,decelCap=Math.min(brakeG,.95*mu)*gravity,slopeForce=mass*gravity*clamp(grade,-.75,.75);brakeHolds=Math.abs(slopeForce)<=mass*decelCap;if(brakeHolds&&Math.abs(v)<.4&&brakeApply>.5){Fz=-v*mass*9;Fx=-lat*mass*9}else Fz-=mass*decelCap*brakeApply*Math.tanh(v*2.5);}if(!gas&&!rev&&!winching&&Math.abs(v)<.15&&Math.abs(grade)<.16){Fz=-v*mass*9;Fx=-lat*mass*9}
@@ -4827,7 +4826,7 @@ w.tyreSideSpeed=wheelVelocity.x*Math.cos(heading)-wheelVelocity.z*Math.sin(headi
 w.tyreSurface=sf;
 }
 // V70-B: Axle wheel-speed coupling
-const diffWheelBlend=(isSixDrive()?(driveMode==='D'||driveMode==='R'):(driveMode==='D'&&!rev))&&!brake&&!winching?1-smooth(5,10,Math.abs(speed)):0;
+const diffWheelBlend=(driveMode==='D'||driveMode==='R')&&!brake&&!winching?1-smooth(5,10,Math.abs(speed)):0;
 if(diffWheelBlend>0){
  if(isSixDrive()){for(const a of mammothAxleGroups(contacts))mammothCouplePair(a.wheels,axleLocked(a.role),diffWheelBlend);}
  else for(const frontAxle of [true,false]){
