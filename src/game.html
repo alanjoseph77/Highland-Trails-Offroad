@@ -2449,7 +2449,7 @@ function createOriginalJeep(engine){
         rearBumperGroup.add(rBumpMain);
 
         for (const side of [-1, 1]) {
-          const refl = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.036, 0.016), refs.taillightMat);
+          const refl = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.036, 0.016), new THREE.MeshStandardMaterial({color:0x66080a,roughness:.35}));
           refl.position.set(side * 0.66, 0.530, -2.298);
           rearBumperGroup.add(refl);
 
@@ -2753,7 +2753,7 @@ inst(railBox,new THREE.MeshStandardMaterial({color:0xe3a331,emissive:0x573000}),
 reportProgress(82,inMission?'Building mission terrain…':'Preparing showroom & weather…');
 await yieldTick();
 if((!inMission||SOLO_EXT)&&worldExtensions.length){try{const ext=worldExtensions.find(e=>e.id===SOLO_EXT)||worldExtensions[0];EXT=await ext.create({THREE,scene,renderer,mobile,HALF,mainGround:terrainGround,solid,inst,outerLand,reportProgress,yieldTick,solo:!!SOLO_EXT})}catch(e){console.warn('World extension failed to load',e);EXT=null}}
-const grip={Asphalt:.98,Timber:.72,'Dirt trail':.85,Grass:.61,Rock:.88,'Wet mud':.43,'Deep mud':.38,Water:.46};/* COLLISION_PERF_HELPERS_START */
+const grip={Asphalt:.98,Timber:.72,'Dirt trail':.85,Grass:.61,Rock:.88,'Wet mud':.43,'Deep mud':.38,Water:.46,Snow:.42,Ice:.19};/* COLLISION_PERF_HELPERS_START */
 function collisionQuery(grid,x,z,radius,maxObstacleRadius,out){
  out.length=0;
  const reach=radius+maxObstacleRadius;
@@ -5312,7 +5312,8 @@ function createOriginalTRX(){
             const amberLED = new THREE.MeshStandardMaterial({ color: 0xffaa00, emissive: 0xff7b00, emissiveIntensity: 1.5, roughness: 0.18 });
             const headlightLED = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe8f4ff, emissiveIntensity: 1.4 });
             const taillightLED = new THREE.MeshStandardMaterial({ color: 0x6b0202, emissive: 0xd90005, emissiveIntensity: 0.75 });
-            const brakeLightLED = new THREE.MeshStandardMaterial({ color: 0x7a0000, emissive: 0xe60006, emissiveIntensity: 0.20 });
+            const brakeLightLED = new THREE.MeshStandardMaterial({ color: 0x7a0000, emissive: 0xe60006, emissiveIntensity: 0 });
+            const reverseLightLED=new THREE.MeshStandardMaterial({color:0xe4e9ec,emissive:0xf2f7ff,emissiveIntensity:0,roughness:.24});
 
             const frontAxleZ = 1.82;
             const rearAxleZ = -1.78;
@@ -6886,9 +6887,10 @@ function createOriginalTRX(){
                 tlHousing.position.set(xTail, 1.15, -2.67);
                 buildGroups.step8_completeTrim.add(tlHousing);
 
-                const tlRearGlow = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.36, 0.025), taillightLED);
-                tlRearGlow.position.set(xTail, 1.15, -2.745);
+                const tlRearGlow = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.25, 0.025), taillightLED);
+                tlRearGlow.position.set(xTail, 1.20, -2.745);
                 buildGroups.step8_completeTrim.add(tlRearGlow);
+                const revLens=new THREE.Mesh(new THREE.BoxGeometry(.10,.065,.026),reverseLightLED);revLens.position.set(xTail,1.005,-2.745);buildGroups.step8_completeTrim.add(revLens);
 
                 const tlSideGlow = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.36, 0.10), taillightLED);
                 tlSideGlow.position.set(xTail + sideSign * 0.072, 1.15, -2.67);
@@ -6976,7 +6978,7 @@ function createOriginalTRX(){
                 podLens.rotation.x = 0.06;
                 buildGroups.step8_completeTrim.add(registerFrontPart(podLens, `Auxiliary Yellow LED Light Pod #${pIdx + 1}`));
             });
-            return {headlightLED, taillightLED, brakeLightLED, amberLED};
+            return {headlightLED, taillightLED, brakeLightLED, reverseLightLED, amberLED};
         }
 
         // =========================================================================
@@ -8997,7 +8999,7 @@ function renderGarage(dt){releaseInputs();if(document.body.classList.contains('w
 
 
 const worldPanel=document.createElement('div');worldPanel.style.cssText='position:fixed;inset:0;z-index:20;background:#101b18f5;display:none;align-items:center;justify-content:center;gap:16px;padding:12px;pointer-events:auto';worldPanel.innerHTML='<canvas id="worldMap" width="600" height="600" style="height:90vh;max-width:65vw;object-fit:contain;touch-action:none"></canvas><div style="width:200px;max-height:90vh;overflow:auto;touch-action:pan-y"><h2>Expedition map</h2><p id="worldTarget">Select a destination</p><select id="worldDest" style="width:100%"></select><p><button id="worldGo">Set waypoint</button></p><button id="worldClose">Return to drive</button><p id="worldProgress"></p></div>';document.body.appendChild(worldPanel);
-const dests=[...marks.map(m=>({...m})),{x:-340,z:75,name:'Dense forest entrance'},{x:-340,z:220,name:'Forest overlook'},...(EXT?[{x:EXT.gate.x,z:EXT.gate.z,name:EXT.name,label:{text:(EXT.side<0?'\u25C0 ':'')+EXT.name+(EXT.side>0?' \u25B6':''),dx:EXT.side<0?2:-2,dy:14,align:EXT.side<0?'left':'right'},link:true},...EXT.places.map(p=>({x:p.x,z:p.z,name:'Cliffside \u00B7 '+p.name,short:p.name,ext:true}))]:[])];let target=null,visited=new Set(),mapPaused=false;try{for(const i of JSON.parse(localStorage.getItem('ht-discovered-v28')||'[]'))if(Number.isInteger(i)&&i>=0&&i<dests.length)visited.add(i)}catch{}function saveDiscovery(){try{localStorage.setItem('ht-discovered-v28',JSON.stringify([...visited]))}catch{}}const wm=$('worldMap'),wctx=wm.getContext('2d');const wp=(x,z)=>[(x+HALF)*600/SIZE,(z+HALF)*600/SIZE];
+const dests=[...marks.map(m=>({...m})),{x:-340,z:75,name:'Dense forest entrance'},{x:-340,z:220,name:'Forest overlook'},...(EXT?[{x:EXT.gate.x,z:EXT.gate.z,name:EXT.name,label:{text:(EXT.side<0?'\u25C0 ':'')+EXT.name+(EXT.side>0?' \u25B6':''),dx:EXT.side<0?2:-2,dy:14,align:EXT.side<0?'left':'right'},link:true},...EXT.places.map(p=>({x:p.x,z:p.z,name:'Cliffside \u00B7 '+p.name,short:p.name,ext:true}))]:[])];if(!inMission&&!SOLO_EXT)dests.push({x:6,z:-84,name:'Mud challenge area',short:'Mud challenge'},{x:66,z:-26,name:'River crossing practice',short:'River crossing'},{x:6,z:18,name:'Rock crawl practice',short:'Rock crawl'},{x:-340,z:220,name:'Forest night rescue area',short:'Night rescue area'},{x:70,z:-400,name:'Monsoon hill practice',short:'Monsoon hill'});let target=null,visited=new Set(),mapPaused=false;try{for(const i of JSON.parse(localStorage.getItem('ht-discovered-v28')||'[]'))if(Number.isInteger(i)&&i>=0&&i<dests.length)visited.add(i)}catch{}function saveDiscovery(){try{localStorage.setItem('ht-discovered-v28',JSON.stringify([...visited]))}catch{}}const wm=$('worldMap'),wctx=wm.getContext('2d');const wp=(x,z)=>[(x+HALF)*600/SIZE,(z+HALF)*600/SIZE];
 for(let i=0;i<dests.length;i++){let o=document.createElement('option');o.value=i;o.textContent=dests[i].name;$('worldDest').appendChild(o)}
 const navNodes=[],navEdges=[];function navAdd(p){navNodes.push(p);navEdges.push([]);return navNodes.length-1}function navLink(a,b){if(a===b)return;let d=Math.hypot(navNodes[a].x-navNodes[b].x,navNodes[a].z-navNodes[b].z);navEdges[a].push([b,d]);navEdges[b].push([a,d])}function navNearest(p,ids){let best=-1,dist=Infinity;for(const i of ids){let n=navNodes[i],d=Math.hypot(n.x-p.x,n.z-p.z);if(d<dist){best=i;dist=d}}return best}const mainIds=route.map(navAdd);mainIds.forEach((id,i)=>navLink(id,mainIds[(i+1)%mainIds.length]));const ends=[];for(const path of branches){let ids=path.map(navAdd);for(let i=1;i<ids.length;i++)navLink(ids[i-1],ids[i]);ends.push(ids[0],ids[ids.length-1])}for(const id of ends){let near=navNearest(navNodes[id],mainIds);if(Math.hypot(navNodes[id].x-navNodes[near].x,navNodes[id].z-navNodes[near].z)<8)navLink(id,near);for(const j of ends)if(j!==id&&Math.hypot(navNodes[id].x-navNodes[j].x,navNodes[id].z-navNodes[j].z)<3)navLink(id,j)}if(cliffLink.length){const ids=cliffLink.map(navAdd);for(let i=1;i<ids.length;i++)navLink(ids[i-1],ids[i]);navLink(ids[0],navNearest(navNodes[ids[0]],mainIds))}const navIds=navNodes.map((_,i)=>i);let navPath=[],navDistance=0;function valleyNav(from,to){let a=navNearest(from,navIds),b=navNearest(to,navIds),dist=new Float64Array(navNodes.length).fill(Infinity),prev=new Int32Array(navNodes.length).fill(-1),done=new Uint8Array(navNodes.length);dist[a]=0;for(let k=0;k<navNodes.length;k++){let u=-1;for(let i=0;i<dist.length;i++)if(!done[i]&&(u<0||dist[i]<dist[u]))u=i;if(u<0||!Number.isFinite(dist[u]))break;if(u===b)break;done[u]=1;for(const [v,w] of navEdges[u])if(dist[u]+w<dist[v]){dist[v]=dist[u]+w;prev[v]=u}}const path=[];if(Number.isFinite(dist[b])){for(let i=b;i>=0;i=prev[i]){path.push(navNodes[i]);if(i===a)break}path.reverse();return {path,dist:dist[b]+Math.hypot(from.x-navNodes[a].x,from.z-navNodes[a].z)+Math.hypot(to.x-navNodes[b].x,to.z-navNodes[b].z)}}return {path,dist:Math.hypot(to.x-from.x,to.z-from.z)}}
 // V78: waypoints work across the valley and the world extension (valley roads -> link road -> extension roads).
@@ -9178,55 +9180,55 @@ for(const x of [-.65,.65]){
 }
 const rearGlow=new THREE.PointLight(0xff0808,0,9.5,1.35);beamGroup.add(rearGlow);
 let beamMode=0,dayHour=14;const lightControl=document.createElement('button');lightControl.textContent='Headlights off';lightControl.onclick=()=>{beamMode=(beamMode+1)%3;lightControl.textContent=['Headlights off','Low beam','High beam'][beamMode]};$('settings').appendChild(lightControl);const dayControl=document.createElement('label');dayControl.innerHTML='<input type="checkbox" id="autoDay"> Automatic day/night';$('settings').appendChild(dayControl);var weatherLight={sun:1,exp:1};// set by the weather selector
+// P14: independent optical circuits and vehicle-specific front beam origin.
+const lampMountCache=new WeakMap();
+function frontLampMount(v){
+ const root=v.root;if(lampMountCache.has(root))return lampMountCache.get(root);
+ const fallback=v===jeep?[.485,.97,2.105]:v.mammoth?[.70,1.09,3.14]:[driveProfile.width*.76,1.04,driveProfile.halfLength+driveProfile.width*.84];
+ const mat=v.lamps?.headlightLED||v.lamps?.headlightMat;
+ let best=null;
+ if(mat&&!v.mammoth){root.updateWorldMatrix(true,true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),m4=new THREE.Matrix4();root.traverse(o=>{
+  if(!o.isMesh||o.material!==mat||!o.geometry)return;
+  o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(m4.multiplyMatrices(inv,o.matrixWorld));
+  if(b.max.z<1||b.max.y<.6||b.min.y>1.6)return;
+  if(!best||b.max.z>best.max.z+.12)best=b;else if(Math.abs(b.max.z-best.max.z)<.12)best.union(b);
+ });}
+ const mount=best?[Math.max(.25,(Math.abs(best.min.x)+Math.abs(best.max.x))*.25), (best.min.y+best.max.y)*.5,best.max.z+.035]:fallback;
+ lampMountCache.set(root,mount);return mount;
+}
 function lightingTick(dt){
  if($('autoDay').checked){dayHour=(dayHour+dt/30)%24;let daylight=Math.max(0,Math.sin((dayHour-6)*Math.PI/12));sun.intensity=(.12+2.78*daylight)*weatherLight.sun;renderer.toneMappingExposure=(.48+.52*daylight)*weatherLight.exp;}
- const darkEnv=clamp(1-sun.intensity/2.2,0,1),beamsOn=!garageOpen&&beamMode>0,high=beamMode===2,roofBonus=custom?.[vehicleIndex]?.light?105:0;
- const fz=vehicleIndex?2.62:2.04,fy=vehicleIndex?.52:.32,bx=vehicleIndex?.68:.50;
+ const darkEnv=clamp(1-sun.intensity/2.2,0,1),beamsOn=!garageOpen&&beamMode>0,high=beamMode===2;
+ const night=weather.value==='night'||($('autoDay').checked&&darkEnv>.75);
+ sky.visible=!night;scene.background.setHex(night?0x101b2d:0xc2d5e4);scene.fog.color.setHex(night?0x18253a:0xc4d6e4);
+ const hemi=scene.children.find(o=>o.isHemisphereLight);if(hemi)hemi.intensity=night?.22:1.35;
+ const v=activeGuest||jeep,[bx,modelY,fz]=frontLampMount(v),fy=modelY-CH;
  for(let i=0;i<htBeams.length;i++){
   const [l,t]=htBeams[i],cx=i===0?-bx:bx;
   l.position.set(cx,fy,fz);
-  t.position.set(cx,high?fy-.30:fy-1.35,fz+(high?44:24));
-  l.color.setHex(high?0xf8fbff:0xffecc6);
-  l.intensity=beamsOn?(high?390+roofBonus:175):0;
-  l.visible=beamsOn;
-  l.angle=high?.36:.44;
-  const cone=htCones[i];
-  cone.position.set(cx,fy-.12,fz+.05);
-  cone.rotation.x=high?.04:.095;
-  cone.scale.set(high?1.12:.95,1,high?1.25:.82);
-  cone.visible=beamsOn&&(darkEnv>.18||weather.value!=='clear');
+  t.position.set(cx,fy-(high?.9:2.0),fz+(high?46:24));
+  l.color.setHex(0xfff4df);l.intensity=beamsOn?(high?340:190):0;l.visible=beamsOn;
+  l.angle=high?.30:.39;l.distance=high?85:48;l.penumbra=.62;
+  htCones[i].visible=false;htBrakeHalos[i].visible=false;
  }
- coneMat.opacity=beamsOn?(high?.36:.22)*(.35+.65*darkEnv):0;
- const rz=vehicleIndex?-2.76:-2.18,ry=vehicleIndex?.40:.27,tx=vehicleIndex?.83:.66;
- const revActive=!garageOpen&&reverseNow&&!brakeNow,brkActive=!garageOpen&&brakeNow;
- rearGlow.position.set(0,.28,rz-.65);
- if(brkActive){rearGlow.color.setHex(0xff0606);rearGlow.intensity=8.5*(.05+.95*darkEnv);}
- else if(revActive){rearGlow.color.setHex(0xe8f4ff);rearGlow.intensity=7.5*(.05+.95*darkEnv);}
- else if(beamsOn){rearGlow.color.setHex(0xff0606);rearGlow.intensity=1.4*(.04+.96*darkEnv);}
- else rearGlow.intensity=0;
- haloMat.opacity=brkActive?(.72+.28*darkEnv):0;
- for(let i=0;i<htBrakeHalos.length;i++){
-  const bh=htBrakeHalos[i];bh.position.set(i===0?-tx:tx,ry,rz-.02);bh.visible=brkActive;
+ rearGlow.intensity=0;rearGlow.visible=false;
+ const revActive=!garageOpen&&(driveMode==='R'||(driveMode==='D'&&reverseNow)),brkActive=!garageOpen&&brakeNow;
+ const head=beamsOn?(high?2.4:1.45):0,tail=brkActive?2.0:beamsOn?.42:0;
+ if(jeep?.lamps){const L=jeep.lamps;
+  L.headlightMat.emissiveIntensity=head;L.drlMat.emissiveIntensity=beamsOn?.75:0;
+  L.fogMat.emissiveIntensity=0;L.amberMat.emissiveIntensity=0;
+  L.taillightMat.emissiveIntensity=tail;L.brakeLightMat.emissiveIntensity=brkActive?2.0:0;
+  L.reverseLightMat.emissiveIntensity=revActive?1.7:0;
  }
- // Live vehicle headlamp, taillight, brake light & reverse LED intensities (kept crisp red under filmic tonemapping).
- if(jeep?.lamps){
-  const L=jeep.lamps,ledMul=jeep.lightsOn?1:0;
-  L.headlightMat.emissiveIntensity=beamMode===2?3.2:beamMode===1?1.8:(ledMul?.55:.05);
-  L.drlMat.emissiveIntensity=beamMode>0?1.6:(ledMul?.75:.15);
-  L.fogMat.emissiveIntensity=beamMode>0?1.35:0;
-  L.amberMat.emissiveIntensity=beamMode>0?.95:(ledMul?.35:.05);
-  L.taillightMat.emissiveIntensity=brkActive?2.15:(beamsOn?.85:(ledMul?.24:.06));
-  L.brakeLightMat.emissiveIntensity=brkActive?2.5:(beamsOn?.30:.08);
-  L.reverseLightMat.emissiveIntensity=revActive?3.8:.05;
- }
- if(activeGuest?.lamps){
-  const T=activeGuest.lamps;
-  T.headlightLED.emissiveIntensity=beamMode===2?3.2:beamMode===1?1.8:.45;
-  T.taillightLED.emissiveIntensity=brkActive?2.2:(beamsOn?.85:.22);
-  T.brakeLightLED.emissiveIntensity=brkActive?2.5:(beamsOn?.30:.08);
-  T.amberLED.emissiveIntensity=beamMode>0?1.35:.45;
+ if(activeGuest?.lamps){const T=activeGuest.lamps;
+  if(T.headlightLED)T.headlightLED.emissiveIntensity=head;
+  if(T.taillightLED)T.taillightLED.emissiveIntensity=tail;
+  if(T.brakeLightLED&&T.brakeLightLED!==T.taillightLED)T.brakeLightLED.emissiveIntensity=brkActive?2:0;
+  if(T.reverseLightLED)T.reverseLightLED.emissiveIntensity=revActive?1.7:0;
+  if(T.amberLED)T.amberLED.emissiveIntensity=0;
  }
 }
+
 const cockpitRead=document.createElement('div');cockpitRead.style.cssText='position:fixed;bottom:24%;left:42%;color:white;background:#111b;padding:6px;border-radius:6px;pointer-events:none;z-index:5';document.body.appendChild(cockpitRead);const wiperMeshes=[];originalModel.traverse(o=>{if(o.userData.htWiper)wiperMeshes.push(o)});function cockpitTick(){if(activeGuest&&!activeGuest._glass){activeGuest._glass=[];activeGuest.root.traverse(o=>{const m=o.material;if(m&&!Array.isArray(m)&&m.transparent&&(m.opacity===.52||m.opacity===.66)&&!activeGuest._glass.includes(m)){m.userData.baseOpacity=m.opacity;activeGuest._glass.push(m)}})}if(activeGuest)for(const m of activeGuest._glass)m.opacity=mode===2?m.userData.baseOpacity*.35:m.userData.baseOpacity;cockpitRead.hidden=true;for(const w of wiperMeshes)w.rotation.z=.14+(weather.value==='rain'?(.5-.5*Math.cos(elapsed*4))*1.1:0);}
 const foamGeo=new THREE.BufferGeometry(),foamArr=new Float32Array(120*3);foamGeo.setAttribute('position',new THREE.BufferAttribute(foamArr,3));const foam=new THREE.Points(foamGeo,new THREE.PointsMaterial({color:0xe3f1ed,size:.11,transparent:true,opacity:.55,depthWrite:false}));foam.frustumCulled=false;scene.add(foam);function riverTick(){if(!water){foam.visible=false;return;}foam.visible=true;for(let i=0;i<120;i++){let z=((i*2.3+elapsed*.8)%276)-138,x=riverX(z)+Math.sin(i*17)*riverWidth(z)*.75;foamArr[i*3]=x;foamArr[i*3+1]=waterDepth(x,z)>.08?waterLevel+.025:-100;foamArr[i*3+2]=z;}foamGeo.attributes.position.needsUpdate=true;}
 // Lightweight rescue SUVs: distinct body panels, windows, bumpers, lamps and tyre assemblies.
@@ -9408,7 +9410,7 @@ function openMissions(){
 $('missionsClose').onclick=()=>{missionsModal.style.display='none';/* V84: closing returns to driving (the pause usually came from the Menu that opened this) */if(!garageOpen&&paused)pause();};
 const missionsBtn=document.createElement('button');missionsBtn.textContent='Missions';missionsBtn.className='ht-sec';missionsBtn.onclick=openMissions;document.querySelector('.toolbar').appendChild(missionsBtn);if($('garageMissionBtn'))$('garageMissionBtn').onclick=openMissions;
 const menu=document.createElement('div');menu.style.cssText='position:fixed;inset:0;z-index:30;background:linear-gradient(100deg,#101a18f5,#172520d9);display:none;align-items:center;justify-content:center;color:#eee';menu.innerHTML='<section style="max-width:420px;padding:24px"><small>HIGHLAND TRAILS / EXPEDITION</small><h1 style="font-size:36px">The wilderness awaits.</h1><p id="menuCareer"></p><div style="display:flex;flex-wrap:wrap;gap:8px"><button id="menuPlay">Continue driving</button><button id="menuMissions">Missions</button><button id="menuGarage">Workshop</button><button id="menuMap">World map</button><button id="menuSettings">Settings</button></div></section>';document.body.appendChild(menu);const menuBtn=document.createElement('button');menuBtn.textContent='Menu';document.querySelector('.toolbar').appendChild(menuBtn);menuBtn.onclick=()=>{if(!paused)pause();$('menuCareer').textContent=career.cash+' credits · '+career.done+' expeditions';menu.style.display='flex'};$('menuPlay').onclick=()=>{menu.style.display='none';if(paused)pause()};$('menuMissions').onclick=()=>{menu.style.display='none';openMissions();};$('menuGarage').onclick=()=>{menu.style.display='none';openGarage()};$('menuMap').onclick=()=>{menu.style.display='none';if(paused)pause();openWorld()};$('menuSettings').onclick=()=>{menu.style.display='none';if(paused)pause();$('settings').hidden=false;};(()=>{const st=$('settings');if(!st||$('settingsClose'))return;const x=document.createElement('button');x.type='button';x.id='settingsClose';x.textContent='✕  CLOSE SETTINGS';x.onclick=ev=>{ev.stopPropagation();st.hidden=true;};st.prepend(x);const cs=document.createElement('style');cs.textContent='#settingsClose{display:block;width:100%;margin:0 0 8px;min-height:40px;position:sticky;top:-1px;z-index:3;font-weight:900;letter-spacing:.6px;background:#2a3d37!important;border:1px solid #f0be72!important;color:#f0be72!important}#settings{max-height:calc(100vh - 140px);overflow-y:auto;overscroll-behavior:contain}';document.head.appendChild(cs);document.addEventListener('pointerdown',ev=>{if(st.hidden)return;const t=ev.target;if(st.contains(t)||(t.closest&&t.closest('#opts,#menuSettings')))return;st.hidden=true;},true);})();/* V62: map takes over the menu's pause, so closing the map resumes driving */
-let hasDriven=false,expeditionClock=0;function saveExpedition(){if(garageOpen||!hasDriven)return;try{localStorage.setItem('ht-expedition',JSON.stringify({v:vehicleIndex,m:activeMission,x:pos.x,z:pos.z,yaw,weather:weather.value,target,low,checkpoint,freeDrive,safe:lastSafe.toArray(),safeYaw:lastSafeYaw,dayHour,beamMode,autoDay:$('autoDay').checked}))}catch{}}const resumeBtn=document.createElement('button');resumeBtn.textContent='Resume saved expedition';$('garageStart').after(resumeBtn);resumeBtn.onclick=()=>{try{let a=JSON.parse(localStorage.getItem('ht-expedition'));if(!a||![a.x,a.z,a.yaw].every(Number.isFinite)||Math.abs(a.x)>480||Math.abs(a.z)>480||!validVehicle(a.v))return;activeMission=Number.isInteger(a.m)&&missions[a.m]?a.m:0;marks=[...missions[activeMission].marks];if(window.HighlandTrails)window.HighlandTrails.marks=marks;garageSelect(a.v);garageOpen=false;hasDriven=true;scene.add(car);$('garage').hidden=true;$('hud').hidden=false;if(paused)pause();releaseInputs();reset(V(a.x,ground(a.x,a.z)+CH,a.z),a.yaw);camReady=false;if(typeof ensureAudio==='function'){ensureAudio();ensureSfxBuffers();}playEngineStart();low=!!a.low;checkpoint=Number.isInteger(a.checkpoint)?clamp(a.checkpoint,0,marks.length):0;freeDrive=!!a.freeDrive;if(Array.isArray(a.safe)&&a.safe.length===3&&a.safe.every(Number.isFinite)&&(Math.abs(a.safe[0])<HALF&&Math.abs(a.safe[2])<HALF||!!EXT&&EXT.contains(a.safe[0],a.safe[2]))){lastSafe.fromArray(a.safe);lastSafeYaw=Number.isFinite(a.safeYaw)?a.safeYaw:0;}dayHour=Number.isFinite(a.dayHour)?clamp(a.dayHour,0,24):14;beamMode=[0,1,2].includes(a.beamMode)?a.beamMode:0;lightControl.textContent=['Headlights off','Low beam','High beam'][beamMode];$('autoDay').checked=!!a.autoDay;updateMarker();if(['clear','fog','rain','night'].includes(a.weather)){weather.value=a.weather;weather.onchange()}target=Number.isInteger(a.target)&&dests[a.target]?a.target:null;updateNav()}catch{}};window.addEventListener('pagehide',saveExpedition);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveExpedition()});function expeditionTick(dt){expeditionClock+=dt;if(expeditionClock>5){expeditionClock=0;saveExpedition()}}
+let hasDriven=false,expeditionClock=0;function saveExpedition(){if(garageOpen||!hasDriven)return;try{localStorage.setItem('ht-expedition',JSON.stringify({v:vehicleIndex,m:activeMission,x:pos.x,z:pos.z,yaw,weather:weather.value,target,low,checkpoint,freeDrive,safe:lastSafe.toArray(),safeYaw:lastSafeYaw,dayHour,beamMode,autoDay:$('autoDay').checked}))}catch{}}const resumeBtn=document.createElement('button');resumeBtn.textContent='Resume saved expedition';$('garageStart').after(resumeBtn);resumeBtn.onclick=()=>{try{let a=JSON.parse(localStorage.getItem('ht-expedition'));if(!a||![a.x,a.z,a.yaw].every(Number.isFinite)||((Math.abs(a.x)>480||Math.abs(a.z)>480)&&!(EXT&&EXT.contains(a.x,a.z)))||!validVehicle(a.v))return;activeMission=Number.isInteger(a.m)&&missions[a.m]?a.m:0;marks=[...missions[activeMission].marks];if(window.HighlandTrails)window.HighlandTrails.marks=marks;garageSelect(a.v);garageOpen=false;hasDriven=true;scene.add(car);$('garage').hidden=true;$('hud').hidden=false;if(paused)pause();releaseInputs();reset(V(a.x,ground(a.x,a.z)+CH,a.z),a.yaw);camReady=false;if(typeof ensureAudio==='function'){ensureAudio();ensureSfxBuffers();}playEngineStart();low=!!a.low;checkpoint=Number.isInteger(a.checkpoint)?clamp(a.checkpoint,0,marks.length):0;freeDrive=!!a.freeDrive;if(Array.isArray(a.safe)&&a.safe.length===3&&a.safe.every(Number.isFinite)&&(Math.abs(a.safe[0])<HALF&&Math.abs(a.safe[2])<HALF||!!EXT&&EXT.contains(a.safe[0],a.safe[2]))){lastSafe.fromArray(a.safe);lastSafeYaw=Number.isFinite(a.safeYaw)?a.safeYaw:0;}dayHour=Number.isFinite(a.dayHour)?clamp(a.dayHour,0,24):14;beamMode=[0,1,2].includes(a.beamMode)?a.beamMode:0;lightControl.textContent=['Headlights off','Low beam','High beam'][beamMode];$('autoDay').checked=!!a.autoDay;updateMarker();if(['clear','fog','rain','night'].includes(a.weather)){weather.value=a.weather;weather.onchange()}target=Number.isInteger(a.target)&&dests[a.target]?a.target:null;updateNav()}catch{}};window.addEventListener('pagehide',saveExpedition);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveExpedition()});function expeditionTick(dt){expeditionClock+=dt;if(expeditionClock>5){expeditionClock=0;saveExpedition()}}
 const soundBox=document.createElement('label');soundBox.innerHTML='<input type="checkbox" id="soundOn" checked> Engine &amp; terrain sound';$('settings').appendChild(soundBox);
 const musicBox=document.createElement('label');musicBox.innerHTML='<input type="checkbox" id="musicOn" checked> Garage music';$('settings').appendChild(musicBox);
 const privacyBtn=document.createElement('button');privacyBtn.textContent='Privacy Policy';privacyBtn.onclick=()=>{privacyModal.style.display='grid';};$('settings').appendChild(privacyBtn);
@@ -9799,7 +9801,10 @@ function installHomeMenu(){
  const card=(key,icon,title,desc,run,primary,wide)=>{const b=document.createElement('button');b.type='button';b.className='hh-card'+(primary?' primary':'')+(wide?' wide':'');b.dataset.mode=key;b.innerHTML='<span class="hh-ic">'+ic[icon]+'</span><span class="hh-txt"><div class="hh-title">'+title+'</div><div class="hh-desc">'+desc+'</div></span><span class="hh-go">›</span>';b.onclick=run;home.appendChild(b);return b};
  const resumeBtn=[...garage.querySelectorAll('button')].find(b=>/Resume saved expedition/i.test(b.textContent));if(resumeBtn)resumeBtn.classList.add('ht-home-hidden');
  const cont=card('continue','play','CONTINUE','Back to your last drive: same place, vehicle and goal.',()=>press(resumeBtn),false,true);
- card('world','map','OPEN WORLD','Valley + Cliffside as one big map. Drive anywhere or follow the checkpoints.',()=>press('garageStart'),true,true);
+ const explore=(time)=>{startDrive(true);freeDrive=true;target=null;weather.value=time;weather.onchange();beamMode=time==='night'?1:0;lightControl.textContent=['Headlights off','Low beam','High beam'][beamMode];$('free').textContent='Checkpoints';updateMarker();updateNav();};
+ const worldCard=card('world','map','EXPEDITION WORLD','Connected forest, flood trails, cliff roads and alpine ice. Free roam together.',()=>explore('clear'),true,true);
+ const worldModes=document.createElement('div');worldModes.className='hh-sub';worldCard.querySelector('.hh-txt').appendChild(worldModes);
+ for(const [label,mode] of [['DAY','clear'],['NIGHT','night'],['RAIN','rain']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=e=>{e.stopPropagation();explore(mode)};worldModes.appendChild(b);}
  const mis=card('missions','flag','MISSIONS','Short challenges: mud, rivers, rocks, night rescue.',()=>{if(!press('missionsOpen')&&typeof openMissions==='function')openMissions()});
  const online=card('online','ppl','ONLINE','Drive together with friends in a room.',()=>press(garage.querySelector('.mpOpenBtn')||document.querySelector('.mpOpenBtn')));
  const maps=card('maps','mtn','BIG MAPS','Load one map on its own — faster on phones.',()=>{},false,true);maps.querySelector('.hh-go').remove();
@@ -10284,7 +10289,7 @@ const MP={url:String(window.__HT_MP_URL||'').replace(/\/+$/,''),ws:null,room:'',
 try{MP.name=localStorage.getItem('ht-mp-name')||''}catch(e){}
 if(!MP.name)MP.name='Driver '+Math.floor(100+Math.random()*900);
 MP.group.name='Online players';
-const mpMapName=m=>m==='valley'?'Valley':m==='mission06'?'Highland Forest':m.replace(/^mission0?/,'Mission ');
+const mpMapName=m=>m==='valley'?'Expedition World':m==='mission06'?'Highland Forest':m.replace(/^mission0?/,'Mission ');
 /* MP_SYNC_HELPERS_START */
 function mpVehicleIndex(message,names){if(typeof message.vn==='string')return names.indexOf(message.vn);return Number.isInteger(message.v)&&message.v>=0&&message.v<names.length?message.v:-1}
 function mpValidDrive(m){return ['x','y','z','yw','p','r','sp','st'].every(k=>typeof m[k]==='number'&&Number.isFinite(m[k]))&&Math.abs(m.x)<=100000&&Math.abs(m.z)<=100000&&Math.abs(m.y)<=100000&&Math.abs(m.sp)<=150&&Math.abs(m.st)<=Math.PI&&Math.abs(m.p)<=Math.PI&&Math.abs(m.r)<=Math.PI}
