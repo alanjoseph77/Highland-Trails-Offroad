@@ -832,13 +832,13 @@ function createOriginalJeep(engine){
           metalness: 0.22
         });
 
-        refs.headlightMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf8fbff, emissiveIntensity: 1.4, roughness: 0.12 });
-        refs.drlMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xeef6ff, emissiveIntensity: 1.1, roughness: 0.15 });
-        refs.fogMat = new THREE.MeshStandardMaterial({ color: 0xfffef5, emissive: 0xfff8e1, emissiveIntensity: 1.0, roughness: 0.18 });
-        refs.amberMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xff8c0a, emissiveIntensity: 0.85, roughness: 0.22 });
-        refs.taillightMat = new THREE.MeshStandardMaterial({ color: 0x6b0202, emissive: 0xd90005, emissiveIntensity: 0.75, roughness: 0.16 });
-        refs.brakeLightMat = new THREE.MeshStandardMaterial({ color: 0x7a0000, emissive: 0xe60006, emissiveIntensity: 0.20, roughness: 0.12 });
-        refs.reverseLightMat = new THREE.MeshStandardMaterial({ color: 0xeaf2f8, emissive: 0xf8fcff, emissiveIntensity: 0.08, roughness: 0.14 });
+        refs.headlightMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf8fbff, emissiveIntensity: 0, roughness: 0.12 });
+        refs.drlMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xeef6ff, emissiveIntensity: 0, roughness: 0.15 });
+        refs.fogMat = new THREE.MeshStandardMaterial({ color: 0xfffef5, emissive: 0xfff8e1, emissiveIntensity: 0, roughness: 0.18 });
+        refs.amberMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xff8c0a, emissiveIntensity: 0, roughness: 0.22 });
+        refs.taillightMat = new THREE.MeshStandardMaterial({ color: 0x6b0202, emissive: 0xd90005, emissiveIntensity: 0, roughness: 0.16 });
+        refs.brakeLightMat = new THREE.MeshStandardMaterial({ color: 0x7a0000, emissive: 0xe60006, emissiveIntensity: 0, roughness: 0.12 });
+        refs.reverseLightMat = new THREE.MeshStandardMaterial({ color: 0xeaf2f8, emissive: 0xf8fcff, emissiveIntensity: 0, roughness: 0.14 });
 
         refs.rubiconTexBlue = createTextTexture('RUBICON', { width: 512, height: 96, color: '#111827', strokeColor: '#dc2626', strokeWidth: 7, font: '900 72px Inter, Arial, sans-serif' });
         refs.rubiconTexWhite = createTextTexture('RUBICON', { width: 512, height: 96, color: '#1f2937', strokeColor: '#dc2626', strokeWidth: 7, font: '900 72px Inter, Arial, sans-serif' });
@@ -9184,16 +9184,16 @@ let beamMode=0,dayHour=14;const lightControl=document.createElement('button');li
 const lampMountCache=new WeakMap();let lastNightLighting=false,dayColors=null;
 function frontLampMount(v){
  const root=v.root;if(lampMountCache.has(root))return lampMountCache.get(root);
- const fallback=v===jeep?[.485,.97,2.105]:v.mammoth?[.70,1.09,3.14]:[driveProfile.width*.76,1.04,driveProfile.halfLength+driveProfile.width*.84];
+ const fallback=v===jeep?[.485,.97,2.105]:v.mammoth?[.70,1.09,3.14]:vehicleIndex===1?[.755,1.168,2.76]:[driveProfile.width*.76,1.04,driveProfile.halfLength+driveProfile.width*.84];
  const mat=v.lamps?.headlightLED||v.lamps?.headlightMat;
  let best=null;
- if(mat&&!v.mammoth){root.updateWorldMatrix(true,true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),m4=new THREE.Matrix4();root.traverse(o=>{
+ if(mat&&!v.mammoth&&vehicleIndex!==1){root.updateWorldMatrix(true,true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),m4=new THREE.Matrix4();root.traverse(o=>{
   if(!o.isMesh||o.material!==mat||!o.geometry)return;
   o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(m4.multiplyMatrices(inv,o.matrixWorld));
   if(b.max.z<1||b.max.y<.6||b.min.y>1.6)return;
   if(!best||b.max.z>best.max.z+.12)best=b;else if(Math.abs(b.max.z-best.max.z)<.12)best.union(b);
  });}
- const mount=best?[Math.max(.25,(Math.abs(best.min.x)+Math.abs(best.max.x))*.25), (best.min.y+best.max.y)*.5,best.max.z+.035]:fallback;
+ const mount=best?[Math.max(.25,(Math.abs(best.min.x)+Math.abs(best.max.x))*.5), (best.min.y+best.max.y)*.5,best.max.z+.035]:fallback;
  lampMountCache.set(root,mount);return mount;
 }
 function lightingTick(dt){
@@ -9212,20 +9212,16 @@ function lightingTick(dt){
  }
  rearGlow.intensity=0;rearGlow.visible=false;
  const revActive=!garageOpen&&(driveMode==='R'||(driveMode==='D'&&reverseNow)),brkActive=!garageOpen&&brakeNow;
- const head=beamsOn?(high?2.4:1.45):0,tail=brkActive?2.0:beamsOn?.42:0;
- if(jeep?.lamps){const L=jeep.lamps;
-  L.headlightMat.emissiveIntensity=head;L.drlMat.emissiveIntensity=beamsOn?.75:0;
-  L.fogMat.emissiveIntensity=0;L.amberMat.emissiveIntensity=0;
-  L.taillightMat.emissiveIntensity=tail;L.brakeLightMat.emissiveIntensity=brkActive?2.0:0;
-  L.reverseLightMat.emissiveIntensity=revActive?1.7:0;
- }
- if(activeGuest?.lamps){const T=activeGuest.lamps;
-  if(T.headlightLED)T.headlightLED.emissiveIntensity=head;
-  if(T.taillightLED)T.taillightLED.emissiveIntensity=tail;
-  if(T.brakeLightLED&&T.brakeLightLED!==T.taillightLED)T.brakeLightLED.emissiveIntensity=brkActive?2:0;
-  if(T.reverseLightLED)T.reverseLightLED.emissiveIntensity=revActive?1.7:0;
-  if(T.amberLED)T.amberLED.emissiveIntensity=0;
- }
+  setVehicleLampState(v,beamMode,brkActive,revActive);
+}
+function setVehicleLampState(v,mode,brake,reverse){
+ const L=v?.lamps;if(!L)return;
+ const head=mode===2?2.4:mode===1?1.45:0,tail=brake?2:mode>0?.42:0;
+ const H=L.headlightLED||L.headlightMat,T=L.taillightLED||L.taillightMat,B=L.brakeLightLED||L.brakeLightMat,Rv=L.reverseLightLED||L.reverseLightMat,A=L.amberLED||L.amberMat;
+ if(H)H.emissiveIntensity=head;if(T)T.emissiveIntensity=tail;
+ if(B&&B!==T)B.emissiveIntensity=brake?2:0;if(Rv&&Rv!==H)Rv.emissiveIntensity=reverse?1.7:0;
+ if(L.drlMat)L.drlMat.emissiveIntensity=mode>0?.75:0;if(L.fogMat)L.fogMat.emissiveIntensity=0;if(A)A.emissiveIntensity=0;
+
 }
 
 const cockpitRead=document.createElement('div');cockpitRead.style.cssText='position:fixed;bottom:24%;left:42%;color:white;background:#111b;padding:6px;border-radius:6px;pointer-events:none;z-index:5';document.body.appendChild(cockpitRead);const wiperMeshes=[];originalModel.traverse(o=>{if(o.userData.htWiper)wiperMeshes.push(o)});function cockpitTick(){if(activeGuest&&!activeGuest._glass){activeGuest._glass=[];activeGuest.root.traverse(o=>{const m=o.material;if(m&&!Array.isArray(m)&&m.transparent&&(m.opacity===.52||m.opacity===.66)&&!activeGuest._glass.includes(m)){m.userData.baseOpacity=m.opacity;activeGuest._glass.push(m)}})}if(activeGuest)for(const m of activeGuest._glass)m.opacity=mode===2?m.userData.baseOpacity*.35:m.userData.baseOpacity;cockpitRead.hidden=true;for(const w of wiperMeshes)w.rotation.z=.14+(weather.value==='rain'?(.5-.5*Math.cos(elapsed*4))*1.1:0);}
@@ -9528,7 +9524,7 @@ window.HighlandTrails={__ext:()=>EXT,__sim:(n,k)=>{if(k!=null){keys.clear();for(
    then shadows switch off; with headroom above 57 fps it steps back up. */
 function dynResTick(now){if(paused||garageOpen||document.hidden){dynT0=0;return}if(!dynT0){dynT0=now;dynN=0;return}dynN++;const span=now-dynT0;if(span<2000)return;const fps=dynN*1000/span;dynT0=now;dynN=0;let s=dynScale;if(fps<38){if(s>.79)s=Math.max(.78,s-.1);else if(renderer.shadowMap.enabled&&!dynSlow){dynSlow=1;renderer.shadowMap.enabled=false}}else if(fps>50&&s<1)s=Math.min(1,s+.06);if(s!==dynScale){dynScale=s;renderer.setPixelRatio(qualityPR*dynScale)}}
 let lastRiverFx=-Infinity;
-function frame(now){requestAnimationFrame(frame);if(document.hidden){last=now;acc=0;return}dynResTick(now);let dt=clamp((now-last)/1000,0,.05);last=now;if(garageOpen){acc=0;cockpitRead.hidden=true;audioTick();for(const [l] of htBeams){l.intensity=0;l.visible=false;}renderGarage(dt);return;}if(!paused){acc=Math.min(acc+dt,.08);while(acc>=1/60){if(!overturned){stepPhysics(1/60);careerTick();conditionTick(1/60);}else{prev.roll=roll;prev.pos.copy(pos);prev.yaw=yaw;prev.pitch=pitch;speed=0;releaseInputs();}rolloverTick(1/60);acc-=1/60}effects(dt,now/1000);if(EXT)EXT.update(pos,yaw,speed,dt,(p,y)=>{lastSafe.copy(p);lastSafeYaw=y});jeep.updateGate(dt);if(messageTime>0){messageTime-=dt;if(messageTime<=0)$('toast').textContent=''}}else {acc=0;prev.pos.copy(pos);prev.yaw=yaw;prev.pitch=pitch;prev.roll=roll;for(const w of contacts){w.prevTravel=w.travel;w.prevSteer=w.steer;w.prevSpin=w.spinAngle;}}cameraUpdate(dt,paused?1:clamp(acc*60,0,1));visualTick();lightingTick(paused?0:dt);cockpitTick();audioTick();if(!mobile||now-lastRiverFx>=100){lastRiverFx=now;riverTick();}trafficTick(paused?0:dt);towTick(paused?0:dt);waterFxTick(paused?0:dt);if(!paused){expeditionTick(dt);worldTick(dt);}ring.position.y=.10+Math.sin(now*.002)*.13;ui+=dt;if(ui>(mobile?.22:.16)){hud();if(target!==null){let d=dests[target];$('mission').textContent='Navigate to '+(d.short||d.name);$('status').textContent=Math.round(navDistance)+' m · '+visited.size+' discovered';}ui=0}driverTick(dt);mpTick(dt);renderer.render(scene,camera)}/* V76 Sreenath driver. Uses only assets/driver/sreenath_driver.glb (embedded at bundle time) and its own
+function frame(now){requestAnimationFrame(frame);if(document.hidden){last=now;acc=0;return}dynResTick(now);let dt=clamp((now-last)/1000,0,.05);last=now;if(garageOpen){acc=0;cockpitRead.hidden=true;audioTick();for(const [l] of htBeams){l.intensity=0;l.visible=false;}setVehicleLampState(activeGuest||jeep,0,false,false);renderGarage(dt);return;}if(!paused){acc=Math.min(acc+dt,.08);while(acc>=1/60){if(!overturned){stepPhysics(1/60);careerTick();conditionTick(1/60);}else{prev.roll=roll;prev.pos.copy(pos);prev.yaw=yaw;prev.pitch=pitch;speed=0;releaseInputs();}rolloverTick(1/60);acc-=1/60}effects(dt,now/1000);if(EXT)EXT.update(pos,yaw,speed,dt,(p,y)=>{lastSafe.copy(p);lastSafeYaw=y});jeep.updateGate(dt);if(messageTime>0){messageTime-=dt;if(messageTime<=0)$('toast').textContent=''}}else {acc=0;prev.pos.copy(pos);prev.yaw=yaw;prev.pitch=pitch;prev.roll=roll;for(const w of contacts){w.prevTravel=w.travel;w.prevSteer=w.steer;w.prevSpin=w.spinAngle;}}cameraUpdate(dt,paused?1:clamp(acc*60,0,1));visualTick();lightingTick(paused?0:dt);cockpitTick();audioTick();if(!mobile||now-lastRiverFx>=100){lastRiverFx=now;riverTick();}trafficTick(paused?0:dt);towTick(paused?0:dt);waterFxTick(paused?0:dt);if(!paused){expeditionTick(dt);worldTick(dt);}ring.position.y=.10+Math.sin(now*.002)*.13;ui+=dt;if(ui>(mobile?.22:.16)){hud();if(target!==null){let d=dests[target];$('mission').textContent='Navigate to '+(d.short||d.name);$('status').textContent=Math.round(navDistance)+' m · '+visited.size+' discovered';}ui=0}driverTick(dt);mpTick(dt);renderer.render(scene,camera)}/* V76 Sreenath driver. Uses only assets/driver/sreenath_driver.glb (embedded at bundle time) and its own
    "Drive" pose. Seated from each vehicle's real steering wheel; both hands follow the wheel (CCD IK);
    torso leans with cornering/braking, head looks into turns. Hidden in the garage and in Driver camera. */
 const driverRig={state:0,root:null,mixer:null,b:{},fit:new Map(),wheel:null,vi:-1,lean:0,pitch:0,look:0,
@@ -10344,7 +10340,7 @@ function mpOnMessage(e){let m;try{m=JSON.parse(e.data)}catch(_){return}
  if(m.t==='welcome'){MP.id=m.id;MP.slot=Array.isArray(m.peers)?m.peers.length:0;MP.pendingSpawn=!!MP.room;mpSetStatus(m.peers&&m.peers.length?'In room '+MP.room:'In room '+MP.room+' · waiting for your friend');}
  else if(m.t==='join'){toast('A friend joined room '+MP.room);mpSetStatus('In room '+MP.room)}
  else if(m.t==='leave'){const p=MP.peers.get(m.id);toast((p?p.name:'Your friend')+' left the room');mpDrop(m.id);mpUi()}
- else if(typeof m.from==='string'&&m.from&&m.from!==MP.id&&(m.t==='s'||m.t==='g')){if(m.t==='s'&&!mpValidDrive(m))return;const p=mpPeer(m.from),fresh=!p.last,map=String(m.m||'').slice(0,40),index=mpVehicleIndex(m,vehicleNames),garage=m.t==='g';if(mpResetHistory(p,map,index,garage)){p.states=[];p.cur=null;}p.name=String(m.n||'Friend').slice(0,16);p.map=map;p.want=index;p.color=Number.isInteger(m.c)&&m.c>=0&&m.c<=0xffffff?m.c:null;p.rack=m.k===true;p.mammothParts=typeof HTMammoth!=='undefined'?HTMammoth.mammothOptions(m.mx&&typeof m.mx==='object'?m.mx:{rack:p.rack}):null;p.last=performance.now();p.garage=garage;
+ else if(typeof m.from==='string'&&m.from&&m.from!==MP.id&&(m.t==='s'||m.t==='g')){if(m.t==='s'&&!mpValidDrive(m))return;const p=mpPeer(m.from),fresh=!p.last,map=String(m.m||'').slice(0,40),index=mpVehicleIndex(m,vehicleNames),garage=m.t==='g';if(mpResetHistory(p,map,index,garage)){p.states=[];p.cur=null;}p.name=String(m.n||'Friend').slice(0,16);p.map=map;p.want=index;p.color=Number.isInteger(m.c)&&m.c>=0&&m.c<=0xffffff?m.c:null;p.rack=m.k===true;p.mammothParts=typeof HTMammoth!=='undefined'?HTMammoth.mammothOptions(m.mx&&typeof m.mx==='object'?m.mx:{rack:p.rack}):null;p.last=performance.now();p.garage=garage;p.lm=Number.isInteger(m.lm)&&m.lm>=0&&m.lm<=2?m.lm:0;p.lb=m.lb===true;p.lr=m.lr===true;
   if(m.t==='s'){p.states.push({t:p.last,x:+m.x,y:+m.y,z:+m.z,yw:+m.yw,p:+m.p,r:+m.r,sp:+m.sp,st:+m.st});if(p.states.length>8)p.states.shift();if(MP.pendingSpawn&&!garageOpen&&p.map===MP.map&&Math.abs(speed)<.8){MP.pendingSpawn=false;if(Math.hypot(pos.x-m.x,pos.z-m.z)<4.4){const sp=mpPickSpawn(pos.x,pos.z,yaw);reset(V(sp.x,0,sp.z),yaw);}}}
   if(fresh||p.states.length<=1)mpUi()}}
 function mpConnect(room){
@@ -10363,7 +10359,7 @@ function mpSend(){const ws=MP.ws;if(!ws||ws.readyState!==1)return;
  const base={n:MP.name,m:MP.map,v:vehicleIndex,vn:vehicleNames[vehicleIndex],c:Number.isFinite(fitted?.paint)?fitted.paint:null,k:activeGuest?.mammoth?HTMammoth.mammothOptions(fitted).mxRack===3:!!fitted?.rack,...(activeGuest?.mammoth?{mx:HTMammoth.mammothOptions(fitted)}:{})};
  if(garageOpen){ws.send(JSON.stringify({t:'g',...base}));return}
  const fw=(contacts||[]).find(w=>w.front);const r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000;
- ws.send(JSON.stringify({t:'s',...base,x:r2(pos.x),y:r2(pos.y),z:r2(pos.z),yw:r3(yaw),p:r3(pitch),r:r3(roll),sp:r2(speed),st:r3(fw?fw.steer:steer*.5)}))}
+ ws.send(JSON.stringify({t:'s',...base,x:r2(pos.x),y:r2(pos.y),z:r2(pos.z),yw:r3(yaw),p:r3(pitch),r:r3(roll),sp:r2(speed),st:r3(fw?fw.steer:steer*.5),lm:beamMode,lb:!!brakeNow,lr:driveMode==='R'||(driveMode==='D'&&reverseNow)}))}
 const mpAngle=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t;
 // Updates go out on their own timer (12 per second while driving, 1 per second in the garage), independent of frame rate.
 setInterval(()=>{if(!MP.ws)return;MP.sendClock+=1;if(!garageOpen||MP.sendClock%12===0){try{mpSend()}catch(e){}}},83);
@@ -10382,7 +10378,7 @@ function mpTick(dt){
   let x=lerp(a.x,b.x,t),y=lerp(a.y,b.y,t),z=lerp(a.z,b.z,t),yw=mpAngle(a.yw,b.yw,t);
   if(rt>b.t){const e=Math.min(.25,(rt-b.t)/1000);x+=Math.sin(b.yw)*b.sp*e;z+=Math.cos(b.yw)*b.sp*e}
   const pp=lerp(a.p,b.p,t),rr=lerp(a.r,b.r,t),sp=lerp(a.sp,b.sp,t),st=lerp(a.st,b.st,t);
-  M.carR.visible=true;M.carR.position.set(x,y,z);M.carR.rotation.y=yw;M.bodyR.rotation.set(pp,0,rr);
+  setVehicleLampState(M.v,p.lm||0,!!p.lb,!!p.lr);M.carR.visible=true;M.carR.position.set(x,y,z);M.carR.rotation.y=yw;M.bodyR.rotation.set(pp,0,rr);
   M.spin+=sp*dt/M.r;for(const w of M.wh){w.w.quaternion.copy(w.q);if(w.front)w.w.rotateY(st);w.w.rotateX(M.spin)}
   if(M.v.steeringWheel)M.v.steeringWheel.rotation.z=-st*1.8;
   const col=p.color??M.stock;for(const m of M.paints)if(m.color.getHex()!==col)m.color.setHex(col);
