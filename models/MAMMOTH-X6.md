@@ -44,3 +44,6 @@ A versioned shared snapshot preserves the selected vehicle, committed modificati
 ## Pending
 
 Full WebGL driving, physical fit, all mission exit/return flows on real Android devices and browsers, online multiplayer with the new vehicle, independent differential controls, mobile FPS and collision verification remain untested. The mass, power and torque are proposed design targets, not measured performance. No APK was built. The standalone V1 preview is retained unchanged.
+
+## Independent workshop catalogue
+Mammoth has three rack variants, a separate cargo pack, light bar, raised intake, bed spare, two rock-slider styles, six flare extensions and underbody skids. The factory rails remain when no replacement is fitted. The legacy combined rack save migrates to the previous full expedition configuration. The workshop stores each part separately and shares the normalized equipment settings with peers. Accessory mass and intake/protection modifiers affect the existing approximate physics; the LED is visual only. This change does not add a new suspension model or certify real-world vehicle performance. Browser and Android fitting checks remain necessary.

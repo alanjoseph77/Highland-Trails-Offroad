@@ -6,7 +6,7 @@ let html = fs.readFileSync('src/game.html', 'utf8');
 const mammothMarker='/*@mammoth-x6*/';
 if(html.split(mammothMarker).length!==2)throw Error('Expected Mammoth module marker');
 const mammothCode=fs.readFileSync('models/mammoth-x6.mjs','utf8').replace(/^export /gm,'');
-html=html.replace(mammothMarker,()=> 'const HTMammoth=(()=>{\n'+mammothCode+'\nreturn {createMammothX6,mammothSpec};\n})();');
+html=html.replace(mammothMarker,()=> 'const HTMammoth=(()=>{\n'+mammothCode+'\nreturn {createMammothX6,mammothSpec,mammothOptions,mammothPartsMass};\n})();');
 const vehicleMarker = 'const extraVehicleBuilders = [];';
 if (html.split(vehicleMarker).length !== 2) throw Error('Expected exactly one vehicle builder marker');
 html = html.replace(vehicleMarker, () => 'const extraVehicleBuilders = ' + require('./bundle-vehicles.cjs')() + ';');
