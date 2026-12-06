@@ -11,7 +11,7 @@ test('all seven model profiles drive geometry, steering, power cap and tyre load
  const THREE=await import('three');
  const gradient={addColorStop(){}};
  const document={createElement(tag){assert.equal(tag,'canvas');return {width:0,height:0,getContext(){return new Proxy({}, {get(o,k){if(k in o)return o[k];if(k==='createLinearGradient'||k==='createRadialGradient')return ()=>gradient;if(k==='getImageData'||k==='createImageData')return (a,b,c,d)=>({data:new Uint8ClampedArray(4*(c||a)*(d||b))});return ()=>{};}});}};}};
- const defs=new Function('THREE','document','return ('+read('models/vehicles.js')+')')(THREE,document);
+ const defs=new Function('THREE','document','renderer','return ('+read('models/vehicles.js')+')')(THREE,document,{capabilities:{getMaxAnisotropy:()=>1}});
  const mammoth=await import('../models/mammoth-x6.mjs');
  // Use explicit stock Jeep/TRX geometry fixtures; four guest SUVs and Mammoth use real model factories.
  const jeepWheels=[-1,1].flatMap(side=>[-1.505,1.505].map(z=>({x:side*.83,z,front:z>0,contact:true,load:1})));
