@@ -9162,7 +9162,7 @@ function rolloverTick(dt){
  if(tipTime>.85){overturned=true;tipSide=-Math.sign(p.x-xCenter)||1;velocity.set(0,0,0);speed=throttle=turnRate=0;releaseInputs();recoverOverlay.hidden=false;toast('Vehicle overturned — tap Recover');}
 }
 
-const resetBase=reset;reset=function(...a){overturned=false;tipTime=0;shiftWait=0;shiftCut=0;recoverOverlay.hidden=true;releaseInputs();return resetBase(...a)};
+const resetBase=reset;reset=function(...a){overturned=false;tipTime=0;tipSide=1;shiftWait=0;shiftCut=0;brakeApply=0;mudBogWarn=0;brakeNow=false;reverseNow=false;getHillState().mode=null;recoverOverlay.hidden=true;releaseInputs();return resetBase(...a)};
 const beamGroup=new THREE.Group();body.add(beamGroup);
 // Soft feathered 2D headlight fan planes (zero hollow 3D cone rings) + crimson brake halo bloom sprites.
 const beamTex=(()=>{const c=document.createElement('canvas');c.width=128;c.height=256;const g=c.getContext('2d');g.clearRect(0,0,128,256);const grd=g.createRadialGradient(64,244,4,64,132,124);grd.addColorStop(0,'rgba(255,248,232,.52)');grd.addColorStop(.32,'rgba(248,252,255,.18)');grd.addColorStop(.72,'rgba(240,248,255,.04)');grd.addColorStop(1,'rgba(240,248,255,0)');g.fillStyle=grd;g.fillRect(0,0,128,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;})();
