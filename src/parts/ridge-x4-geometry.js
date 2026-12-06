@@ -37,7 +37,8 @@ export function createRidgeX4Bullbar(T,{mount=true}={}){
  k.plate('Inner reinforcement',[[-.57,.12],[.57,.12],[.53,-.12],[-.53,-.12]],.105,.022,'dark',[holes[0]],.002);
  for(const s of S){
  const wing=k.plate('Swept wing',[[0,.135],[.24,.12],[.275,.075],[.26,-.015],[.09,-.135],[-.12,-.18],[-.01,-.025]],0,.035,'steel',[k.rect(.137,.042,.15,.043,.009)],.002);wing.position.set(s*.60,0,.245);wing.rotation.y=s*Math.atan(.62);wing.scale.x=s*Math.hypot(1,.62);
- k.box('Wing top return',[s*.73,.12,.13],.27,.016,.22);k.box('Frame bracket',[s*.39,-.03,-.07],.13,.19,.09,'dark');
+ {const th=Math.atan(.62),r=k.box('Wing top return',[s*.685,.12,.075],.33,.016,.2);r.rotation.y=s*th}  // follows the swept wing so no blade sticks out past it
+ k.box('Frame bracket',[s*.39,-.03,-.07],.13,.19,.09,'dark');
  k.tube('Side protection',[[s*.48,.155,.185],[s*.56,.255,.18],[s*.79,.255,.105],[s*.83,.22,.08],[s*.83,.145,.07]],.026,'tube',16);
  k.box('Hoop foot',[s*.465,.146,.17],.13,.018,.115);
  recovery(k,s*.48,-.014,.345);for(const [x,y] of [[.36,.086],[.57,.086],[.36,-.139],[.20,.083],[.59,-.045]])k.bolt(s*x,y,.282);

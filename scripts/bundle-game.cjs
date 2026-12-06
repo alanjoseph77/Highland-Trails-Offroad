@@ -12,6 +12,9 @@ if (html.split(garageMarker).length !== 2) throw Error('Expected exactly one gar
 const partsMarker = '/*@jeep-parts*/';
 if (html.split(partsMarker).length !== 2) throw Error('Expected exactly one jeep parts marker');
 html = html.replace(partsMarker, () => require('./bundle-parts.cjs')());
+const kitsMarker = '/*@vehicle-kits*/';
+if (html.split(kitsMarker).length !== 2) throw Error('Expected exactly one vehicle kits marker');
+html = html.replace(kitsMarker, () => require('./bundle-kits.cjs')());
 html = html.replace(garageMarker, () => fs.readFileSync(path.join(__dirname, '..', 'src', 'garage', 'garage-scene.js'), 'utf8').replace('export function buildGarageScene', 'function buildGarageScene'));
 const extensionMarker = 'const worldExtensions = [];';
 if (html.split(extensionMarker).length !== 2) throw Error('Expected exactly one world extension marker');

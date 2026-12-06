@@ -58,8 +58,7 @@ export function carrier(T,c){const ram=c===configurations.ram,a=kit(T,'Carrier f
   k.rod('Moving sleeve',[0,.06,0],[0,.25,0],.043,'steel');for(const [p,q,w] of [[[0,.07,0],[1.18,.07,0],.071],[[.07,.09,0],[.48,.46,0],.058],[[.48,.46,0],[1.12,.46,0],.06],[[1.12,.07,0],[1.12,.46,0],.06],[[.60,.07,0],[.60,.48,0],.08]])k.beam('Reinforced frame',p,q,w);
   k.box('Wheel plate',[.69,.38,-.09],.18,.18,.08,'gun');k.box('Locking latch',[1.18,.12,.03],.09,.10,.07,'gun');
   // Compact ladder sits on the moving frame beside the wheel.
-  for(const x of [.10,.30])k.tube('Rear ladder rail',[[x,.08,-.06],[x,.38,-.09],[x,.72,-.04],[x,1.04,.01]],.018,'silver');
-  for(const y of [.18,.37,.56,.75,.94])k.rod('Ladder rung',[.10,y,-.065],[.30,y,-.065],.015,'silver');
+  // (ladder removed: the Pajero keeps its own roof ladder, and a second ladder on the swing frame stood off the door)
   batch(T,a.g);batch(T,k.g);const w=wheel(T,c,'at','forged');w.rotation.y=Math.PI/2;w.position.set(.69,.38,-.23);k.g.add(w);g.position.set(-.60,.87,c.tail-.14);g.add(a.g,k.g);g.userData.setAngle=d=>{k.g.rotation.y=Math.max(0,Math.min(100,d))*Math.PI/180}
  }return g
 }
