@@ -2903,41 +2903,30 @@ for(const w of contacts){
  p03Capacity+=w.p03GripLimit;
 }
 let p03LongUsed=0,p03BrakeUsed=0;
-if(!brake&&!winching&&!restingOnSlope&&((gas&&drive>0)||(rev&&drive<0))){
- let frontSum=0,rearSum=0,frontMin=Infinity,rearMin=Infinity,frontCount=0,rearCount=0;const axleLoads=new Map();
+// P05: same axle allocator in both directions for every drivetrain.
+if(!brake&&!winching&&Math.abs(drive)>1e-6){
+ const axleLoads=new Map();
  for(const w of contacts){
   let available=0;
   if(w.contact){
-   const normalLoad=w.tyreDynamicLoad;
-   const tyreMu=clamp((grip[w.stepSurface]||.55)*tractionMultiplier,.10,1.35);
    const gripLimit=w.p03GripLimit;
    const wheelSteer=w.front?(w.steer??0):0;
-   const forwardSpeed=v-turnRate*w.x;
-   const sideSpeed=lat+turnRate*w.z;
+   const forwardSpeed=v-turnRate*w.x,sideSpeed=lat+turnRate*w.z;
    const rollingSpeed=forwardSpeed*Math.cos(wheelSteer)+sideSpeed*Math.sin(wheelSteer);
    const lateralSpeed=sideSpeed*Math.cos(wheelSteer)-forwardSpeed*Math.sin(wheelSteer);
    const slipAngle=Math.atan2(lateralSpeed,Math.max(Math.abs(rollingSpeed),1));
    const lateralDemand=gripLimit*Math.tanh(slipAngle*4);
    available=Math.sqrt(Math.max(0,gripLimit*gripLimit-lateralDemand*lateralDemand));
   }
-  // Separate front and rear axle capacities
-  if(contacts.length>4){const role=axleRole(w);let a=axleLoads.get(role);if(!a)axleLoads.set(role,a=[]);a.push(available);}
-  if(w.front){frontSum+=available;frontMin=Math.min(frontMin,available);frontCount++;}
-  else{rearSum+=available;rearMin=Math.min(rearMin,available);rearCount++;}
+  const role=axleRole(w);let group=axleLoads.get(role);
+  if(!group)axleLoads.set(role,group=[]);
+  group.push(available);
  }
- // V74: in 4H/4L the transfer case is locked, so torque goes to whichever axle can use it (no fixed 50:50 cap
- // that halves drive whenever one axle goes light on a climb).
- // Open differentials: the weakest wheel limits its axle, but brake-based traction control (fitted to both the
- // Rubicon and the TRX) brakes the slipping/lifted wheel so most of the remaining axle grip still drives.
- const tcShare=.7;
- const openFront=frontCount?frontCount*frontMin+tcShare*Math.max(0,frontSum-frontCount*frontMin):0;
- const openRear=rearCount?rearCount*rearMin+tcShare*Math.max(0,rearSum-rearCount*rearMin):0;
- // Locked differentials: use combined axle grip
- const lockedFront=frontSum;
- const lockedRear=rearSum;
- // Fade locking assistance at racing speeds
+ // Brake-based traction assistance is deliberately partial; a locked axle can use both tyre capacities.
+ const tcShare=.35;
  const lockBlend=1-smooth(5,10,Math.abs(v));
- const axleCapacity=contacts.length>4?[...axleLoads.entries()].reduce((sum,[role,a])=>sum+mammothAxleCapacity(a,axleLocked(role),tcShare,lockBlend),0):lerp(openFront,lockedFront,setup.front&&vehicleIndex===0?lockBlend:0)+lerp(openRear,lockedRear,setup.rear?lockBlend:0);
+ let axleCapacity=0;
+ for(const [role,available] of axleLoads)axleCapacity+=mammothAxleCapacity(available,axleLocked(role),tcShare,lockBlend);
  drive=signedTractionLimit(drive,axleCapacity);
 }
 drive=signedTractionLimit(drive,p03Capacity);
@@ -3068,15 +3057,13 @@ w.tyreRollingSpeed=rollingSpeed;
 w.tyreSideSpeed=wheelVelocity.x*Math.cos(heading)-wheelVelocity.z*Math.sin(heading);
 w.tyreSurface=sf;
 }
-// V70-B: Axle wheel-speed coupling
-const diffWheelBlend=(isSixDrive()?(driveMode==='D'||driveMode==='R'):(driveMode==='D'&&!rev))&&!brake&&!winching?1-smooth(5,10,Math.abs(speed)):0;
+// P05: identical lock coupling in forward, reverse and coasting; no cross-axle coupling.
+const diffWheelBlend=(driveMode==='D'||driveMode==='R')&&!brake&&!winching?1-smooth(5,10,Math.abs(speed)):0;
 if(diffWheelBlend>0){
  if(isSixDrive()){for(const a of mammothAxleGroups(contacts))mammothCouplePair(a.wheels,axleLocked(a.role),diffWheelBlend);}
- else for(const frontAxle of [true,false]){
-  const locked=frontAxle?setup.front&&vehicleIndex===0:setup.rear;
-  if(!locked)continue;
-  const list=contacts.filter(w=>w.front===frontAxle),pairs=contacts.length>4?[...new Set(list.map(w=>Math.round(w.z*10)))].map(z=>list.filter(w=>Math.round(w.z*10)===z)):[list];
-  for(const pair of pairs){if(pair.length!==2)continue;const meanOmega=(pair[0].omega+pair[1].omega)*.5;for(const w of pair)w.omega=lerp(w.omega,meanOmega,diffWheelBlend);}
+ else for(const role of ['front','rear']){
+  const pair=contacts.filter(w=>axleRole(w)===role);
+  mammothCouplePair(pair,axleLocked(role),diffWheelBlend);
  }
 }
 // Calculate tyre telemetry after differential coupling
