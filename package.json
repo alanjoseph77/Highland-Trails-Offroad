@@ -10,7 +10,8 @@
     "build:site": "node scripts/build-site.cjs",
     "prestart": "npm run prepare:game",
     "preandroid": "npm run prepare:game",
-    "eas-build-post-install": "npm run prepare:game"
+    "eas-build-post-install": "npm run prepare:game",
+    "test": "node --test tests/*.test.cjs tests/*.test.mjs"
   },
   "dependencies": {
     "expo": "~54.0.0",

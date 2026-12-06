@@ -6,7 +6,7 @@ export function mammothOptions(c={}){
  const legacy=!!c.rack;
  return {mxRack:c.mxRack===undefined?(legacy?3:0):level(c.mxRack,3),mxCargo:c.mxCargo===undefined?(legacy?1:0):level(c.mxCargo,1),mxLight:c.mxLight===undefined?(legacy||c.light?1:0):level(c.mxLight,1),mxSnorkel:c.mxSnorkel===undefined?(legacy||c.snorkel?1:0):level(c.mxSnorkel,1),mxSpare:c.mxSpare===undefined?(legacy||c.spare?1:0):level(c.mxSpare,1),mxSlider:level(c.mxSlider,2),mxFlare:level(c.mxFlare,1),mxSkid:level(c.mxSkid,1)};
 }
-export function mammothPartsMass(c){const v=mammothOptions(c);return [0,24,42,85][v.mxRack]+v.mxCargo*48+v.mxLight*6+v.mxSnorkel*6+v.mxSpare*38+[0,22,34][v.mxSlider]+v.mxFlare*8+v.mxSkid*24}
+export function mammothPartsMass(c){const v=mammothOptions(c);return [0,24,42,85][v.mxRack]+(v.mxRack===3?v.mxCargo*48:0)+v.mxLight*6+v.mxSnorkel*6+v.mxSpare*38+[0,22,34][v.mxSlider]+v.mxFlare*8+v.mxSkid*24}
 export function mammothVisibility(key,o,doorsOpen,cutaway){
  if(key==='doorClosed')return !doorsOpen&&!cutaway;
  if(key==='doorOpen')return doorsOpen&&!cutaway;

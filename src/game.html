@@ -2782,7 +2782,7 @@ function sixWheelLongitudinalWeights(wheels,accel,cgHeight,gravity){
 }
 function signedTractionLimit(drive,capacity){
  const cap=Math.max(0,capacity);
- return Math.max(-cap,Math.min(cap,drive));
+ return cap===0?0:Math.max(-cap,Math.min(cap,drive));
 }
 /* MAMMOTH_PHYSICS_HELPERS_END */
 function updateTyreLoads(mass,blend){
