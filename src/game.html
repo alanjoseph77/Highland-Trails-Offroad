@@ -2807,10 +2807,33 @@ function updateTyreLoads(mass,blend){
   w.tyreDynamicLoad=sumSusp>0&&sumDynamic>0?mass*gravity*lerp(w.tyreSuspWeight/sumSusp,w.tyreDynamicWeight/sumDynamic,blend):0;
  }
 }
+/* SIX_LOCK_HELPERS_START */
+function mammothAxleGroups(wheels){
+ const groups=new Map();
+ for(const w of wheels){const key=Math.round(w.z*10);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(w)}
+ return [...groups.entries()].sort((a,b)=>b[0]-a[0]).map(([key,wheels],i)=>({key,wheels,role:['front','middle','rear'][i]}));
+}
+function mammothAxleCapacity(available,locked,tcShare,blend){
+ if(!available.length)return 0;
+ const sum=available.reduce((s,x)=>s+x,0),open=available.length*Math.min(...available);
+ const assisted=open+tcShare*(sum-open);
+ return assisted+(sum-assisted)*(locked?blend:0);
+}
+function mammothCouplePair(pair,locked,blend){
+ if(!locked||pair.length!==2||blend<=0)return;
+ const avg=(pair[0].omega+pair[1].omega)*.5;
+ for(const w of pair)w.omega+=(avg-w.omega)*blend;
+}
+/* SIX_LOCK_HELPERS_END */
+function isSixDrive(){return contacts.length===6}
+function frontLockAvailable(){return vehicleIndex===0||isSixDrive()}
+function axleRole(w){return isSixDrive()?w.axleRole:(w.front?'front':'rear')}
+function axleLocked(role){return role==='middle'?isSixDrive()&&setup.middle:role==='front'?frontLockAvailable()&&setup.front:setup.rear}
+function anyAxleLocked(){return axleLocked('front')||axleLocked('middle')||axleLocked('rear')}
 function mudAssist(mud,depth){
- const activeMud=smooth(.12,.60,mud),lockedCount=(setup.rear?1:0)+(setup.front&&vehicleIndex===0?1:0);
+ const activeMud=smooth(.12,.60,mud),lockedCount=['front','middle','rear'].filter(axleLocked).length;
  const rangeBite=lerp(1,low?1.30:.76,activeMud);
- const lockBite=lerp(1,lockedCount===2?1.22:lockedCount===1?1.04:.72,activeMud*(1-smooth(6,11,Math.abs(speed))));
+ const lockBite=lerp(1,lockedCount>=2?1.22:lockedCount===1?1.04:.72,activeMud*(1-smooth(6,11,Math.abs(speed))));
  const mudMax=mud>.65?(low?lerp(4.4,5.4,clamp((28-setup.psi)/20,0,1)+lockedCount*.25):lerp(2.1,3.2,clamp((28-setup.psi)/28,0,.5)+lockedCount*.2)):(low?5.4:lerp(5.2,7.6,clamp((28-setup.psi)/28,0,.4)));
  return {activeMud,lockedCount,rangeBite,lockBite,mudMax};
 }
@@ -2866,7 +2889,7 @@ if(!brake&&!winching&&!restingOnSlope&&((gas&&drive>0)||(sixWheelDrive&&rev&&dri
    available=Math.sqrt(Math.max(0,gripLimit*gripLimit-lateralDemand*lateralDemand));
   }
   // Separate front and rear axle capacities
-  if(contacts.length>4){const key=Math.round(w.z*10);let a=axleLoads.get(key);if(!a)axleLoads.set(key,a={front:w.front,sum:0,min:Infinity,n:0});a.sum+=available;a.min=Math.min(a.min,available);a.n++;}
+  if(contacts.length>4){const role=axleRole(w);let a=axleLoads.get(role);if(!a)axleLoads.set(role,a=[]);a.push(available);}
   if(w.front){frontSum+=available;frontMin=Math.min(frontMin,available);frontCount++;}
   else{rearSum+=available;rearMin=Math.min(rearMin,available);rearCount++;}
  }
@@ -2882,11 +2905,11 @@ if(!brake&&!winching&&!restingOnSlope&&((gas&&drive>0)||(sixWheelDrive&&rev&&dri
  const lockedRear=rearSum;
  // Fade locking assistance at racing speeds
  const lockBlend=1-smooth(5,10,Math.abs(v));
- const axleCapacity=contacts.length>4?[...axleLoads.values()].reduce((sum,a)=>sum+lerp(a.n*a.min+tcShare*Math.max(0,a.sum-a.n*a.min),a.sum,!a.front&&setup.rear?lockBlend:0),0):lerp(openFront,lockedFront,setup.front&&vehicleIndex===0?lockBlend:0)+lerp(openRear,lockedRear,setup.rear?lockBlend:0);
+ const axleCapacity=contacts.length>4?[...axleLoads.entries()].reduce((sum,[role,a])=>sum+mammothAxleCapacity(a,axleLocked(role),tcShare,lockBlend),0):lerp(openFront,lockedFront,setup.front&&vehicleIndex===0?lockBlend:0)+lerp(openRear,lockedRear,setup.rear?lockBlend:0);
  drive=sixWheelDrive?signedTractionLimit(drive,axleCapacity):Math.min(drive,axleCapacity);
 }
 let grade=-Math.tan(s.pitch),cross=Math.tan(s.roll),// V59: terrain slope only; body squat/lean is visual
-rolling=mass*gravity*(.018+mud*.032+terrainResistance()*.55),Fx=clamp(-lat*mass*4,-limit*.7,limit*.7)*(1-momentumBlend)-mass*gravity*clamp(cross,-.6,.6)*.65,Fz=drive-mass*gravity*clamp(grade,-.75,.75)-rolling*Math.tanh(v*3)-v*Math.abs(v)*(lerp(8,2.2,roadGrip)+depth*80)-v*Math.abs(v)*mass*.05*smooth(.06,.7,depth);if(!inQuarry&&mud>.18){const churn=v*Math.abs(v)*mass*(low?.045:.125)*mudInfo.activeMud*(1+.25*clamp((setup.psi-14)/26,0,1));Fz-=clamp(churn,-mass*5.5,mass*5.5);if((gas||rev)&&(setup.rear||setup.front)&&Math.abs(steer)>.12)Fx-=lat*mass*.38*Math.abs(steer);if(gas&&!low&&mud>.55&&Math.abs(v)<1.5){mudBogWarn+=dt;if(mudBogWarn>2.2){mudBogWarn=-6;toast('Deep mud! Switch to 4L & Diff Locks');}}else mudBogWarn=Math.max(0,mudBogWarn-dt);}Fz-=Math.sign(v)*mass*driftAmount*.35;if(!gas&&!rev&&!brake)Fz-=mass*v*(low?.55:.22)*([1,.78,.6,.46,.36,.3][gear-1]||1);if(gas&&!low&&v>0)Fz-=mass*v*.22*smooth(.04,.2,Math.max(0,Math.tan(s.pitch)))*(1-roadGrip);/* V93: engine braking still holds a loose descent while on the gas *//* V75: realistic ABS braking. Deceleration is capped by the brakes (~0.95 g Jeep, ~0.92 g TRX) and by surface grip, so dirt, grass, mud and water stop progressively longer; gravity, rolling and water drag keep acting, so a steep slippery descent can still slide; the vehicle only locks in place when the brakes can actually hold it. */let brakeHolds=false;if(brake){const brakeG=vehicleIndex===1?.92:.95,decelCap=Math.min(brakeG,.95*mu)*gravity,slopeForce=mass*gravity*clamp(grade,-.75,.75);brakeHolds=Math.abs(slopeForce)<=mass*decelCap;if(brakeHolds&&Math.abs(v)<.4&&brakeApply>.5){Fz=-v*mass*9;Fx=-lat*mass*9}else Fz-=mass*decelCap*brakeApply*Math.tanh(v*2.5);}if(!gas&&!rev&&!winching&&Math.abs(v)<.15&&Math.abs(grade)<.16){Fz=-v*mass*9;Fx=-lat*mass*9}
+rolling=mass*gravity*(.018+mud*.032+terrainResistance()*.55),Fx=clamp(-lat*mass*4,-limit*.7,limit*.7)*(1-momentumBlend)-mass*gravity*clamp(cross,-.6,.6)*.65,Fz=drive-mass*gravity*clamp(grade,-.75,.75)-rolling*Math.tanh(v*3)-v*Math.abs(v)*(lerp(8,2.2,roadGrip)+depth*80)-v*Math.abs(v)*mass*.05*smooth(.06,.7,depth);if(!inQuarry&&mud>.18){const churn=v*Math.abs(v)*mass*(low?.045:.125)*mudInfo.activeMud*(1+.25*clamp((setup.psi-14)/26,0,1));Fz-=clamp(churn,-mass*5.5,mass*5.5);if((gas||rev)&&anyAxleLocked()&&Math.abs(steer)>.12)Fx-=lat*mass*.38*Math.abs(steer);if(gas&&!low&&mud>.55&&Math.abs(v)<1.5){mudBogWarn+=dt;if(mudBogWarn>2.2){mudBogWarn=-6;toast('Deep mud! Switch to 4L & Diff Locks');}}else mudBogWarn=Math.max(0,mudBogWarn-dt);}Fz-=Math.sign(v)*mass*driftAmount*.35;if(!gas&&!rev&&!brake)Fz-=mass*v*(low?.55:.22)*([1,.78,.6,.46,.36,.3][gear-1]||1);if(gas&&!low&&v>0)Fz-=mass*v*.22*smooth(.04,.2,Math.max(0,Math.tan(s.pitch)))*(1-roadGrip);/* V93: engine braking still holds a loose descent while on the gas *//* V75: realistic ABS braking. Deceleration is capped by the brakes (~0.95 g Jeep, ~0.92 g TRX) and by surface grip, so dirt, grass, mud and water stop progressively longer; gravity, rolling and water drag keep acting, so a steep slippery descent can still slide; the vehicle only locks in place when the brakes can actually hold it. */let brakeHolds=false;if(brake){const brakeG=vehicleIndex===1?.92:.95,decelCap=Math.min(brakeG,.95*mu)*gravity,slopeForce=mass*gravity*clamp(grade,-.75,.75);brakeHolds=Math.abs(slopeForce)<=mass*decelCap;if(brakeHolds&&Math.abs(v)<.4&&brakeApply>.5){Fz=-v*mass*9;Fx=-lat*mass*9}else Fz-=mass*decelCap*brakeApply*Math.tanh(v*2.5);}if(!gas&&!rev&&!winching&&Math.abs(v)<.15&&Math.abs(grade)<.16){Fz=-v*mass*9;Fx=-lat*mass*9}
 // V64: Progressive cornering assistance
 const steeringDemand=Math.abs(steer);
 if(!brake&&!rev&&!winching&&!low&&v>5){
@@ -2979,9 +3002,10 @@ w.tyreSideSpeed=wheelVelocity.x*Math.cos(heading)-wheelVelocity.z*Math.sin(headi
 w.tyreSurface=sf;
 }
 // V70-B: Axle wheel-speed coupling
-const diffWheelBlend=driveMode==='D'&&!rev&&!brake&&!winching?1-smooth(5,10,Math.abs(speed)):0;
+const diffWheelBlend=(isSixDrive()?(driveMode==='D'||driveMode==='R'):(driveMode==='D'&&!rev))&&!brake&&!winching?1-smooth(5,10,Math.abs(speed)):0;
 if(diffWheelBlend>0){
- for(const frontAxle of [true,false]){
+ if(isSixDrive()){for(const a of mammothAxleGroups(contacts))mammothCouplePair(a.wheels,axleLocked(a.role),diffWheelBlend);}
+ else for(const frontAxle of [true,false]){
   const locked=frontAxle?setup.front&&vehicleIndex===0:setup.rear;
   if(!locked)continue;
   const list=contacts.filter(w=>w.front===frontAxle),pairs=contacts.length>4?[...new Set(list.map(w=>Math.round(w.z*10)))].map(z=>list.filter(w=>Math.round(w.z*10)===z)):[list];
@@ -8604,11 +8628,11 @@ const vehicleNames=['Jeep Rubicon','RAM TRX',...extraVehicleBuilders.map(vehicle
 const guestCache={};
 let activeGuest=null,vehicleIndex=0;
 const validVehicle=i=>Number.isInteger(i)&&i>=0&&i<vehicleNames.length;
-function selectVehicle(i){if(!validVehicle(i))return;terrainDirt[vehicleIndex]=dirty;try{let next=i?guestCache[i]||(guestCache[i]=optimizeVehicleModel(gkPrep(i===1?createOriginalTRX():extraVehicleBuilders[i-2].create(),i))):null;if(activeGuest)activeGuest.root.visible=false;activeGuest=next;vehicleIndex=i;originalModel.visible=!i;for(const w of wheels)w.pivot.visible=!i;if(next){body.add(next.root);next.root.position.set(0,-CH,0);next.root.rotation.set(0,0,0);next.root.visible=true;next.root.traverse(o=>{if(o.isLight)o.intensity=0;if(o.isMesh){o.castShadow=false;if(mobile)o.receiveShadow=false;}});if(!next.wheelBase){next.root.updateMatrixWorld(true);next.wheelBase=next.wheelAssemblies.map(w=>({w,q:w.quaternion.clone(),base:w.position.clone()}));}}if(i||mode!==0){mode=0;$('camera').textContent='Chase'}configureVehicle(i,next);dirty=terrainDirt[i];dirtUniform.value=dirty;releaseInputs();reset(pos.clone(),yaw);$('guest-cars').textContent='Vehicle: '+vehicleNames[i];toast(vehicleNames[i]);}catch(e){console.error(e);toast('Vehicle load failed')}}$('guest-cars').onclick=()=>{selectVehicle((vehicleIndex+1)%vehicleNames.length);applyCustom()};function configureVehicle(i,next){
+function selectVehicle(i){if(!validVehicle(i))return;terrainDirt[vehicleIndex]=dirty;try{let next=i?guestCache[i]||(guestCache[i]=optimizeVehicleModel(gkPrep(i===1?createOriginalTRX():extraVehicleBuilders[i-2].create(),i))):null;if(activeGuest)activeGuest.root.visible=false;if(!!activeGuest?.mammoth!==!!next?.mammoth&&typeof setup!=='undefined'&&setup){setup.front=setup.middle=setup.rear=false;}activeGuest=next;vehicleIndex=i;originalModel.visible=!i;for(const w of wheels)w.pivot.visible=!i;if(next){body.add(next.root);next.root.position.set(0,-CH,0);next.root.rotation.set(0,0,0);next.root.visible=true;next.root.traverse(o=>{if(o.isLight)o.intensity=0;if(o.isMesh){o.castShadow=false;if(mobile)o.receiveShadow=false;}});if(!next.wheelBase){next.root.updateMatrixWorld(true);next.wheelBase=next.wheelAssemblies.map(w=>({w,q:w.quaternion.clone(),base:w.position.clone()}));}}if(i||mode!==0){mode=0;$('camera').textContent='Chase'}configureVehicle(i,next);dirty=terrainDirt[i];dirtUniform.value=dirty;releaseInputs();reset(pos.clone(),yaw);$('guest-cars').textContent='Vehicle: '+vehicleNames[i];toast(vehicleNames[i]);}catch(e){console.error(e);toast('Vehicle load failed')}}$('guest-cars').onclick=()=>{selectVehicle((vehicleIndex+1)%vehicleNames.length);applyCustom()};function configureVehicle(i,next){
  const cfg=next?.profile ?? (i===0
    ? {mass:2250,drive:1,power:56,halfLength:1.5,width:.83,r:.419,ch:.65,wb:3.01}
    : {mass:2900,drive:1.12,power:130,halfLength:1.82,width:1.02,r:.48,ch:.78,wb:3.6});driveProfile=cfg;R=cfg.r;CH=cfg.ch;WHEEL_Y=R-CH;WB=cfg.wb;originalModel.position.y=-.65;
- if(!next){contacts=wheels;if(typeof applyMods==='function'&&MOD)applyMods();return;}next.root.position.y=-CH;next.root.updateWorldMatrix(true,true);contacts=next.wheelBase.map(a=>{let p=next.root.worldToLocal(a.w.getWorldPosition(V()));return {x:p.x,z:p.z,front:false,h:0,travel:0,prevTravel:0,steer:0,prevSteer:0,spinAngle:0,prevSpin:0,omega:0,contact:true,a};});let front=Math.max(...contacts.map(w=>w.z)),rear=Math.min(...contacts.map(w=>w.z));for(let w of contacts)w.front=w.z>front-.3;const rearW=contacts.filter(w=>!w.front);WB=Math.max(2,front-(contacts.length>4?rearW.reduce((n,w)=>n+w.z,0)/rearW.length:rear));}
+ if(!next){contacts=wheels;if(typeof applyMods==='function'&&MOD)applyMods();if($('middleLock'))syncMain4x4();return;}next.root.position.y=-CH;next.root.updateWorldMatrix(true,true);contacts=next.wheelBase.map(a=>{let p=next.root.worldToLocal(a.w.getWorldPosition(V()));return {x:p.x,z:p.z,front:false,h:0,travel:0,prevTravel:0,steer:0,prevSteer:0,spinAngle:0,prevSpin:0,omega:0,contact:true,a};});let front=Math.max(...contacts.map(w=>w.z)),rear=Math.min(...contacts.map(w=>w.z));for(let w of contacts)w.front=w.z>front-.3;if(contacts.length===6)for(const a of mammothAxleGroups(contacts))for(const w of a.wheels)w.axleRole=a.role;const rearW=contacts.filter(w=>!w.front);WB=Math.max(2,front-(contacts.length>4?rearW.reduce((n,w)=>n+w.z,0)/rearW.length:rear));if($('middleLock'))syncMain4x4();}
 function animateGuest(alpha){for(const w of contacts){let a=w.a;a.w.position.copy(a.base);a.w.position.y+=lerp(w.prevTravel,w.travel,alpha);a.w.quaternion.copy(a.q);if((vehicleIndex===1||activeGuest.profile)&&w.front)a.w.rotateY(lerp(w.prevSteer,w.steer,alpha));a.w.rotateX(lerp(w.prevSpin,w.spinAngle,alpha));}if(activeGuest.frontSteeringGroups)for(const g of activeGuest.frontSteeringGroups)g.rotation.y=steer*.45;if(activeGuest.steeringWheel)activeGuest.steeringWheel.rotation.z=-steer*.9;}
 
 
@@ -8919,22 +8943,23 @@ function lodTick(){if(!lodReady)lodSetup();const far=250;if(lodV){const dv=Math.
  if(lodE){const b=EXT.bounds,de=Math.hypot(Math.max(b.xMin-pos.x,0,pos.x-b.xMax),Math.max(b.zMin-pos.z,0,pos.z-b.zMax)),f=de>far;for(const o of lodEBig)o.visible=!f;lodE.visible=f}}
 let navLast=null;let streamClock=0;function worldTick(dt){streamClock+=dt;if(streamClock>.4){streamClock=0;const q=$('quality').value;let r=mobile?(q==='low'?95:q==='high'?185:130):(q==='low'?170:q==='high'?360:250);const gr=Math.min(r,mobile?90:160);for(const b of spatialBatches){const lim=(b.pad||0)+(b.grass?gr+(b.mesh.parent?45:30):r+(b.mesh.parent?(mobile?55:85):(mobile?35:60)));let near=Math.hypot(b.x-pos.x,b.z-pos.z)<lim;if(near){if(!b.mesh.parent&&b.home)b.home.add(b.mesh);b.mesh.visible=true}else if(b.mesh.parent){b.home=b.mesh.parent;b.home.remove(b.mesh)}}lodTick();for(const [i,d] of dests.entries())if(Math.hypot(d.x-pos.x,d.z-pos.z)<12&&!visited.has(i)){visited.add(i);saveDiscovery();toast('Discovered: '+d.name)}if(target!==null){if(!navLast||Math.hypot(pos.x-navLast.x,pos.z-navLast.z)>8){updateNav();navLast={x:pos.x,z:pos.z}}let d=dests[target],dist=Math.hypot(d.x-pos.x,d.z-pos.z);if(dist<12){target=null;window.__htWaypoint=false;toast('Destination reached')}else{$('mission').textContent='Navigate to '+(d.short||d.name);$('status').textContent=Math.round(navDistance)+' m · '+visited.size+' discovered';window.__htWaypoint=true;let aim=d;for(const p of navPath)if(Math.hypot(p.x-pos.x,p.z-pos.z)>22){aim=p;break}const ang=Math.atan2(aim.x-pos.x,aim.z-pos.z)-yaw;if($('nav'))$('nav').hidden=false;$('arrow').style.transform=`rotate(${-ang}rad)`;$('distance').textContent=Math.round(navDistance)+' m';}}}if(rain.visible&&!paused){for(let i=0;i<rainN;i++){let x=pos.x+(hash(i,31)-0.5)*50,z=pos.z+(hash(i,22)-.5)*50,y=pos.y+((hash(i,7)*25-performance.now()*.018)%25+25)%25;rainP.set([x,y,z,x+.12,y-.85,z+.08],i*6)}rainG.attributes.position.needsUpdate=true;}}
 
-var setup={psi:28,rear:false,front:false};function tractionSetup(mud,depth){const m=mud>.15||depth>.05,d=(28-setup.psi)/14;return clamp(1+d*(m?.26:-.08),.70,1.38)}
-const driveSettings=document.createElement('div');driveSettings.innerHTML='<p>Off-road setup</p><label>Tyre pressure <input id="psi" type="range" min="14" max="40" value="28"><span id="psiVal">28 PSI</span></label><label><input type="checkbox" id="rearLock"> Rear differential lock</label><label><input type="checkbox" id="frontLock"> Front lock (Rubicon only)</label>'; $('settings').appendChild(driveSettings);
-function syncMain4x4(){if(typeof htMain4x4Sync==='function')htMain4x4Sync();}
-$('psi').oninput=()=>{setup.psi=Number($('psi').value);$('psiVal').textContent=setup.psi+' PSI';syncMain4x4()};$('rearLock').onchange=()=>{setup.rear=$('rearLock').checked;syncMain4x4()};$('frontLock').onchange=()=>{setup.front=$('frontLock').checked;syncMain4x4()};
+var setup={psi:28,rear:false,front:false,middle:false};function tractionSetup(mud,depth){const m=mud>.15||depth>.05,d=(28-setup.psi)/14;return clamp(1+d*(m?.26:-.08),.70,1.38)}
+const driveSettings=document.createElement('div');driveSettings.innerHTML='<p>Off-road setup</p><label>Tyre pressure <input id="psi" type="range" min="14" max="40" value="28"><span id="psiVal">28 PSI</span></label><label><input type="checkbox" id="rearLock"> Rear differential lock</label><label><input type="checkbox" id="frontLock"> Front differential lock</label><label id="middleLockRow" hidden><input type="checkbox" id="middleLock"> Middle differential lock (6×6)</label>'; $('settings').appendChild(driveSettings);
+function syncMain4x4(){$('frontLock').disabled=!frontLockAvailable();$('frontLock').checked=axleLocked('front');$('rearLock').checked=axleLocked('rear');$('middleLock').checked=axleLocked('middle');$('middleLockRow').hidden=!isSixDrive();$('middleLock').disabled=!isSixDrive();if(typeof htMain4x4Sync==='function')htMain4x4Sync();}
+function setAxleLock(role,value){if(role==='front'&&!frontLockAvailable()||role==='middle'&&!isSixDrive()){syncMain4x4();return false;}if(Math.abs(speed)>3){toast('Slow below 11 km/h to switch locks');syncMain4x4();return false;}setup[role]=!!value;syncMain4x4();toast(role[0].toUpperCase()+role.slice(1)+' diff '+(value?'LOCKED':'unlocked'));return true;}
+$('psi').oninput=()=>{setup.psi=Number($('psi').value);$('psiVal').textContent=setup.psi+' PSI';syncMain4x4()};for(const role of ['rear','middle','front'])$(role+'Lock').onchange=()=>setAxleLock(role,$(role+'Lock').checked);
 let htMain4x4Sync=null;
 if(!inMission){
  const bar=document.createElement('div');bar.id='htMainBar';bar.style.cssText='position:absolute;right:14px;top:54px;display:none;gap:4px;pointer-events:auto;z-index:4;flex-wrap:wrap;justify-content:flex-end;max-width:min(300px,60vw)';$('hud').appendChild(bar);
  const tog=document.createElement('button');tog.id='htMain4x4';tog.textContent='4×4 ▾';tog.onclick=()=>{const open=bar.style.display==='none';bar.style.display=open?'flex':'none';tog.textContent=open?'4×4 ▴':'4×4 ▾';htMain4x4Sync();};document.querySelector('.toolbar').appendChild(tog);
  const mk=(lbl,fn)=>{const b=document.createElement('button');b.textContent=lbl;b.style.cssText='font-size:10px;padding:6px 8px;min-height:28px;background:#172521e6';b.onclick=fn;bar.appendChild(b);return b};
- const rB=mk('R LOCK',()=>{if(Math.abs(speed)>3){toast('Slow below 11 km/h to lock');return}setup.rear=!setup.rear;$('rearLock').checked=setup.rear;toast('Rear diff '+(setup.rear?'LOCKED':'unlocked'));htMain4x4Sync();});
- const fB=mk('F LOCK',()=>{if(vehicleIndex!==0){toast('Front lock is Rubicon only');return}if(Math.abs(speed)>3){toast('Slow below 11 km/h to lock');return}setup.front=!setup.front;$('frontLock').checked=setup.front;toast('Front diff '+(setup.front?'LOCKED':'unlocked'));htMain4x4Sync();});
+ const rB=mk('R LOCK',()=>setAxleLock('rear',!setup.rear));
+ const fB=mk('F LOCK',()=>setAxleLock('front',!setup.front));
  const pB=mk('28 PSI',()=>{setup.psi=setup.psi>20?16:28;$('psi').value=setup.psi;$('psiVal').textContent=setup.psi+' PSI';toast('Tyres aired '+(setup.psi<=20?'down to 16 PSI':'up to 28 PSI'));htMain4x4Sync();});
  htMain4x4Sync=()=>{
   const hudEl=$('hud'),tb=document.querySelector('#hud .toolbar');if(tb&&hudEl){const b=tb.getBoundingClientRect(),h=hudEl.getBoundingClientRect();if(b.height>0)bar.style.top=Math.round(b.bottom-h.top+6)+'px';}
   rB.textContent='R LOCK '+(setup.rear?'ON':'OFF');rB.style.background=setup.rear?'#3f6948':'#172521e6';
-  fB.textContent='F LOCK '+(setup.front&&vehicleIndex===0?'ON':'OFF');fB.disabled=vehicleIndex!==0;fB.style.background=setup.front&&vehicleIndex===0?'#3f6948':'#172521e6';
+  fB.textContent='F LOCK '+(axleLocked('front')?'ON':'OFF');fB.disabled=!frontLockAvailable();fB.style.background=axleLocked('front')?'#3f6948':'#172521e6';
   pB.textContent=setup.psi+' PSI';pB.style.background=setup.psi<=20?'#596134':'#172521e6';
  };
 }
@@ -9514,11 +9539,12 @@ function installPlayerControls(){
  function setOpen(open){panel.hidden=!open;menuButton.setAttribute('aria-expanded',String(open));if(open){releaseInputs();settings.hidden=true;tip.hidden=true;sync();}else menuButton.focus({preventScroll:true});}
  menuButton.onclick=()=>setOpen(panel.hidden);close.onclick=()=>setOpen(false);
  const slow=()=>{if(Math.abs(speed)>3){toast('Slow below 11 km/h before changing recovery gear');return false;}return true;};
- const lock=(front)=>{if(!slow())return;const b=find(front?/^F LOCK/:/^R LOCK/);if(b&&!b.disabled)b.click();else if(!front||vehicleIndex===0){const cb=$(front?'frontLock':'rearLock');if(cb){cb.checked=!cb.checked;cb.dispatchEvent(new Event('change'));}}};
+ const lock=(front)=>{if(!slow())return;const role=front?'front':'rear';setAxleLock(role,!setup[role]);};
  action('Low gear (4L)','Extra pulling power at low speed.',()=>{if(slow()){const b=find(/^4L /);if(b)b.click();else $('low').click();toast(low?'Low gear on: drive slowly':'Normal gear restored');}},()=>low?'ON':'OFF');
  action('Rear wheel lock','Helps when one rear wheel spins.',()=>lock(false),()=>setup.rear?'ON':'OFF');
  action('Winch / pull out','Pull towards a nearby solid anchor.',()=>{if(!winching&&!slow())return;$('winch').click();if(winching)setOpen(false);},()=>winching?'ATTACHED':'OFF');
- const front=action('Front wheel lock','Extra front-axle grip. Rubicon only.',()=>lock(true),()=>setup.front&&vehicleIndex===0?'ON':'OFF',()=>vehicleIndex!==0);
+ const front=action('Front wheel lock','Extra front-axle grip.',()=>lock(true),()=>axleLocked('front')?'ON':'OFF',()=>!frontLockAvailable());
+ const middle=action('Middle wheel lock','Mammoth X6 middle axle. Use when one wheel loses grip.',()=>setAxleLock('middle',!setup.middle),()=>axleLocked('middle')?'ON':'OFF',()=>!isSixDrive());
  const tc=find(/^TC /);if(tc)action('Traction control','Limits excessive wheel spin.',()=>tc.click(),()=>/\bON\b/.test(nameOf(tc))?'ON':'OFF');
  const psi=find(/^\d+ PSI/);action('Tyre pressure','Lower pressure can improve soft-ground grip.',()=>{if(!slow())return;if(psi)psi.click();else{const slider=$('psi');slider.value=setup.psi>20?16:28;slider.dispatchEvent(new Event('input'));}},()=>setup.psi+' PSI');
  const lights=find(/^(HIGH BEAM|LOW BEAM|LIGHTS OFF)/);if(lights)action('Headlights','Switch beams for night driving.',()=>lights.click(),()=>nameOf(lights));
@@ -9530,7 +9556,7 @@ function installPlayerControls(){
  const quick=mk('div','');quick.id='htQuick';root.appendChild(quick);const quickBtns=[];
  const QI={axle:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v6m0 6v6M20 3v6m0 6v6M4 6h6m4 0h6M4 18h6m4 0h6M12 6v12" stroke-width="2.5"/><rect x="9" y="8" width="6" height="8" rx="1" fill="currentColor"/></svg>',winch:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v10m4-10v10m4-10v10m4-10v10m4-10v10m4-10v10M12 14v3q-5 0-4 4 1 4 6 1l1-3" stroke-width="2.1"/></svg>'};
  for(const [idx,ic,cap] of [[0,'4L','LOW'],[1,'axle','R LOCK'],[3,'axle','F LOCK'],[2,'winch','WINCH']]){const e=entries[idx];if(!e)continue;e.b.classList.add('ht-in-quick');const q=mk('button','ht-q');q.type='button';const bi=mk('b','',QI[ic]?'':ic);if(QI[ic])bi.innerHTML=QI[ic];q.append(bi,mk('small','',cap));q.addEventListener('pointerdown',ev=>ev.stopPropagation());q.onclick=ev=>{ev.stopPropagation();e.b.disabled=false;e.b.click();syncQuick()};quick.appendChild(q);quickBtns.push([q,e])}
- function syncQuick(){quick.hidden=root.hidden||garageOpen||!settings.hidden;for(const [q,e] of quickBtns){const v=e.state();q.dataset.on=String(v==='ON'||v==='ATTACHED');q.hidden=e===front&&vehicleIndex!==0;q.disabled=e.disabled()}const sh=$('shifter');if(sh){const r=sh.getBoundingClientRect();if(r.width>0){const L=Math.max(8,Math.min(r.right,innerWidth-8)-quick.offsetWidth);let top=r.top;const rb=$('puRecovery')?.getBoundingClientRect();if(rb&&rb.width&&rb.right>L&&rb.left<L+quick.offsetWidth&&rb.top<top&&rb.bottom>top-quick.offsetHeight-8)top=rb.top;quick.style.top=Math.max(8,top-quick.offsetHeight-8)+'px';quick.style.left=L+'px'}}}
+ function syncQuick(){quick.hidden=root.hidden||garageOpen||!settings.hidden;for(const [q,e] of quickBtns){const v=e.state();q.dataset.on=String(v==='ON'||v==='ATTACHED');q.hidden=e.b===front&&!frontLockAvailable();q.disabled=e.disabled()}const sh=$('shifter');if(sh){const r=sh.getBoundingClientRect();if(r.width>0){const L=Math.max(8,Math.min(r.right,innerWidth-8)-quick.offsetWidth);let top=r.top;const rb=$('puRecovery')?.getBoundingClientRect();if(rb&&rb.width&&rb.right>L&&rb.left<L+quick.offsetWidth&&rb.top<top&&rb.bottom>top-quick.offsetHeight-8)top=rb.top;quick.style.top=Math.max(8,top-quick.offsetHeight-8)+'px';quick.style.left=L+'px'}}}
  setInterval(syncQuick,400);addEventListener('resize',syncQuick);setTimeout(syncQuick,50);
  for(const b of root.querySelectorAll('.pedal')){const label=b.classList.contains('gas')?'GAS':'BRAKE';b.appendChild(mk('span','',label));}
  const shiftButtons=[...root.querySelectorAll('[data-shift]')];
@@ -9539,15 +9565,15 @@ function installPlayerControls(){
  function sync(){
   if(!panel.hidden&&(garageOpen||root.hidden||paused||!settings.hidden)){panel.hidden=true;menuButton.setAttribute('aria-expanded','false');}
   for(const e of entries){const state=e.state();if(e.status.textContent!==state)e.status.textContent=state;e.b.disabled=e.disabled();e.b.dataset.on=String(state==='ON'||state==='ATTACHED');if(state==='ON'||state==='OFF')e.b.setAttribute('aria-pressed',String(state==='ON'));else e.b.removeAttribute('aria-pressed');}
-  front.hidden=vehicleIndex!==0;front.style.display=vehicleIndex===0?'':'none';
+  front.hidden=!frontLockAvailable();front.style.display=frontLockAvailable()?'':'none';middle.hidden=!isSixDrive();middle.style.display=isSixDrive()?'':'none';syncMain4x4();
   const pressing=Math.abs(throttle)>.32||keys.has('w')||keys.has('arrowup'),slip=contacts.some(w=>Math.abs(w.tyreSlipRatio||0)>.38||!w.contact);
   const soft=/mud|water|rock/i.test(surface(pos.x,pos.z))||Math.abs(pitch)>.15;
   const stuck=pressing&&Math.abs(speed)<.65&&(slip||soft)&&!winching&&!paused&&!garageOpen;
   const now=performance.now();if(stuck){if(!stuckSince)stuckSince=now;}else stuckSince=0;
   const warn=stuckSince>0&&now-stuckSince>1400;
-  menuButton.dataset.assist=String(warn||low||setup.rear||winching);
-  menuButton.textContent=winching?'Winch active':low||setup.rear?'Recovery on':'Recovery';
-  const msg=warn?(!low?'Struggling? Open Recovery and try Low gear.':!setup.rear?'Wheels spinning? Try Rear wheel lock.':'Still stuck? Open Recovery and try Winch.'):'';
+  menuButton.dataset.assist=String(warn||low||anyAxleLocked()||winching);
+  menuButton.textContent=winching?'Winch active':low||anyAxleLocked()?'Recovery on':'Recovery';
+  const msg=warn?(!low?'Struggling? Open Recovery and try Low gear.':!anyAxleLocked()?'Wheels spinning? Try Rear wheel lock.':'Still stuck? Open Recovery and try Winch.'):'';
   if(msg!==lastTip){tip.textContent=msg;lastTip=msg;}
   tip.hidden=!msg||!panel.hidden||!settings.hidden;
   for(const b of shiftButtons)b.setAttribute('aria-pressed',String(b.dataset.shift===driveMode));

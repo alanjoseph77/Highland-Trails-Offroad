@@ -253,12 +253,7 @@ function installMonsoonGhat(){
  $('hud').appendChild(bar05);
  const gearBtn05=document.createElement('button');gearBtn05.textContent='4×4 ▾';gearBtn05.onclick=()=>{const open=bar05.style.display==='none';bar05.style.display=open?'flex':'none';gearBtn05.textContent=open?'4×4 ▴':'4×4 ▾';updateUi05();};document.querySelector('.toolbar').appendChild(gearBtn05);
  const mkBtn=(lbl,fn)=>{const b=document.createElement('button');b.textContent=lbl;b.style.cssText='font-size:10px;padding:6px 8px;min-height:28px;background:#132022e6';b.onclick=fn;bar05.appendChild(b);return b};
- function lockToggle(front){
-  if(front&&vehicleIndex!==0){toast('Front lock is Rubicon only');return}
-  if(Math.abs(speed)>3){toast('Slow below 11 km/h to switch locks');return}
-  const k=front?'front':'rear';setup[k]=!setup[k];$(k+'Lock').checked=setup[k];
-  toast((front?'Front':'Rear')+(setup[k]?' locked':' unlocked'));
- }
+ function lockToggle(front){const k=front?'front':'rear';setAxleLock(k,!setup[k]);}
  const lowBtn=mkBtn('4L OFF',()=>{low=!low;toast(low?'4L Low Range ON':'4H High Range');updateUi05();});
  const rBtn=mkBtn('R LOCK',()=>{lockToggle(false);updateUi05();});
  const fBtn=mkBtn('F LOCK',()=>{lockToggle(true);updateUi05();});
@@ -269,7 +264,7 @@ function installMonsoonGhat(){
   if(tb&&hudEl){const b=tb.getBoundingClientRect(),h=hudEl.getBoundingClientRect();if(b.height>0)bar05.style.top=Math.round(b.bottom-h.top+6)+'px';}
   lowBtn.textContent='4L '+(low?'ON':'OFF');lowBtn.style.background=low?'#3f6948':'#132022e6';
   rBtn.textContent='R LOCK '+(setup.rear?'ON':'OFF');rBtn.style.background=setup.rear?'#3f6948':'#132022e6';
-  fBtn.textContent='F LOCK '+(setup.front&&vehicleIndex===0?'ON':'OFF');fBtn.disabled=vehicleIndex!==0;fBtn.style.background=setup.front&&vehicleIndex===0?'#3f6948':'#132022e6';
+  fBtn.textContent='F LOCK '+(axleLocked('front')?'ON':'OFF');fBtn.disabled=!frontLockAvailable();fBtn.style.background=axleLocked('front')?'#3f6948':'#132022e6';
   psiBtn.textContent=setup.psi+' PSI';psiBtn.style.background=setup.psi<=20?'#596134':'#132022e6';
   const meta=$('missionMeta');
   if(meta){
