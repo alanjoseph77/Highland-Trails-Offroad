@@ -18,12 +18,14 @@ const unlockScript = target + 'W.__htUnlockMusic&&W.__htUnlockMusic();true;';
 export default function Game() {
   const game = useRef(null);
   const garageSnapshot = useRef(null);
+  const activeViewKey = useRef(0);
   const [ready, setReady] = useState(false);
   const [progress, setProgress] = useState(6);
   const [progressLabel, setProgressLabel] = useState('');
   const [error, setError] = useState('');
   const [menu, setMenu] = useState(false);
   const [key, setKey] = useState(0);
+  activeViewKey.current = key;
   const [screen, setScreen] = useState('game'); // 'game' | 'missions'
   const [playing, setPlaying] = useState(null); // mission id while a mission is running
   const {updateReady, restart} = useOtaUpdate(ready);
@@ -125,7 +127,15 @@ export default function Game() {
     reload();
   };
   const onGameMessage = message => {
-    if (message.startsWith('garageState:')) { try { const state=JSON.parse(message.slice(12)); if(state.version===1&&Array.isArray(state.custom)&&Number.isInteger(state.selected))garageSnapshot.current=state; } catch {} return; }
+    if (activeViewKey.current !== key) return;
+    if (message.startsWith('garageState:')) {
+      try {
+        const state=JSON.parse(message.slice(12));
+        const revision=s=>Number.isSafeInteger(s?.revision)&&s.revision>=0?s.revision:0;
+        if(state?.version===1&&Array.isArray(state.custom)&&Number.isInteger(state.selected)&&state.selected>=0&&state.selected<state.custom.length&&revision(state)>=revision(garageSnapshot.current))garageSnapshot.current=state;
+      } catch {}
+      return;
+    }
     if (message === 'missions') openMissions();
     if (message === 'exitMission') exitMission();
     if (message.startsWith('nextMission:') && missionById(message.slice(12))) playMission(message.slice(12));

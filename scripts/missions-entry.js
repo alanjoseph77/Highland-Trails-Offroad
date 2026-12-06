@@ -7,6 +7,7 @@ const mountMissionsEntry = () => {
   if (!(inApp || window.__HT_SITE) || !start || document.getElementById('missionsOpen')) return;
 
   const openMissions = () => {
+    window.__htSaveGarage?.();
     if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage('HT_MISSIONS');
     else if (window.__HT_SITE) location.href = 'missions.html';
     else window.parent.postMessage({source: 'highland-trails', type: 'missions'}, '*');
@@ -26,6 +27,7 @@ const mountMissionsEntry = () => {
 
   // Open-world maps live on the home screen, not in the Missions list.
   const openForest = () => {
+    window.__htSaveGarage?.();
     if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage('HT_NEXT_MISSION:mission06');
     else if (window.__HT_SITE) location.href = 'mission-06.html';
     else window.parent.postMessage({source: 'highland-trails', type: 'nextMission', id: 'mission06'}, '*');
@@ -44,6 +46,7 @@ const mountMissionsEntry = () => {
   // which loads faster because the valley is not built. Cliffside stays joined to the valley by the Flooded forest
   // trail for driving across. The game asks this hook when the button is pressed (it may be created after load).
   if (!window.__HT_SITE) window.__htOpenWorld = id => {
+    window.__htSaveGarage?.();
     if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage('HT_NEXT_MISSION:' + id);
     else window.parent.postMessage({source: 'highland-trails', type: 'nextMission', id}, '*');
     return true;
