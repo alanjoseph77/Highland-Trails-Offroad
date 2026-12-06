@@ -4694,9 +4694,8 @@ updateTyreLoads(mass,loadTransferBlend);
 // outside the contact tolerance while the vehicle is clearly resting on the slope. Only apply per-wheel allocation when
 // a wheel reports contact or the chassis is genuinely airborne; otherwise keep the grip-limited drive (as before V70).
 const restingOnSlope=!contacts.some(w=>w.contact)&&pos.y-(s.height+CH)<.35&&Math.abs(vy)<1.5;
-// Six-wheel drive must respect the same axle grip limits in reverse; preserve the legacy 4x4 behavior.
-const sixWheelDrive=contacts.length>4;
-if((gas||rev)&&!brake&&!winching&&Math.abs(drive)>0&&!restingOnSlope){
+// P01: every drivetrain uses the same signed axle grip limit in forward and reverse.
+if(!brake&&!winching&&!restingOnSlope&&((gas&&drive>0)||(rev&&drive<0))){
  let frontSum=0,rearSum=0,frontMin=Infinity,rearMin=Infinity,frontCount=0,rearCount=0;const axleLoads=new Map();
  for(const w of contacts){
   let available=0;
