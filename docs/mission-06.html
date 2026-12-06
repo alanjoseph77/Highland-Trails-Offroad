@@ -13721,7 +13721,11 @@ body.ws-open #hg .top,body.ws-open #hg .left,body.ws-open #hg .side,body.ws-open
  #htws .cats button{flex-direction:column!important;width:calc((100% - 18px)/4)!important;padding:5px 2px!important;gap:2px!important;font-size:10px!important}
  #htws .cats svg{width:20px!important;height:20px!important}
  #htws .cards{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:7px;overflow-y:auto;overflow-x:hidden;align-content:start;scroll-snap-type:none}
- #htws .cards{grid-auto-rows:max-content}#htws .card{flex:none;min-height:96px;height:auto}#htws .card .nm{font-size:13.5px!important}
+ #htws .cards{grid-auto-rows:max-content}
+/* V91: buttons are touch-action:none game-wide (drive controls), which blocked swiping the workshop rows and card grid */
+#htws .row,#htws .row *{touch-action:pan-x!important}
+#htws .cards,#htws .cards *{touch-action:pan-x pan-y!important}
+#htws .row,#htws .cards{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}#htws .card{flex:none;min-height:96px;height:auto}#htws .card .nm{font-size:13.5px!important}
  #htws .wtop{z-index:3;right:calc(min(480px,50vw) + 8px)!important}
  #htws .act{position:static!important;margin-top:6px!important}#htws .act .sel{display:block!important}#htws .act .sel small{display:none}
  #htws .stats{display:none}
