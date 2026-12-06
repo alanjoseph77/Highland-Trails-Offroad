@@ -278,14 +278,11 @@ function makeTest(s){
  s=s.replace(moduleAnchor,'<scr'+'ipt>window.__HT_IN_MISSION=true;window.__HT_SOUNDS=window.__HT_SOUNDS||'+JSON.stringify(soundMap)+';</scr'+'ipt>'+moduleAnchor);
  s=s.replace(treeAnchor,treeAnchor+'\nquarryTreeAssets={leaf:LN[0],pine:PN,trunkMat,leafMat,needleMat};\n');
  const patch=(from,to)=>{let count=s.split(from).length-1;if(count!==1)throw Error('V7 engine mismatch: '+from.slice(0,70));s=s.replace(from,to)};
- patch('throttle=brake?0:lerp(throttle,gas?1:rev?-.65:0,1-Math.exp(-dt*4));','throttle=brake||(!gas&&!rev)?0:lerp(throttle,gas?1:-.65,1-Math.exp(-dt*4));');
  patch('const mAmt=onMud?clamp(spNorm*0.7+Math.abs(throttle)*0.35,0,0.85):0;', 'const mAmt=onMud?clamp(spNorm*.45+Math.abs(throttle)*.20+(quarryV4?.meanSlip||0)*Math.abs(throttle)*.65,0,.9):0;');
- patch('const tcShare=.7;', 'const tcShare=quarryV4?(quarryV4.tc?.30:0):.7;');
+ patch('const tcShare=.35;', 'const tcShare=quarryV4?(quarryV4.tc?.30:0):.35;');
  patch('const tyreMu=clamp((grip[w.stepSurface]||.55)*tractionMultiplier,.10,1.35);','const tyreMu=clamp((grip[w.stepSurface]||.55)*tractionMultiplier*(quarryV4?quarryV4.grip(w):1),.08,1.35);');
  patch('const tyreMu=clamp((grip[sf]||.55)*tractionMultiplier,.10,1.35);','const tyreMu=clamp((grip[sf]||.55)*tractionMultiplier*(quarryV4?quarryV4.grip(w):1),.08,1.35);');
- patch('if(!brake&&!winching&&!restingOnSlope&&((gas&&drive>0)||(sixWheelDrive&&rev&&drive<0))){','if((gas||rev)&&!brake&&!winching&&Math.abs(drive)>0&&!restingOnSlope){');
- patch('drive=sixWheelDrive?signedTractionLimit(drive,axleCapacity):Math.min(drive,axleCapacity);','if(quarryV4)quarryV4.axlePull=axleCapacity;drive=signedTractionLimit(drive,axleCapacity);');
- patch('const diffWheelBlend=(isSixDrive()?(driveMode===\'D\'||driveMode===\'R\'):(driveMode===\'D\'&&!rev))&&!brake&&!winching?','const diffWheelBlend=(driveMode===\'D\'||driveMode===\'R\')&&!brake&&!winching?');
+ patch('drive=signedTractionLimit(drive,axleCapacity);','if(quarryV4)quarryV4.axlePull=axleCapacity;drive=signedTractionLimit(drive,axleCapacity);');
  patch('w.omega=lerp(w.omega,targetOmega,1-Math.exp(-dt*(brake?22:16)));','if(quarryV4)targetOmega=quarryV4.spin(w,rollingSpeed,targetOmega,throttle,brake);w.omega=lerp(w.omega,targetOmega,1-Math.exp(-dt*(brake?22:16)));');
  patch('rolling=mass*gravity*(.018+mud*.032+terrainResistance()*.55)', 'rolling=mass*gravity*(quarryV4?(.018+mud*.012):(.018+mud*.032+terrainResistance()*.55))');
  patch('rolling*Math.tanh(v*3)', '(quarryV4?0:rolling*Math.tanh(v*3))');

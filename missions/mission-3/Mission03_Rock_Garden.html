@@ -316,7 +316,7 @@ function makeTest03(s){
  s=s.replace(treeAnchor,treeAnchor+'\nquarryTreeAssets={leaf:LN[0],pine:PN,trunkMat,leafMat,needleMat};\n');
  const patch=(from,to)=>{let count=s.split(from).length-1;if(count!==1)throw Error('Rock03 engine mismatch: '+from.slice(0,70));s=s.replace(from,to)};
  patch('let grade=-Math.tan(s.pitch),cross=Math.tan(s.roll),','if(rockV3)drive=rockV3.driveAdjust(drive,v,-Math.tan(s.pitch));let grade=-Math.tan(s.pitch),cross=Math.tan(s.roll),');
- patch('const tcShare=.7;','const tcShare=rockV3?0.35:.7;');
+ patch('const tcShare=.35;','const tcShare=.35;');
  patch('const tyreMu=clamp((grip[w.stepSurface]||.55)*tractionMultiplier,.10,1.35);','const tyreMu=clamp((grip[w.stepSurface]||.55)*tractionMultiplier*(rockV3&&w.stepSurface===\'Rock\'?rockV3.grip(s.pitch):1),.10,1.35);');
  return s.replace(/(localStorage\.(?:getItem|setItem|removeItem)\(\s*)(["'])ht-/g,'$1$2ht-rock03-').replace(anchor,createRockPhysics3.toString()+'\n('+installRockGarden.toString()+')();'+anchor);
 }
