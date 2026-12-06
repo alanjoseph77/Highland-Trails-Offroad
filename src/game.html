@@ -8664,7 +8664,7 @@ function gkApply(c){const v=activeGuest,g=v?.gk;if(!g)return;const k=g.kind,ty=G
 for(const o of named(/rear armour|armour rear|rearbumper/i))gkCoat(o,k==='ridge'?0x30363b:0x24292d,c.kcoat,body);if(x)gkCoat(x.p9,-1,c.kcoat,body);
  gkFit(v.root,[...named(/front armour|safari bar|bullbar|desert race/i).map(o=>[o,g.st.front,1]),...named(/rear armour|armour rear|rearbumper/i).map(o=>[o,g.st.rear,-1])]);
  // lift and tyre size: the body rises off the axles and bigger tyres scale about the ground (the physics tyre radius is unchanged)
- const L=[0,.05,.102][c.lift||0],K=[1,1.055,1.11][c.size||0];if(v.wheelBase){for(const a of v.wheelBase){a.base0??=a.base.clone();a.s0??=a.w.scale.clone();a.base.y=a.base0.y-L;a.w.scale.copy(a.s0).multiplyScalar(K)}
+ const L=[0,.05,.102][c.lift||0],K=[1,1.055,1.11][c.size||0];if(v.wheelBase){for(const a of v.wheelBase){a.base0??=a.base.clone();a.s0??=a.w.scale.clone();a.base.y=a.base0.y-L;a.w.position.copy(a.base);a.w.scale.copy(a.s0).multiplyScalar(K)}
   v.root.position.y=-CH+L+(R)*(K-1)}}
 
 // workshop catalogue for each kit vehicle (same card UI as the Jeep; values live in custom[i])
