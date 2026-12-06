@@ -66,7 +66,7 @@ function installForestExpedition(){
   const cliff=sm((z-110)/40)*sm((430-z)/45)+sm((z-740)/40)*sm((1070-z)/45);land+=cliff*(Math.sin(x*.012-z*.013)*15+Math.sin(x*.068+z*.056)*3);
   const h=mx(track,land,off),bed=waterY6-.40+(fbm(x*.18,z*.21)-.5)*.26-.50*sm((d-4)/12);return mx(h,bed,river*.97)}
  // ---- Clear the stock valley and park every global system.
- const keep=new Set([sky,sun,sun.target,car,beacon,tracks,spray,cable,rain,towLine,contactShadow,...wakePool.map(a=>a.m),...bowPool]);
+ const keep=new Set([sky,sun,sun.target,car,beacon,tracks,spray,cable,rain,towLine,contactShadow,...wakePool.map(a=>a.m),...bowPool,plumes,...foamPool]);
  for(const o of [...scene.children])if(!keep.has(o)&&!o.isLight)scene.remove(o);
  spatialBatches.length=0;solid.length=0;collisionGrid.clear();traffic.length=0;target=null;career.active=null;
  if($('garageMissionBtn'))$('garageMissionBtn').style.display='none';
