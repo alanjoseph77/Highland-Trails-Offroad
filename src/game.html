@@ -2871,14 +2871,22 @@ updateTyreLoads(mass,loadTransferBlend);
 const restingOnSlope=!contacts.some(w=>w.contact)&&pos.y-(s.height+CH)<.35&&Math.abs(vy)<1.5;
 // Six-wheel drive must respect the same axle grip limits in reverse; preserve the legacy 4x4 behavior.
 const sixWheelDrive=contacts.length>4;
-if(!brake&&!winching&&!restingOnSlope&&((gas&&drive>0)||(sixWheelDrive&&rev&&drive<0))){
+// P03: one contact/load-weighted friction budget for propulsion, braking and steering.
+const p03SlopeNormal=1/Math.hypot(1,Math.tan(s.pitch),Math.tan(s.roll));
+let p03Capacity=0;
+for(const w of contacts){
+ w.p03GripLimit=w.contact?Math.max(0,Math.min(1.35,(grip[w.stepSurface]||.55)*tractionMultiplier*((mud>.1||asphaltCount<contacts.length)?modGrip:1))*w.tyreDynamicLoad*p03SlopeNormal):0;
+ p03Capacity+=w.p03GripLimit;
+}
+let p03LongUsed=0,p03BrakeUsed=0;
+if(!brake&&!winching&&!restingOnSlope&&((gas&&drive>0)||(rev&&drive<0))){
  let frontSum=0,rearSum=0,frontMin=Infinity,rearMin=Infinity,frontCount=0,rearCount=0;const axleLoads=new Map();
  for(const w of contacts){
   let available=0;
   if(w.contact){
    const normalLoad=w.tyreDynamicLoad;
    const tyreMu=clamp((grip[w.stepSurface]||.55)*tractionMultiplier,.10,1.35);
-   const gripLimit=tyreMu*normalLoad;
+   const gripLimit=w.p03GripLimit;
    const wheelSteer=w.front?(w.steer??0):0;
    const forwardSpeed=v-turnRate*w.x;
    const sideSpeed=lat+turnRate*w.z;
@@ -2906,14 +2914,16 @@ if(!brake&&!winching&&!restingOnSlope&&((gas&&drive>0)||(sixWheelDrive&&rev&&dri
  // Fade locking assistance at racing speeds
  const lockBlend=1-smooth(5,10,Math.abs(v));
  const axleCapacity=contacts.length>4?[...axleLoads.entries()].reduce((sum,[role,a])=>sum+mammothAxleCapacity(a,axleLocked(role),tcShare,lockBlend),0):lerp(openFront,lockedFront,setup.front&&vehicleIndex===0?lockBlend:0)+lerp(openRear,lockedRear,setup.rear?lockBlend:0);
- drive=sixWheelDrive?signedTractionLimit(drive,axleCapacity):Math.min(drive,axleCapacity);
+ drive=signedTractionLimit(drive,axleCapacity);
 }
+drive=signedTractionLimit(drive,p03Capacity);
+p03LongUsed=Math.abs(drive);
 let grade=-Math.tan(s.pitch),cross=Math.tan(s.roll),// V59: terrain slope only; body squat/lean is visual
 rolling=mass*gravity*(.018+mud*.032+terrainResistance()*.55),Fx=clamp(-lat*mass*4,-limit*.7,limit*.7)*(1-momentumBlend)-mass*gravity*clamp(cross,-.6,.6)*.65,Fz=drive-mass*gravity*clamp(grade,-.75,.75)-rolling*Math.tanh(v*3)-v*Math.abs(v)*(lerp(8,2.2,roadGrip)+depth*80)-v*Math.abs(v)*mass*.05*smooth(.06,.7,depth);if(!inQuarry&&mud>.18){const churn=v*Math.abs(v)*mass*(low?.045:.125)*mudInfo.activeMud*(1+.25*clamp((setup.psi-14)/26,0,1));Fz-=clamp(churn,-mass*5.5,mass*5.5);if((gas||rev)&&anyAxleLocked()&&Math.abs(steer)>.12)Fx-=lat*mass*.38*Math.abs(steer);if(gas&&!low&&mud>.55&&Math.abs(v)<1.5){mudBogWarn+=dt;if(mudBogWarn>2.2){mudBogWarn=-6;toast('Deep mud! Switch to 4L & Diff Locks');}}else mudBogWarn=Math.max(0,mudBogWarn-dt);}Fz-=Math.sign(v)*mass*driftAmount*.35;if(!gas&&!rev&&!brake)Fz-=mass*v*(low?.55:.22)*([1,.78,.6,.46,.36,.3][gear-1]||1);if(gas&&!low&&v>0)Fz-=mass*v*.22*smooth(.04,.2,Math.max(0,Math.tan(s.pitch)))*(1-roadGrip);/* V93: engine braking still holds a loose descent while on the gas *//* P02: friction-limited braking in the horizontal integration plane. Cancel only the
  * predicted velocity that available brake impulse can actually oppose; never pin a sliding vehicle. */
 const p02Ground=contacts.filter(w=>w.contact).length/contacts.length;
 const p02Normal=1/Math.sqrt(1+grade*grade+cross*cross);
-const p02Grip=Math.max(0,Math.min(vehicleIndex===1?.92:.95,.95*mu*p02Normal)*gravity*p02Ground);
+const p02Grip=Math.max(0,Math.min((vehicleIndex===1?.92:.95)*gravity,.95*p03Capacity/mass));
 let brakeHolds=false;
 if(hold&&(gas||rev)){
  const direction=gas?1:-1;
@@ -2925,6 +2935,7 @@ if(brake||hold){
  const demand=Math.hypot(predictedZ,predictedX);
  const budget=p02Grip*pressure*dt;
  const fraction=demand>1e-9?Math.min(1,budget/demand):0;
+ p03BrakeUsed=mass*Math.abs(predictedZ*fraction/dt);
  Fz-=mass*predictedZ*fraction/dt;Fx-=mass*predictedX*fraction/dt;
  brakeHolds=demand<=budget;
 }
@@ -2944,8 +2955,17 @@ if(!brake&&!rev&&!winching&&!low&&v>5){
  const assistance=steeringAssist*overspeedAssist;
  const brakingAccel=clamp(overspeed*.55,0,2.8);
  const assistedForce=Math.min(Fz,-mass*brakingAccel);
+ const beforeAssist=Fz;
  Fz=lerp(Fz,assistedForce,assistance);
+ const assistForce=Math.min(Math.abs(Fz-beforeAssist),Math.max(0,p03Capacity-p03LongUsed));
+ Fz=beforeAssist-assistForce;p03BrakeUsed+=assistForce;
 }
+// P03: reserve the unused friction-circle radius for lateral control.
+// Gravity remains external to the tyre budget.
+const p03Long=Math.min(p03Capacity,p03LongUsed+p03BrakeUsed);
+const p03Lateral=Math.sqrt(Math.max(0,p03Capacity*p03Capacity-p03Long*p03Long));
+const p03CrossForce=-mass*gravity*clamp(cross,-.6,.6)*.65;
+Fx=p03CrossForce+clamp(Fx-p03CrossForce,-p03Lateral,p03Lateral);
 velocity.addScaledVector(f,Fz/mass*dt).addScaledVector(r,Fx/mass*dt);if(winching&&winchTarget){let delta=winchTarget.clone().sub(pos);delta.y=0;let len=delta.length();if(len<3.2||brake){winching=false;winchTarget=null}else{delta.normalize();velocity.addScaledVector(delta,3.7*dt);if(velocity.length()>3)velocity.setLength(3)}}// Suppress excessive sideways velocity and limit cornering acceleration without steering-induced vertical impulses.
 let vf=velocity.dot(f),vl=velocity.dot(r);
 // Rear axle bicycle model: steering changes heading, never longitudinal speed.
@@ -2955,6 +2975,9 @@ if(Math.abs(vf)>cap){const vv=Math.abs(vf),shed=depth>.02?clamp(1.2+.035*vv*vv*c
 if((brake||hold)&&brakeHolds&&Math.abs(vf)<1e-8)vf=0;
 const steeringSpeed=lerp(Math.abs(vf),Math.hypot(vf,vl),momentumBlend);
 const steeringEnvelope=speedSteering(steeringSpeed,WB,nominalGrip*tractionMultiplier);
+steeringEnvelope.budget=Math.min(steeringEnvelope.budget,p03Lateral/mass);
+const p03CurveCap=steeringEnvelope.budget/Math.max(steeringSpeed*steeringSpeed,.01);
+steeringEnvelope.curvature=Math.min(steeringEnvelope.curvature,p03CurveCap);
 // Scale curvature (not just rendered wheel angle) by the player's steering input.
 let angle=Math.atan(WB*steer*steeringEnvelope.curvature);
 let desiredRate=vf*steer*steeringEnvelope.curvature;
@@ -2981,7 +3004,8 @@ let turnF=V(Math.sin(yaw),0,Math.cos(yaw)),turnR=V(Math.cos(yaw),0,-Math.sin(yaw
 let cornerLoad=smooth(2.5,8,Math.abs(vf*turnRate)),looseSurface=clamp(mud,0,1)*smooth(1.5,5,Math.abs(vf)),slipAngle=cornerLoad*.065+looseSurface*.05;
 let slipTarget=-Math.sign(turnRate)*Math.abs(vf)*(.30*driftAmount+slipAngle);
 // V67: Preserve independent vehicle momentum.
-const legacyVl=lerp(vl,slipTarget,1-Math.exp(-dt*lerp(lerp(22,8,Math.max(cornerLoad,looseSurface)),5,driftAmount)));
+const p03LegacyTarget=lerp(vl,slipTarget,1-Math.exp(-dt*lerp(lerp(22,8,Math.max(cornerLoad,looseSurface)),5,driftAmount)));
+const legacyVl=vl+clamp(p03LegacyTarget-vl,-p03Lateral/mass*dt,p03Lateral/mass*dt);
 // Preserve original behavior at low speeds.
 velocity.copy(turnF).multiplyScalar(vf).addScaledVector(turnR,legacyVl);
 if(momentumBlend>0&&vf>0){
