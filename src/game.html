@@ -2810,7 +2810,7 @@ function signedTractionLimit(drive,capacity){
 }
 /* MAMMOTH_PHYSICS_HELPERS_END */
 function updateTyreLoads(mass,blend){
- const h=clamp(CH+.10,.5,1.1);
+ const h=stabilityCG();
  let halfTrack=0;
  for(const w of contacts)halfTrack=Math.max(halfTrack,Math.abs(w.x));
  const track=Math.max(1,2*halfTrack);
@@ -2823,7 +2823,7 @@ function updateTyreLoads(mass,blend){
  for(const w of contacts){
   w.tyreSuspWeight=w.contact?clamp(w.load??1,0,1.8):0;
   const longitudinalWeight=sixWeights?sixWeights[loadIndex++]:1+(w.front?-longitudinal:longitudinal);
-  w.tyreDynamicWeight=w.contact?Math.max(.05,longitudinalWeight-Math.sign(w.x)*lateral):0;
+  w.tyreDynamicWeight=w.contact?Math.max(0,longitudinalWeight-Math.sign(w.x)*lateral):0;
   sumSusp+=w.tyreSuspWeight;
   sumDynamic+=w.tyreDynamicWeight;
  }
@@ -9091,15 +9091,36 @@ function transmissionTick(dt){
 
 let tipTime=0,overturned=false,tipSide=1;
 const recoverOverlay=document.createElement('button');recoverOverlay.id='recoverOverlay';recoverOverlay.textContent='RECOVER VEHICLE';recoverOverlay.style.cssText='position:absolute;left:50%;top:57%;transform:translateX(-50%);z-index:8;pointer-events:auto;background:#b97c2f;color:#fff;font-weight:900;letter-spacing:.6px;padding:12px 22px;border-radius:10px;border:1.5px solid #ffe4a8;box-shadow:0 6px 18px #000a';recoverOverlay.hidden=true;$('hud').appendChild(recoverOverlay);recoverOverlay.onclick=()=>{reset();toast('Recovered')};
+// P08: gravity/inertial load projection against the actual tyre support footprint.
+function stabilityProjection(cross,along,ax,ay,cg,g=9.81){
+ const normal=g/Math.hypot(1,Math.tan(cross),Math.tan(along));
+ return {x:cg*(-Math.tan(cross)-ay/normal),z:cg*(-Math.tan(along)-ax/normal)};
+}
+function stabilityCG(){
+ // Chassis origin is not a measured centre of gravity; use a bounded geometry-based estimate.
+ return clamp((driveProfile.cgHeight||CH+.18)+(vehicleIndex===0?0:modClear*.8),.55,1.45);
+}
 function rolloverTick(dt){
  if(overturned){velocity.set(0,0,0);speed=throttle=turnRate=0;rpm=lerp(rpm,850,1-Math.exp(-dt*8));roll=lerp(roll,tipSide*1.45,1-Math.exp(-dt*4));return;}
- const rx=Math.cos(yaw),rz=-Math.sin(yaw),fx=Math.sin(yaw),fz=Math.cos(yaw),span=Math.max(1.3,driveProfile.width*1.5);
- let cross=0;{let mx=0;for(const w of contacts)mx+=w.x;mx/=contacts.length;let sxh=0,sxx=0,mh=0;for(const w of contacts)mh+=w.h;mh/=contacts.length;for(const w of contacts){const d=w.x-mx;sxh+=d*(w.h-mh);sxx+=d*d}/* V87: tip risk from the real wheel footprint; guardrails, walls and drops beside the road no longer fake a rollover */cross=sxx>1e-4?Math.atan(sxh/sxx):0}
- const lateral=Math.atan2(speed*turnRate,9.81)*.55, risk=cross+lateral;
- const severe=Math.abs(cross)>.83-modTip||(Math.abs(cross)>.48-modTip&&Math.abs(risk)>.86-modTip&&Math.abs(speed)>3);
- tipTime=severe?tipTime+dt:Math.max(0,tipTime-dt*2);
- if(tipTime>1.25){overturned=true;tipSide=Math.sign(risk)||1;velocity.set(0,0,0);speed=throttle=turnRate=0;releaseInputs();recoverOverlay.hidden=false;toast('Vehicle overturned — tap Recover');}
+ let mx=0,mz=0,mh=0,minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity,grounded=0;
+ for(const w of contacts){mx+=w.x;mz+=w.z;mh+=w.h;if(w.contact){grounded++;minX=Math.min(minX,w.x);maxX=Math.max(maxX,w.x);minZ=Math.min(minZ,w.z);maxZ=Math.max(maxZ,w.z);}}
+ const n=contacts.length;if(!n)return;mx/=n;mz/=n;mh/=n;
+ let xx=0,zz=0,xh=0,zh=0;
+ for(const w of contacts){const x=w.x-mx,z=w.z-mz,h=w.h-mh;xx+=x*x;zz+=z*z;xh+=x*h;zh+=z*h;}
+ const cross=Math.atan(xx>1e-6?xh/xx:0),along=Math.atan(zz>1e-6?zh/zz:0);
+ // Do not trigger a terrain rollover in midair or from one transient contact.
+ if(grounded<2){tipTime=Math.max(0,tipTime-dt);return;}
+ const p=stabilityProjection(cross,along,tyreLoadAx,tyreLoadAy,stabilityCG());
+ const halfTrack=Math.max(.25,(maxX-minX)*.5),halfBase=Math.max(.25,(maxZ-minZ)*.5);
+ const xCenter=(maxX+minX)*.5-mx,zCenter=(maxZ+minZ)*.5-mz;
+ const sideRisk=Math.abs(p.x-xCenter)/halfTrack,foreRisk=Math.abs(p.z-zCenter)/halfBase;
+ // The current recovery animation is lateral only; longitudinal instability is handled by load transfer.
+ const risk=sideRisk;
+ const severe=risk>1.04&&(maxX-minX>.15||Math.abs(cross)>.40||Math.abs(tyreLoadAy)>gravity*.45);
+ tipTime=severe?tipTime+dt*clamp(risk,1,2.5):Math.max(0,tipTime-dt*2.5);
+ if(tipTime>.85){overturned=true;tipSide=Math.sign(p.x-xCenter)||1;velocity.set(0,0,0);speed=throttle=turnRate=0;releaseInputs();recoverOverlay.hidden=false;toast('Vehicle overturned — tap Recover');}
 }
+
 const resetBase=reset;reset=function(...a){overturned=false;tipTime=0;shiftWait=0;shiftCut=0;recoverOverlay.hidden=true;releaseInputs();return resetBase(...a)};
 const beamGroup=new THREE.Group();body.add(beamGroup);
 // Soft feathered 2D headlight fan planes (zero hollow 3D cone rings) + crimson brake halo bloom sprites.
