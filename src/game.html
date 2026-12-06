@@ -2775,14 +2775,32 @@ function obstaclePenetration(x,z,fx,fz,offsets,radius,obstacle,result){
   const d=Math.sqrt(d2);result.pen=sum-d;result.nx=d>.001?dx/d:1;result.nz=d>.001?dz/d:0;
  }
 }
+// P09: continuous circle sweep against the vehicle's longitudinal collision samples.
+function sweptCircleTime(x,z,dx,dz,ox,oz,r){
+ const px=x-ox,pz=z-oz,c=px*px+pz*pz-r*r,a=dx*dx+dz*dz,b=px*dx+pz*dz;
+ if(c<=0)return b<0?0:Infinity;
+ if(a<1e-12||b>=0)return Infinity;
+ const disc=b*b-a*c;if(disc<0)return Infinity;
+ const t=(-b-Math.sqrt(disc))/a;return t>=0&&t<=1?t:Infinity;
+}
+function sweepVehicleObstacle(x,z,nx,nz,fx,fz,offsets,radius,o,result){
+ const dx=nx-x,dz=nz-z,sum=radius+o.r;
+ for(const a of offsets){
+  const sx=x+fx*a,sz=z+fz*a,t=sweptCircleTime(sx,sz,dx,dz,o.x,o.z,sum);
+  if(t>=result.t)continue;
+  const hx=sx+dx*t-o.x,hz=sz+dz*t-o.z,len=Math.hypot(hx,hz);
+  if(len<1e-8)continue;
+  result.t=t;result.nx=hx/len;result.nz=hz/len;
+ }
+}
 /* COLLISION_PERF_HELPERS_END */
 const collisionGrid=new Map();for(let r of solid){let k=Math.floor(r.x/8)+','+Math.floor(r.z/8);if(!collisionGrid.has(k))collisionGrid.set(k,[]);collisionGrid.get(k).push(r)}
 const collisionCandidates=[],collisionHit={pen:0,nx:0,nz:0},trafficObstacle={x:0,z:0,r:1.25};let collisionSolidCount=-1,collisionLargest=0,collisionShapeKey='',collisionShape=[];
 function neighbors(x,z,radius){
- if(collisionSolidCount!==solid.length){collisionSolidCount=solid.length;collisionLargest=0;for(const o of solid)collisionLargest=Math.max(collisionLargest,o.r||0)}
+ if(collisionSolidCount!==solid.length){collisionSolidCount=solid.length;collisionLargest=0;collisionGrid.clear();for(const o of solid){collisionLargest=Math.max(collisionLargest,o.r||0);const k=Math.floor(o.x/8)+','+Math.floor(o.z/8);if(!collisionGrid.has(k))collisionGrid.set(k,[]);collisionGrid.get(k).push(o)}}
  return collisionQuery(collisionGrid,x,z,radius,collisionLargest,collisionCandidates)
 }
-function collisionVehicleShape(halfLength,radius){const key=halfLength+':'+radius+':'+contacts.length;if(key!==collisionShapeKey){collisionShapeKey=key;collisionShape=contacts.length>4?collisionOffsets(halfLength,radius):[-halfLength,0,halfLength]}return collisionShape}
+function collisionVehicleShape(halfLength,radius){const key=halfLength+':'+radius+':'+contacts.length;if(key!==collisionShapeKey){collisionShapeKey=key;collisionShape=collisionOffsets(halfLength,radius)}return collisionShape}
 const mass=2250,gravity=9.81;let stampDist=0,splashClock=0;const cableGeo=new THREE.BufferGeometry();cableGeo.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,0,0,0],3));const cable=new THREE.Line(cableGeo,new THREE.LineBasicMaterial({color:0xc4c9c4}));cable.frustumCulled=false;cable.visible=false;scene.add(cable);
 function toggleWinch(){if(winching){winching=false;winchTarget=null;return}let candidates=solid.filter(o=>o.r>.35&&Math.hypot(o.x-pos.x,o.z-pos.z)>3&&Math.hypot(o.x-pos.x,o.z-pos.z)<22&&waterDepth(o.x,o.z)<.15);candidates.sort((a,b)=>Math.hypot(a.x-pos.x,a.z-pos.z)-Math.hypot(b.x-pos.x,b.z-pos.z));if(!candidates.length){toast('No nearby recovery anchor');return}let p=candidates[0];winchTarget=V(p.x,ground(p.x,p.z)+.6,p.z);winching=true;toast('Winch attached to nearby obstacle')}
 // V65: Dynamic simcade steering.
@@ -3054,15 +3072,37 @@ const loadAZ=(velocity.z-loadStartVZ)/Math.max(dt,.0001);
 const loadAlpha=1-Math.exp(-dt*8);
 tyreLoadAx=lerp(tyreLoadAx,clamp(loadAX*f.x+loadAZ*f.z,-gravity,gravity),loadAlpha);
 tyreLoadAy=lerp(tyreLoadAy,clamp(loadAX*r.x+loadAZ*r.z,-gravity,gravity),loadAlpha);
-let nx,nz;if(EXT)[nx,nz]=worldBound(pos.x+velocity.x*dt,pos.z+velocity.z*dt);else{nx=clamp(pos.x+velocity.x*dt,-HALF+5,HALF-5);nz=clamp(pos.z+velocity.z*dt,-HALF+5,HALF-5);}{/* V83: map edge feedback */const ex=pos.x+velocity.x*dt,ez=pos.z+velocity.z*dt,cx=ex-nx,cz=ez-nz,cl=Math.hypot(cx,cz);if(cl>1e-5){const ux=cx/cl,uz=cz/cl,vo=velocity.x*ux+velocity.z*uz;if(vo>0){velocity.x-=vo*ux;velocity.z-=vo*uz}edgePush+=dt;if(edgePush>.6&&performance.now()-edgeToastAt>7000){edgeToastAt=performance.now();toast('Edge of the map — turn around')}}else edgePush=Math.max(0,edgePush-dt)}f.set(Math.sin(yaw),0,Math.cos(yaw));const bodyRadius=driveProfile.width*.90,bodyHalf=driveProfile.halfLength,shape=collisionVehicleShape(bodyHalf,bodyRadius);collisionHit.pen=0;collisionHit.nx=collisionHit.nz=0;
-for(const o of neighbors(nx,nz,bodyHalf+bodyRadius))obstaclePenetration(nx,nz,f.x,f.z,shape,bodyRadius,o,collisionHit);
-for(const a of traffic){if(a===tow)continue;trafficObstacle.x=a.g.position.x;trafficObstacle.z=a.g.position.z;obstaclePenetration(nx,nz,f.x,f.z,shape,bodyRadius,trafficObstacle,collisionHit)}
-let deepest=collisionHit.pen,ux=collisionHit.nx,uz=collisionHit.nz;if(deepest>0){let c=Math.min(Math.abs(vf)>.03?.18:.04,deepest);nx+=ux*c;nz+=uz*c;// V59: also resolves overlap while stopped
-let vn=velocity.x*ux+velocity.z*uz;if(vn<0){if(vn<-2)condition[vehicleIndex].damage=clamp(condition[vehicleIndex].damage+Math.abs(vn)*.25*(modArmor?.45:1),0,100);velocity.x-=vn*ux;velocity.z-=vn*uz}}// Prevent climbing near-vertical cliff faces, without blocking ordinary rock mounds.
+let nx,nz;if(EXT)[nx,nz]=worldBound(pos.x+velocity.x*dt,pos.z+velocity.z*dt);else{nx=clamp(pos.x+velocity.x*dt,-HALF+5,HALF-5);nz=clamp(pos.z+velocity.z*dt,-HALF+5,HALF-5);}{/* V83: map edge feedback */const ex=pos.x+velocity.x*dt,ez=pos.z+velocity.z*dt,cx=ex-nx,cz=ez-nz,cl=Math.hypot(cx,cz);if(cl>1e-5){const ux=cx/cl,uz=cz/cl,vo=velocity.x*ux+velocity.z*uz;if(vo>0){velocity.x-=vo*ux;velocity.z-=vo*uz}edgePush+=dt;if(edgePush>.6&&performance.now()-edgeToastAt>7000){edgeToastAt=performance.now();toast('Edge of the map — turn around')}}else edgePush=Math.max(0,edgePush-dt)}f.set(Math.sin(yaw),0,Math.cos(yaw));const bodyRadius=driveProfile.width*.90,bodyHalf=driveProfile.halfLength,shape=collisionVehicleShape(bodyHalf,bodyRadius);// P09: test the full displacement before endpoint overlap resolution.
+const sweep={t:Infinity,nx:0,nz:0},dxMove=nx-pos.x,dzMove=nz-pos.z;
+const moveLen=Math.hypot(dxMove,dzMove);
+const candidates=neighbors((pos.x+nx)*.5,(pos.z+nz)*.5,bodyHalf+bodyRadius+moveLen*.5);
+for(const o of candidates)sweepVehicleObstacle(pos.x,pos.z,nx,nz,f.x,f.z,shape,bodyRadius,o,sweep);
+for(const a of traffic){if(a===tow)continue;trafficObstacle.x=a.g.position.x;trafficObstacle.z=a.g.position.z;sweepVehicleObstacle(pos.x,pos.z,nx,nz,f.x,f.z,shape,bodyRadius,trafficObstacle,sweep);}
+const resolveImpact=(ux,uz)=>{
+ const vn=velocity.x*ux+velocity.z*uz;
+ if(vn>=0)return;
+ if(vn<-2)condition[vehicleIndex].damage=clamp(condition[vehicleIndex].damage+Math.abs(vn)*.25*(modArmor?.45:1),0,100);
+ velocity.x-=vn*ux;velocity.z-=vn*uz;
+};
+if(sweep.t<=1){
+ const t=Math.max(0,sweep.t-.002/Math.max(moveLen,.002));
+ nx=pos.x+dxMove*t;nz=pos.z+dzMove*t;
+ resolveImpact(sweep.nx,sweep.nz);
+}
+// Resolve existing overlaps, including rotation in place and spawn contacts.
+for(let pass=0;pass<3;pass++){
+ collisionHit.pen=0;collisionHit.nx=collisionHit.nz=0;
+ for(const o of neighbors(nx,nz,bodyHalf+bodyRadius))obstaclePenetration(nx,nz,f.x,f.z,shape,bodyRadius,o,collisionHit);
+ for(const a of traffic){if(a===tow)continue;trafficObstacle.x=a.g.position.x;trafficObstacle.z=a.g.position.z;obstaclePenetration(nx,nz,f.x,f.z,shape,bodyRadius,trafficObstacle,collisionHit);}
+ if(collisionHit.pen<=1e-5)break;
+ const ux=collisionHit.nx,uz=collisionHit.nz,c=Math.min(.25,collisionHit.pen+.002);
+ nx+=ux*c;nz+=uz*c;resolveImpact(ux,uz);
+}
+// Prevent climbing near-vertical cliff faces, without blocking ordinary rock mounds.
 const cliffHit=(x1,z1)=>{let d=Math.hypot(x1-pos.x,z1-pos.z);if(d<=.0001)return null;for(let w of contacts){let ox=Math.cos(yaw)*w.x+Math.sin(yaw)*w.z,oz=-Math.sin(yaw)*w.x+Math.cos(yaw)*w.z;let fromX=pos.x+ox,fromZ=pos.z+oz,toX=x1+ox,toZ=z1+oz;// Only true mesa faces should block progress. Ordinary grass, ruts, rocks and bridge approaches are driveable.
 if(Math.max(mesa(fromX,fromZ),mesa(toX,toZ))<2.8)continue;if(ground(toX,toZ)-ground(fromX,fromZ)>d*1.22+.16)return {x:toX,z:toZ};}return null};
 let hit=cliffHit(nx,nz);if(hit){// V59: remove the velocity going into the cliff face (rebound only on real impacts) and slide along it.
-let gx=ground(hit.x+.4,hit.z)-ground(hit.x-.4,hit.z),gz=ground(hit.x,hit.z+.4)-ground(hit.x,hit.z-.4),gl=Math.hypot(gx,gz)||1;gx/=gl;gz/=gl;let vn=velocity.x*gx+velocity.z*gz;if(vn>0){if(vn>4)condition[vehicleIndex].damage=clamp(condition[vehicleIndex].damage+(vn-4)*.4*(modArmor?.45:1),0,100);const k=vn>2?1.25:1;velocity.x-=k*vn*gx;velocity.z-=k*vn*gz;}
+let gx=ground(hit.x+.4,hit.z)-ground(hit.x-.4,hit.z),gz=ground(hit.x,hit.z+.4)-ground(hit.x,hit.z-.4),gl=Math.hypot(gx,gz)||1;gx/=gl;gz/=gl;let vn=velocity.x*gx+velocity.z*gz;if(vn>0){if(vn>4)condition[vehicleIndex].damage=clamp(condition[vehicleIndex].damage+(vn-4)*.4*(modArmor?.45:1),0,100);velocity.x-=vn*gx;velocity.z-=vn*gz;}
 if(EXT)[nx,nz]=worldBound(pos.x+velocity.x*dt,pos.z+velocity.z*dt);else{nx=clamp(pos.x+velocity.x*dt,-HALF+5,HALF-5);nz=clamp(pos.z+velocity.z*dt,-HALF+5,HALF-5);}if(cliffHit(nx,nz)){nx=pos.x;nz=pos.z;const inward=Math.max(0,velocity.x*gx+velocity.z*gz);velocity.x-=inward*gx;velocity.z-=inward*gz;}}pos.x=nx;pos.z=nz;s=support(nx,nz,yaw,dt);const bob=smooth(.35,.9,depth);// V63: gentle bobbing in deep water
 [pitch,pr]=damp(pitch,pr,clamp(s.pitch-clamp(Fz/mass,-6,6)*.012+Math.sin(waterClock.value*1.9)*.02*bob,-.48,.48),9,dt);[roll,rr]=damp(roll,rr,clamp(s.roll+clamp(Fx/mass,-6,6)*.012+clamp(vf*turnRate,-8.5,8.5)*.014+Math.sin(waterClock.value*1.3+1)*.03*bob,-.37,.37),9,dt);constrainPose(dt,s.height+CH,!low&&!winching&&depth<.10&&mud<.65);speed=velocity.dot(f);if(Math.abs(speed)<.12&&!gas&&!rev) speed=0;transmissionTick(dt);for(let w of contacts){fitWheel(w,dt);w.steer=w.front?ackermann(angle,w.x):0;let heading=yaw+w.steer,offset=V(w.x,0,w.z).applyAxisAngle(V(0,1,0),yaw),wheelVelocity=velocity.clone().addScaledVector(V(offset.z,0,-offset.x),yawChange/dt);let rollingSpeed=wheelVelocity.x*Math.sin(heading)+wheelVelocity.z*Math.cos(heading);let sf=surface(w.wx,w.wz),slipGain=sf==='Deep mud'?6.0:sf==='Wet mud'?2.4:sf==='Water'?1.1:sf==='Grass'?.5:.12;const p06Bog=!inQuarry&&w.p06Soil>0?clamp(p06Soil/Math.max(p03LongUsed,1),0,1.5)*w.p06Soil*(1-smooth(.4,3,Math.abs(rollingSpeed))):0;
 let targetOmega=rollingSpeed/R*(brake?.72:1)+(brake?0:throttle*slipGain*(low?.45:1)*(1+2*p06Bog));w.omega=lerp(w.omega,targetOmega,1-Math.exp(-dt*(brake?22:16)));
