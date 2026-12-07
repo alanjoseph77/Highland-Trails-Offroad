@@ -7,7 +7,8 @@ function buildWorldExtensions() {
   const dir = path.join(__dirname, '..', 'src', 'extensions');
   if (!fs.existsSync(dir)) return '';
   return fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort().map(f => {
-    const src = fs.readFileSync(path.join(dir, f), 'utf8').trim();
+    // `/*@include ../relative/file.js*/` inlines a helper module (e.g. the Challenge Park) into an extension.
+    const src = fs.readFileSync(path.join(dir, f), 'utf8').trim().replace(/\/\*@include ([^*]+)\*\//g, (_, rel) => fs.readFileSync(path.join(dir, rel.trim()), 'utf8'));
     new Function('return (\n' + src + '\n)');
     if (/<\/script/i.test(src)) throw Error(f + ' must not contain a closing script tag');
     return src;
