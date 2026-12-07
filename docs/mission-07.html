@@ -270,7 +270,7 @@ function summitD(x,z){return Math.hypot(x-summit.x,z-summit.z)}
 for(const a of adventure){if(a.name==='Highland link road')continue;for(const p of a.p){const n=nearest(p.x,p.z);if(!n||bridge(n.s))continue;const w=width(n.s),k=1-smooth(w+1,w+18,n.d);if(k<=0)continue;p.y=mix(p.y,roadY({y:n.y,s:n.s,side:clamp(n.side,-w,w)})-.04,k);if(k>.98)p.pin=1}}
 // V91: grade limiter. Spline overshoot and the pull onto the main road's height left 55-68% ramps on the lake rim,
 // lower cliff traverse and Dune quarry that stalled every vehicle; cap each trail's grade (rock crawl stays steeper).
-for(const a of adventure){const g=a.type==='expert'?.6:.40,P=a.p,n=P.length;if(n<3)continue;const fix=i=>i===0||i===n-1||P[i].pin;for(let it=0;it<24;it++){for(let i=1;i<n;i++){if(fix(i))continue;const d=a.dist[i]-a.dist[i-1];P[i].y=clamp(P[i].y,P[i-1].y-g*d,P[i-1].y+g*d)}for(let i=n-2;i>=0;i--){if(fix(i))continue;const d=a.dist[i+1]-a.dist[i];P[i].y=clamp(P[i].y,P[i+1].y-g*d,P[i+1].y+g*d)}}}
+for(const a of adventure){const g=a.type==='expert'?.6:a.type==='ice'?.2:.40,P=a.p,n=P.length;if(n<3)continue;const fix=i=>i===0||i===n-1||P[i].pin;for(let it=0;it<24;it++){for(let i=1;i<n;i++){if(fix(i))continue;const d=a.dist[i]-a.dist[i-1];P[i].y=clamp(P[i].y,P[i-1].y-g*d,P[i-1].y+g*d)}for(let i=n-2;i>=0;i--){if(fix(i))continue;const d=a.dist[i+1]-a.dist[i];P[i].y=clamp(P[i].y,P[i+1].y-g*d,P[i+1].y+g*d)}}}
 const eBins=new Map(),EC=24;
 for(let a of adventure)for(let i=0;i<a.p.length-1;i++){let p=a.p[i],q=a.p[i+1];for(let X=Math.floor((Math.min(p.x,q.x)-28)/EC);X<=Math.floor((Math.max(p.x,q.x)+28)/EC);X++)for(let Z=Math.floor((Math.min(p.z,q.z)-28)/EC);Z<=Math.floor((Math.max(p.z,q.z)+28)/EC);Z++){let k=X+','+Z;if(!eBins.has(k))eBins.set(k,[]);eBins.get(k).push([a,i]);}}
 function extraNear(x,z){let best=Infinity,out=null;for(let [a,i] of eBins.get(Math.floor(x/EC)+','+Math.floor(z/EC))||[]){let p=a.p[i],q=a.p[i+1],dx=q.x-p.x,dz=q.z-p.z,l=dx*dx+dz*dz,t=clamp(((x-p.x)*dx+(z-p.z)*dz)/l,0,1),ox=x-p.x-dx*t,oz=z-p.z-dz*t,d=ox*ox+oz*oz;if(d<best){best=d;out={a,d:Math.sqrt(d),y:mix(p.y,q.y,t),s:mix(a.dist[i],a.dist[i+1],t),side:(-dz*ox+dx*oz)/Math.sqrt(l),i,dx:dx/Math.sqrt(l),dz:dz/Math.sqrt(l)}}}return out}
@@ -4602,7 +4602,7 @@ inst(railBox,new THREE.MeshStandardMaterial({color:0xe3a331,emissive:0x573000}),
 reportProgress(82,inMission?'Building mission terrain\u2026':'Preparing showroom & weather\u2026');
 await yieldTick();
 if((!inMission||SOLO_EXT)&&worldExtensions.length){try{const ext=worldExtensions.find(e=>e.id===SOLO_EXT)||worldExtensions[0];EXT=await ext.create({THREE,scene,renderer,mobile,HALF,mainGround:terrainGround,solid,inst,outerLand,reportProgress,yieldTick,solo:!!SOLO_EXT})}catch(e){console.warn('World extension failed to load',e);EXT=null}}
-const grip={Asphalt:.98,Timber:.72,'Dirt trail':.85,Grass:.61,Rock:.88,'Wet mud':.43,'Deep mud':.38,Water:.46,Snow:.42,Ice:.19};/* COLLISION_PERF_HELPERS_START */
+const grip={Asphalt:.98,Timber:.72,'Dirt trail':.85,Grass:.61,Rock:.88,'Wet mud':.43,'Deep mud':.38,Water:.46,Snow:.48,Ice:.30};/* V92: Ice .19 capped climbing at ~13% after the loose-surface factor, so the Alpine ice trail (up to 26%) was impossible *//* COLLISION_PERF_HELPERS_START */
 function collisionQuery(grid,x,z,radius,maxObstacleRadius,out){
  out.length=0;
  const reach=radius+maxObstacleRadius;

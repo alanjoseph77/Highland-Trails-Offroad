@@ -2757,7 +2757,7 @@ inst(railBox,new THREE.MeshStandardMaterial({color:0xe3a331,emissive:0x573000}),
 reportProgress(82,inMission?'Building mission terrain…':'Preparing showroom & weather…');
 await yieldTick();
 if((!inMission||SOLO_EXT)&&worldExtensions.length){try{const ext=worldExtensions.find(e=>e.id===SOLO_EXT)||worldExtensions[0];EXT=await ext.create({THREE,scene,renderer,mobile,HALF,mainGround:terrainGround,solid,inst,outerLand,reportProgress,yieldTick,solo:!!SOLO_EXT})}catch(e){console.warn('World extension failed to load',e);EXT=null}}
-const grip={Asphalt:.98,Timber:.72,'Dirt trail':.85,Grass:.61,Rock:.88,'Wet mud':.43,'Deep mud':.38,Water:.46,Snow:.42,Ice:.19};/* COLLISION_PERF_HELPERS_START */
+const grip={Asphalt:.98,Timber:.72,'Dirt trail':.85,Grass:.61,Rock:.88,'Wet mud':.43,'Deep mud':.38,Water:.46,Snow:.48,Ice:.30};/* V92: Ice .19 capped climbing at ~13% after the loose-surface factor, so the Alpine ice trail (up to 26%) was impossible *//* COLLISION_PERF_HELPERS_START */
 function collisionQuery(grid,x,z,radius,maxObstacleRadius,out){
  out.length=0;
  const reach=radius+maxObstacleRadius;
