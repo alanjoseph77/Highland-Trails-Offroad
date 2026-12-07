@@ -82,7 +82,7 @@ function installForestExpedition(){
  const kcode={dirt:0,rock:1,mud:2,risk:3};
  for(let j=0;j<=NZ;j++)for(let i=0;i<=NX;i++){const x=X0+i*st,z=Z0+j*st,k=j*SX+i,r=nearRoad(x,z),w=widthFor(r),kind=kindFor(r),h=heightAt(x,z,r);
   Hg[k]=h;Rg[k]=Number.isFinite(r.d)?r.d/w:99;Kg[k]=kcode[kind];Ig[k]=r.id;
-  let m=0;if(kind==='mud'){const core=1-sm((Rg[k]-.85)/.75),wave=.5+.5*Math.sin(x*.12+z*.17),pocket=sm((fbm(x*.09+3,z*.09)-.55)/.12);m=core*(.30+.16*wave+.30*pocket)}
+  let m=0;if(kind==='mud'){const core=1-sm((Rg[k]-.85)/.75),wave=.5+.5*Math.sin(x*.12+z*.17),pocket=sm((fbm(x*.09+3,z*.09)-.55)/.12);m=core*(r.id===0?.20+.12*wave+.36*pocket:.25+.13*wave+.34*pocket)}/* V91: the main-route bog was 150 m of unbroken deep mud (every vehicle stalled); now wet ruts with deep pockets */
   else if(Rg[k]<1.2)m=.18*sm((fbm(x*.21+4,z*.21)-.62)/.12);
   Mg[k]=cl(m,0,1);const rv=riverMask(z);Wg[k]=rv>.35&&h<waterY6?waterY6-h:0}
  const fld=(a,x,z)=>{const u=cl((x-X0)/st,0,NX-1e-4),v=cl((z-Z0)/st,0,NZ-1e-4),i=Math.floor(u),j=Math.floor(v),s=u-i,t=v-j,k=j*SX+i;
@@ -146,7 +146,7 @@ function installForestExpedition(){
  function chunked(geo,mat,items,tint=false,cell=170,range=320){const cells=new Map();for(const a of items){const k=Math.floor(a.x/cell)+','+Math.floor(a.z/cell);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(a)}
   const o=new THREE.Object3D();for(const list of cells.values()){const m=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((a,i)=>{o.position.set(a.x,a.y,a.z);o.rotation.set(a.rx||0,a.rot||0,a.rz||0);o.scale.set(a.sx,a.sy,a.sz);o.updateMatrix();m.setMatrixAt(i,o.matrix);if(tint&&a.color)m.setColorAt(i,a.color)});m.computeBoundingSphere();m.receiveShadow=true;world.add(m);
    const c=m.boundingSphere.center;lod6.push({m,x:c.x,z:c.z,r:m.boundingSphere.radius,range:vr(range)})}}
- function lodTick6(){const cx=camera.position.x,cz=camera.position.z;for(const L of lod6){const d=Math.hypot(L.x-cx,L.z-cz)-L.r;L.m.visible=d<L.range}}
+ function lodTick6(){const cx=pos.x,cz=pos.z;/* V91: follow the car, so a recovery or Areas jump shows the new area at once */for(const L of lod6){const d=Math.hypot(L.x-cx,L.z-cz)-L.r;L.m.visible=d<L.range}}
  // ---- Forest: mixed conifers and broadleaf trees with height, lean and colour variation; dense along trails, thinner beyond.
  if(typeof reportProgress==='function')reportProgress(95,'Growing pines, cedars and broadleaf trees…');
  const A=quarryTreeAssets,pines=[],leafy=[],bushes=[];
@@ -218,7 +218,7 @@ function installForestExpedition(){
  $('garageStart').onclick=()=>startDrive();$('garageStart').textContent='Enter Highland Forest';
  resumeBtn.hidden=true;careerTick=()=>{};expeditionTick=()=>{};saveExpedition=()=>{};
  const prevReset06=reset;
- reset=function(...args){if(args.length===0){const k=near(pos.x,pos.z);if(Rg[k]<1.6&&Wg[k]<=0){lastSafe.set(pos.x,0,pos.z)}else{const back=checkpoint>0?marks[checkpoint-1]:{x:startX,z:startZ};lastSafe.set(back.x,0,back.z)}const t=marks[Math.min(checkpoint,marks.length-1)];lastSafeYaw=t?Math.atan2(t.x-lastSafe.x,t.z-lastSafe.z):lastSafeYaw;return prevReset06(lastSafe,lastSafeYaw)}return prevReset06(...args)};
+ reset=function(...args){if(args.length===0){const k=near(pos.x,pos.z);if(Rg[k]<1.6&&Wg[k]<=0){lastSafe.set(pos.x,0,pos.z)}else{const back=checkpoint>0?marks[checkpoint-1]:{x:startX,z:startZ};lastSafe.set(back.x,0,back.z)}const t=marks[Math.min(checkpoint,marks.length-1)];lastSafeYaw=t?Math.atan2(t.x-lastSafe.x,t.z-lastSafe.z):lastSafeYaw;const r6=prevReset06(lastSafe,lastSafeYaw);try{lodTick6()}catch(e){}return r6}const r6=prevReset06(...args);try{lodTick6()}catch(e){}return r6};/* V91: refresh chunk visibility right after a recovery / Areas jump */
  let clk06=0;const oldStep06=stepPhysics;stepPhysics=function(dt){oldStep06(dt);clk06+=dt;if(clk06>=.25){clk06=0;updateUi06();lodTick6()}};
  reset(lastSafe,lastSafeYaw);setForestWeather();lodTick6();beacon.position.set(marks[0].x,ground(marks[0].x,marks[0].z)+.12,marks[0].z);updateMarker();updateUi06();
  // Hooks for tests and the planned multiplayer convoy (six spawn slots behind base camp).
