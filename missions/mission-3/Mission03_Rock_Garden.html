@@ -90,7 +90,8 @@ function installRockGarden(){
   // Subtle drainage dips & cross-axle ruts in Flex Garden (z = 42..6).
   const flexDip=smooth(4,10,z)*(1-smooth(38,44,z))*(1-smooth(5,10,d))*0.24*Math.sin((x-center03(z))*1.4+z*.55);
   const ch=crawlHeight03(x,z);
-  let h=1.2+climb+stairZone*steps*0.45+trailNoise+canyonHeight-flexDip+ch*(1-canyonWall*.6);
+  const grain=ch>.04?((fb(x*1.7+3,z*1.7-2)-.5)*.07+(fb(x*3.9+8,z*3.9)-.5)*.035)*smooth(.04,.25,ch):0;/* V96 granite grain on slabs */
+   let h=1.2+climb+stairZone*steps*0.45+trailNoise+canyonHeight-flexDip+ch*(1-canyonWall*.6)+grain;
   // Flatten staging pad (z > 114) and Summit pad (z < -120).
   const flatStart=smooth(112,122,z),flatEnd=smooth(-118,-128,z);
   if(flatStart>0)h=lerp(h,1.25+.08*(noiseMid-.5)+canyonHeight*.8,flatStart*(1-canyonWall*.4));
@@ -123,7 +124,16 @@ function installRockGarden(){
  geo03.setAttribute('wetness',new THREE.BufferAttribute(wet03,1));
  geo03.setAttribute('rockness',new THREE.BufferAttribute(rock03,1));
  geo03.computeVertexNormals();
+ {const nrm=geo03.attributes.normal;for(let i=0;i<a03.count;i++){const ny=nrm.getY(i),k=.70+.30*smooth(.5,.93,ny);colors03[i*3]*=k;colors03[i*3+1]*=k;colors03[i*3+2]*=k*.98;if(ny<.82)rock03[i]=Math.max(rock03[i],.85)}geo03.attributes.color.needsUpdate=true;geo03.attributes.rockness.needsUpdate=true}
  const mat03=new THREE.MeshStandardMaterial({vertexColors:true,map:rockTex,bumpMap:mobile?null:rockTex,bumpScale:.09,roughness:.92,metalness:.03});
+ mat03.onBeforeCompile=sh=>{sh.uniforms.rgRock={value:rockTex};sh.vertexShader='attribute float rockness; varying float rgR; varying vec3 rgP; varying vec3 rgN;\n'+sh.vertexShader;sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nrgR=rockness;rgP=position;rgN=normal;');
+  sh.fragmentShader='uniform sampler2D rgRock; varying float rgR; varying vec3 rgP; varying vec3 rgN;\n'+sh.fragmentShader;sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+  vec3 tw=pow(abs(normalize(rgN)),vec3(4.));tw/=max(.001,tw.x+tw.y+tw.z);
+  vec3 g=texture2D(rgRock,rgP.yz*.31).rgb*tw.x+texture2D(rgRock,rgP.xz*.31).rgb*tw.y+texture2D(rgRock,rgP.xy*.31).rgb*tw.z;
+  vec3 g2=texture2D(rgRock,rgP.xz*.071+vec2(.37,.11)).rgb;
+  vec3 granite=diffuse*(.42+.95*g)*(.84+.3*g2.r);
+  diffuseColor.rgb=mix(diffuseColor.rgb,granite,clamp(rgR*1.15,0.,1.));`)};
+ mat03.customProgramCacheKey=()=>'m03-granite-v96';
  const groundMesh03=new THREE.Mesh(geo03,mat03);groundMesh03.receiveShadow=true;landscape.add(groundMesh03);
  function field03(a,x,z){
   const u=clamp((x+120)/sx03,0,nx03-.0001),v=clamp((z+150)/szStep03,0,nz03-.0001),i=Math.floor(u),j=Math.floor(v),s=u-i,t=v-j,k=j*sz03+i;

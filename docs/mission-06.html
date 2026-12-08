@@ -4804,7 +4804,14 @@ function support(x,z,yaw,dt,init=false){
 // Use a tyre-sized footprint, rather than a single terrain vertex.  This removes the
 // sharp contact changes at heightfield triangle seams (most noticeable on mobile)
 // while retaining the larger rocks, ruts and bridge profile.
-function contactHeight(x,z){const center=ground(x,z),g=(px,pz)=>center+clamp(ground(px,pz)-center,-.3,.3);/* V87: a neighbouring cliff wall or shelf drop can only nudge a wheel, never lift it */const a=.52*modTyreK,b=.37*modTyreK,cardinal=(g(x+a,z)+g(x-a,z)+g(x,z+a)+g(x,z-a))*.13,diagonal=(g(x+b,z+b)+g(x-b,z+b)+g(x+b,z-b)+g(x-b,z-b))*.065;return center*.22+cardinal+diagonal;}
+function contactHeight(x,z,hd=yaw){/* V96: the tyre is a circle, not a point. Sample along its rolling direction and take the
+ envelope (ground minus the circle's sag at that offset), so a wheel meeting a rock ledge rolls up onto it instead of sinking
+ into the face; tread width is sampled too. Climb is capped below the tyre radius so a wall beside/ahead can't lift it. */
+ const center=ground(x,z),r=R*.97,fx=Math.sin(hd),fz=Math.cos(hd);let env=center;
+ for(let i=0;i<4;i++){const k=TYRE_K[i]*r,sag=r-Math.sqrt(r*r-k*k),g1=ground(x+fx*k,z+fz*k)-sag,g2=ground(x-fx*k,z-fz*k)-sag;if(g1>env)env=g1;if(g2>env)env=g2}
+ const t=.12*modTyreK;for(const l of [-t,t]){const g=ground(x+fz*l,z-fx*l);if(g>env)env=g}
+ return Math.min(env,center+r*.85);}
+var TYRE_K=[.28,.52,.72,.86];
 // V72-A: Suspension spring/damper load estimate
 function updateSuspensionLoad(w,previousTravel,wasContact,dt,init){
  const rawRate=!init&&dt>0&&wasContact&&w.contact?clamp((w.travel-previousTravel)/dt,-1.5,1.5):0;
