@@ -13982,14 +13982,14 @@ window.HighlandTrails={__ext:()=>EXT,__sim:(n,k)=>{if(k!=null){keys.clear();for(
 function dynResTick(now){if(paused||garageOpen||document.hidden){dynT0=0;return}if(!dynT0){dynT0=now;dynN=0;return}dynN++;const span=now-dynT0;if(span<2000)return;const fps=dynN*1000/span;dynT0=now;dynN=0;let s=dynScale;if(fps<38){if(s>.79)s=Math.max(.78,s-.1);else if(renderer.shadowMap.enabled&&!dynSlow){dynSlow=1;renderer.shadowMap.enabled=false}}else if(fps>50&&s<1)s=Math.min(1,s+.06);if(s!==dynScale){dynScale=s;renderer.setPixelRatio(qualityPR*dynScale)}}
 let lastRiverFx=-Infinity; /* V97 Meta Quest VR (WebXR). Seated in the driver's seat, the cockpit fixed to the vehicle; Touch controllers drive.
    Right trigger gas, left trigger brake/reverse, left stick steer (right stick too), A = 4L, B = recovery,
-   X = diff locks, Y = level-horizon comfort, both grips = recenter seat. Only offered where immersive-vr exists. */
+   X = diff locks, Y = level-horizon comfort, right grip = D/R gear, left grip = recenter seat. Only offered where immersive-vr exists. */
 const vr={on:false,gas:0,brake:0,steer:0,level:false,outer:null,inner:null,panel:null,ctx:null,tex:null,prevBtn:{},hudT:0,prevMode:0,shadows:false,hapT:0};
 function vrActive(){return vr.on&&renderer.xr.isPresenting}
 function vrModelEye(){const model=activeGuest?activeGuest.root:originalModel;return {model,eye:activeGuest?(activeGuest.eye?activeGuest.eye.clone().add(V(0,-.02,.42)):V(-.45,1.64,.48)):V(-.34,1.52,.42)}}
 function vrHud(){const g=vr.ctx;if(!g)return;g.clearRect(0,0,512,200);g.fillStyle='rgba(14,22,19,.82)';g.beginPath();g.roundRect(4,4,504,192,22);g.fill();g.strokeStyle='rgba(240,190,114,.7)';g.lineWidth=3;g.stroke();
  g.fillStyle='#f6e9c8';g.font='bold 64px sans-serif';g.textAlign='left';g.fillText(String(Math.round(Math.abs(speed)*3.6)),26,82);g.font='22px sans-serif';g.fillStyle='#c9b48a';g.fillText('km/h',28,110);
  g.textAlign='right';g.font='bold 30px sans-serif';g.fillStyle=low?'#f0be72':'#7d8a80';g.fillText(low?'4L':'4H',486,52);g.fillStyle=(setup.rear||setup.front)?'#f0be72':'#7d8a80';g.fillText('LOCK',486,90);g.fillStyle='#f6e9c8';g.fillText(driveMode,400,52);
- g.textAlign='left';g.font='22px sans-serif';g.fillStyle='#e8dcc0';const t=($('toast').textContent||$('mission').textContent||'').slice(0,46);g.fillText(t,26,158);g.fillStyle='#8d9a90';g.font='17px sans-serif';g.fillText('A 4L  B Recover  X Locks  Y Horizon  Grips Recenter',26,186);vr.tex.needsUpdate=true}
+ g.textAlign='left';g.font='22px sans-serif';g.fillStyle='#e8dcc0';const t=($('toast').textContent||$('mission').textContent||'').slice(0,46);g.fillText(t,26,158);g.fillStyle='#8d9a90';g.font='17px sans-serif';g.fillText('R-grip D/R  A 4L  B Recover  X Locks  Y Horizon  L-grip Recenter',26,186);vr.tex.needsUpdate=true}
 function vrBuild(){if(vr.outer)return;vr.outer=new THREE.Group();vr.inner=new THREE.Group();vr.outer.add(vr.inner);
  const cv=document.createElement('canvas');cv.width=512;cv.height=200;vr.ctx=cv.getContext('2d');vr.tex=new THREE.CanvasTexture(cv);vr.tex.colorSpace=THREE.SRGBColorSpace;
  vr.panel=new THREE.Mesh(new THREE.PlaneGeometry(.36,.14),new THREE.MeshBasicMaterial({map:vr.tex,transparent:true,depthTest:false}));vr.panel.renderOrder=999;vr.panel.position.set(.06,-.30,-.55);vr.panel.rotation.x=-.42;vr.outer.add(vr.panel)}
@@ -14005,10 +14005,11 @@ function vrTick(dt){if(!vrActive())return;vrAttach();if(vr.autoRc>0){vr.autoRc--
  for(const src of ses.inputSources){const gp=src.gamepad;if(!gp)continue;const L=src.handedness==='left',b=i=>gp.buttons[i]?gp.buttons[i].value||(gp.buttons[i].pressed?1:0):0,ax=gp.axes.length>=4?gp.axes[2]:(gp.axes[0]||0);
   if(L){brake=b(0);if(Math.abs(ax)>.12)steer=-ax;if(vrPress('X',b(4)>.5)){const v=!(setup.rear&&setup.front);setAxleLock('rear',v);setAxleLock('front',v);toast(v?'Diff locks ON':'Diff locks OFF')}if(vrPress('Y',b(5)>.5)){vr.level=!vr.level;toast(vr.level?'Level horizon ON':'Cockpit follows vehicle')}}
   else{gas=b(0);if(!steer&&Math.abs(ax)>.12)steer=-ax;if(vrPress('A',b(4)>.5)){low=!low;toast(low?'4L Low Range ON':'4H High Range')}if(vrPress('B',b(5)>.5)){reset(lastSafe.clone(),lastSafeYaw);toast('Recovered')}}
-  if(b(1)>.6)grips++;
+  // V97c: right grip = D/R gear toggle (click + buzz); left grip = recenter seat.
+  if(L){if(b(1)>.6)grips++}else if(vrPress('RG',b(1)>.6)){setDriveMode(driveMode==='R'?'D':'R');toast(driveMode==='R'?'Reverse (R): right trigger backs up':'Drive (D)');const hb=gp.hapticActuators&&gp.hapticActuators[0];if(hb&&hb.pulse)try{hb.pulse(.5,70)}catch(e){}}
   // Haptics: rough ground and impacts through the controllers.
   const ha=gp.hapticActuators&&gp.hapticActuators[0];if(ha&&ha.pulse&&Math.abs(speed)>.8){vr.hapT-=dt;if(vr.hapT<=0){vr.hapT=.09;const sf=surface(pos.x,pos.z),k=(sf==='Rock'?.22:sf==='Asphalt'?.04:.10)*Math.min(1,Math.abs(speed)/8);if(k>.03)try{ha.pulse(k,60)}catch(e){}}}}
- if(vrPress('grips',grips>=2))vrRecenter();
+ if(vrPress('grips',grips>=1))vrRecenter();
  vr.gas=gas;vr.brake=brake;vr.steer=clamp(Math.sign(steer)*Math.pow(Math.abs(steer),1.35),-1,1);
  vr.hudT-=dt;if(vr.hudT<=0){vr.hudT=.2;vrHud()}}
 async function vrEnter(){try{if(garageOpen){const st=document.querySelector('[data-a="start"]');(st&&st.offsetParent?st:$('garageStart'))?.click()}
