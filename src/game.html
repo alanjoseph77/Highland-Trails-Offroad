@@ -9119,7 +9119,7 @@ function drawWorld(){const W=wm.width,H=wm.height,all=worldView==='all',ti=typeo
  else if(worldView==='ext'&&EXT){if(!extMap600)extMap600=EXT.renderMap(600);wctx.drawImage(extMap600,0,0)}else{wctx.drawImage(mapBase,0,0,600,600);wctx.strokeStyle='#d8b780';wctx.lineWidth=3;for(const path of [...branches,...(cliffLink.length?[cliffLink]:[])]){wctx.beginPath();path.forEach((p,i)=>i?wctx.lineTo(...wp(p.x,p.z)):wctx.moveTo(...wp(p.x,p.z)));wctx.stroke()}}
  if(ti)applyMapTimeOverlay(wctx,W,H,ti);
  if(target!==null){let d=dests[target];wctx.strokeStyle='#69e4ff';wctx.lineWidth=all?3:1;wctx.setLineDash([5,5]);wctx.beginPath();const cl=([x,y])=>[clamp(x,-20,W+20),clamp(y,-20,H+20)];wctx.moveTo(...cl(wpv(pos.x,pos.z)));for(const p of navPath)wctx.lineTo(...cl(wpv(p.x,p.z)));wctx.lineTo(...cl(wpv(d.x,d.z)));wctx.stroke();wctx.setLineDash([]);wctx.lineWidth=1}
- const placedL=[];for(const [i,d] of dests.entries()){if(!inView(d))continue;let [x,y]=wpv(d.x,d.z);if(all&&(x<-10||y<-10||x>W+10||y>H+10))continue;x=clamp(x,6,W-6);y=clamp(y,6,H-6);const sel=String(i)===$('worldDest').value;if(ti&&ti.night>.35&&(visited.has(i)||sel)){wctx.save();wctx.fillStyle=sel?'rgba(105,228,255,.28)':'rgba(128,217,154,.22)';wctx.beginPath();wctx.arc(x,y,(all?15:11),0,TAU);wctx.fill();wctx.restore()}wctx.fillStyle=visited.has(i)?'#80d99a':'#f4d39a';wctx.beginPath();wctx.arc(x,y,all?(sel?8:6):5,0,TAU);wctx.fill();if(all){wctx.strokeStyle=sel?'#69e4ff':'#1d1a14';wctx.lineWidth=sel?3:1.5;wctx.stroke();wctx.lineWidth=1}
+ const placedL=(window.__htPinRects||[]).slice();for(const [i,d] of dests.entries()){if(!inView(d))continue;let [x,y]=wpv(d.x,d.z);if(all&&(x<-10||y<-10||x>W+10||y>H+10))continue;x=clamp(x,6,W-6);y=clamp(y,6,H-6);const sel=String(i)===$('worldDest').value;if(ti&&ti.night>.35&&(visited.has(i)||sel)){wctx.save();wctx.fillStyle=sel?'rgba(105,228,255,.28)':'rgba(128,217,154,.22)';wctx.beginPath();wctx.arc(x,y,(all?15:11),0,TAU);wctx.fill();wctx.restore()}wctx.fillStyle=visited.has(i)?'#80d99a':'#f4d39a';wctx.beginPath();wctx.arc(x,y,all?(sel?8:6):5,0,TAU);wctx.fill();if(all){wctx.strokeStyle=sel?'#69e4ff':'#1d1a14';wctx.lineWidth=sel?3:1.5;wctx.stroke();wctx.lineWidth=1}
   if(all){const t=d.link?'Cliffside gate':d.short||d.name,right=d.link||x>W-150;wctx.font=(sel?'bold ':'600 ')+(allZoom>allFit*1.6?17:14)+'px system-ui';wctx.textAlign=right?'right':'left';/* V91: nudge labels that would overlap another place name; drop only if no free slot (the selected one always shows) */const tw=wctx.measureText(t).width,th=allZoom>allFit*1.6?18:15,lx=right?x-10-tw:x+10;let ly=null;for(const off of [0,15,-15,30,-30]){const r=[lx-2,y+5+off-th+3,tw+4,th];if(!placedL.some(q=>r[0]<q[0]+q[2]&&q[0]<r[0]+r[2]&&r[1]<q[1]+q[3]&&q[1]<r[1]+r[3])){ly=y+5+off;placedL.push(r);break}}if(ly===null&&sel)ly=y+5;if(ly!==null){wctx.lineWidth=3.5;wctx.strokeStyle='#0d1411d0';wctx.strokeText(t,x+(right?-10:10),ly);wctx.fillStyle=sel?'#ffffff':'#f3ead6';wctx.fillText(t,x+(right?-10:10),ly)}wctx.lineWidth=1;wctx.textAlign='left';continue}
   wctx.font='11px sans-serif';const L=worldView==='ext'?(d.link?{text:EXT.side<0?'Valley ▶':'◀ Valley',dx:EXT.side<0?-8:8,dy:-6,align:EXT.side<0?'right':'left'}:{text:d.short||d.name,dx:x>470?-8:7,dy:-5,align:x>470?'right':'left'}):d.label;if(d.link&&worldView!=='ext'){wctx.save();wctx.strokeStyle='#d8b780';wctx.lineWidth=3;wctx.setLineDash([6,4]);wctx.beginPath();wctx.moveTo(x,y);wctx.lineTo(x<300?0:600,y);wctx.stroke();wctx.restore()}if(ti&&ti.night>.45){wctx.lineWidth=3;wctx.strokeStyle='#050a14d8';wctx.strokeText(L?L.text:d.name,x+(L?L.dx:7),y+(L?L.dy:-5));wctx.fillStyle='#eef5ff';wctx.lineWidth=1}wctx.textAlign=L?L.align:'left';wctx.fillText(L?L.text:d.name,x+(L?L.dx:7),y+(L?L.dy:-5));wctx.textAlign='left'}
  {const [px0,py0]=wpv(pos.x,pos.z),px=clamp(px0,8,W-8),py=clamp(py0,8,H-8),s=all?11:7;wctx.save();wctx.translate(px,py);wctx.rotate(Math.PI-yaw);if((ti&&ti.night>.32)||beamMode>0){const bl=beamMode===2?(all?54:40):(all?36:26),bg=wctx.createRadialGradient(0,-s*.4,2,0,-bl*.55,bl);bg.addColorStop(0,ti&&ti.night>.4?'rgba(255,246,204,.55)':'rgba(255,246,204,.24)');bg.addColorStop(1,'rgba(255,246,204,0)');wctx.fillStyle=bg;wctx.beginPath();wctx.moveTo(-s*.4,-s*.3);wctx.lineTo(-bl*.48,-bl);wctx.lineTo(bl*.48,-bl);wctx.lineTo(s*.4,-s*.3);wctx.closePath();wctx.fill()}wctx.fillStyle='#ffffff';wctx.strokeStyle='#e0412f';wctx.lineWidth=2;wctx.beginPath();wctx.moveTo(0,-s);wctx.lineTo(s*.72,s*.75);wctx.lineTo(0,s*.35);wctx.lineTo(-s*.72,s*.75);wctx.closePath();wctx.fill();wctx.stroke();wctx.restore()}
@@ -9543,6 +9543,8 @@ function jobPin(ctx,x,y,r,col,label,done,sel){
 function jobPinXY(i){const s=missions[i].start;if(!inView({x:s.x,z:s.z,ext:!!(EXT&&EXT.owns(s.x))}))return null;return wpv(s.x,s.z)}
 const _drawWorldBase=drawWorld;
 drawWorld=function(){
+  /* V101: tell the place-name labels where the job pins will be, so names move aside or hide instead of sitting under a pin */
+  {const all=worldView==='all',r=all?(allZoom>allFit*1.6?13:11):9,W=wm.width,H=wm.height,seen={},rects=[];if(all)for(const i of jobIdx()){const p=jobPinXY(i);if(!p)continue;let [x,y]=p;if(x<-20||y<-20||x>W+20||y>H+20)continue;const k=Math.round(x/(r*1.6))+','+Math.round(y/(r*1.6));const n=seen[k]=(seen[k]||0)+1;if(n>1){const a=(n-1)*1.2;x+=Math.cos(a)*r*1.5;y-=Math.sin(a)*r*1.5}rects.push([x-r,y-r*2.3,r*2,r*3.2])}window.__htPinRects=rects}
   _drawWorldBase.apply(this,arguments);
   const all=worldView==='all',r=all?(allZoom>allFit*1.6?13:11):9,W=wm.width,H=wm.height,seen={};
   for(const i of jobIdx()){const p=jobPinXY(i);if(!p)continue;let [x,y]=p;if(x<-20||y<-20||x>W+20||y>H+20)continue;
@@ -10924,6 +10926,39 @@ html body.ht-hasq #hud #puRecovery:not(#_a):not(#_b):not(#_c):not(#_d){display:n
   if(pr){if(hasQ)pr.style.setProperty('display','none','important');else pr.style.removeProperty('display')}
  }
  setInterval(tick,600);tick();
+})();
+</script>
+<style id="htQaV101">
+/* V101: player-facing Settings (developer test buttons hidden), paused card */
+#mud-test,#water-test{display:none!important}
+.ht-qt-label{display:block;width:100%;margin:8px 0 2px;font:700 11px system-ui;letter-spacing:.12em;color:#d6b880;text-transform:uppercase}
+#htPausedCard{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 22px;border-radius:20px;background:#0f1816e8;border:1px solid #c9a35d66;box-shadow:0 14px 40px #000b;color:#f3ead6;font:600 13px system-ui;text-align:center}
+#htPausedCard[hidden]{display:none}
+#htPausedCard b{font:900 22px system-ui;letter-spacing:.08em}
+#htPausedCard .row{display:flex;gap:10px}
+#htPausedCard button{min-width:120px;min-height:48px;padding:0 18px;border-radius:14px;border:1px solid #ffffff33;background:#1b2622;color:#f3ead6;font:800 15px system-ui;cursor:pointer}
+#htPausedCard button.go{background:linear-gradient(180deg,#f2c26b,#d49b3c);color:#1a1206;border:0}
+</style>
+<script>
+/* V101: a clear card while paused (Resume / Menu) and a "Quick travel" heading for the place buttons in Settings */
+(function(){
+ const $=id=>document.getElementById(id);
+ const qt=$('dense-forest-test');if(qt&&!document.querySelector('.ht-qt-label')){const l=document.createElement('span');l.className='ht-qt-label';l.textContent='Quick travel';qt.before(l)}
+ const card=document.createElement('div');card.id='htPausedCard';card.hidden=true;
+ card.innerHTML='<b>PAUSED</b><span>Take a break. Tap Resume to keep driving.</span><div class="row"><button type="button" class="go" id="htPResume">▶ Resume</button><button type="button" id="htPMenu">☰ Menu</button></div>';
+ document.body.appendChild(card);
+ card.addEventListener('pointerdown',e=>e.stopPropagation());
+ const menuBtn=()=>[...document.querySelectorAll('#hud button')].find(b=>/^menu$/i.test((b.textContent||'').trim()));
+ $('htPResume').onclick=e=>{e.stopPropagation();const p=$('pause');if(p&&/resume/i.test(p.textContent))p.click()};
+ $('htPMenu').onclick=e=>{e.stopPropagation();const m=menuBtn();if(m)m.click()};
+ const shown=el=>!!(el&&getComputedStyle(el).display!=='none'&&el.getBoundingClientRect().width>0);
+ setInterval(()=>{
+  const p=$('pause'),hud=$('hud');
+  const isPaused=!!(p&&/resume/i.test(p.textContent));
+  const busy=shown($('htPauseMenu'))||shown($('missionsModal'))||shown($('worldMap'))||(($('settings')&&!$('settings').hidden&&shown($('settings'))))||!hud||hud.hidden||shown($('garage'));
+  card.hidden=!(isPaused&&!busy);
+  const t=$('toast');if(t&&isPaused&&!card.hidden&&t.textContent==='PAUSED')t.textContent='';
+ },300);
 })();
 </script>
 </body></html>
