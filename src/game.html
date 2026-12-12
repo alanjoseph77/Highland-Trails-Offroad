@@ -9505,6 +9505,7 @@ function jobPrepare(m){
   jobRun={dmg0:condition[vehicleIndex]?.damage||0,hold:0,lastGate:0,warnFor:-1,lastLeft:0};
 }
 function jobGate(m,dt){
+  if(m.approach){missionStartAt=performance.now();if(jobRun)jobRun.dmg0=condition[vehicleIndex]?.damage||0;toast('Job started \u00b7 '+(missions[activeMission].job?.title||''));return true}
   if(!m.stop||!jobRun)return true;
   const now=performance.now();if(now-jobRun.lastGate>400)jobRun.hold=0;jobRun.lastGate=now;
   const holdZone=m.stop>=10,still=holdZone||Math.abs(speed)<1.25;/* about 4.5 km/h: a truck easing back on a slope still counts as stopped */
@@ -9682,8 +9683,15 @@ function applyMissionSetup(resetPos=true){
     missionCompleteModal.style.display='none';
     missionStartAt=performance.now();
     checkpoint=0;freeDrive=false;target=null;$('free').textContent='Free drive';
-    lastSafe.set(m.start.x,0,m.start.z);lastSafeYaw=m.start.yaw;
-    reset(lastSafe,lastSafeYaw);
+    /* V99: jobs never respawn the truck (except straight from the garage). Far from the start, the first checkpoint
+     * becomes "Job start" and the timer/damage count begin when you reach it; at the start, the job begins in place. */
+    const fromGarage=!!window.__htJobFromGarage;window.__htJobFromGarage=false;
+    if(m.job&&!fromGarage){
+      if(Math.hypot(pos.x-m.start.x,pos.z-m.start.z)>25){marks=[{x:m.start.x,z:m.start.z,name:'Job start \u00b7 '+m.job.title,approach:1},...m.marks];if(window.HighlandTrails)window.HighlandTrails.marks=marks}
+    }else{
+      lastSafe.set(m.start.x,0,m.start.z);lastSafeYaw=m.start.yaw;
+      reset(lastSafe,lastSafeYaw);
+    }
   }
   if(m.weather!=='live'){$('autoDay').checked=false;weather.value=m.weather;weather.onchange();}/* V86: jobs without a set weather keep the world's live time of day */
   beamMode=m.weather!=='live'?m.beams:(getWorldTimeInfo().isNight?1:0);lightControl.textContent=['Headlights off','Low beam','High beam'][beamMode];
@@ -9705,6 +9713,7 @@ function completeActiveMission(){
 function startMission(idx){
   activeMission=clamp(idx|0,0,missions.length-1);
   missionsModal.style.display='none';menu.style.display='none';$('settings').hidden=true;
+  window.__htJobFromGarage=garageOpen;
   if(garageOpen){startDrive(true);}
   else{if(paused)pause();applyMissionSetup(true);}
   toast(missions[activeMission].title);
