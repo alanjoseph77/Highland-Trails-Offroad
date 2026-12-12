@@ -9523,6 +9523,98 @@ function jobPayout(m){
   if(j.morningBonus){try{const w=getWorldTimeInfo();if(/morning|sunrise|dawn/i.test(String(w.period||''))){mult*=2;notes.push('Morning bonus x2')}}catch(e){}}
   return{cash:Math.max(10,Math.round(m.reward*mult/10)*10),note:notes.join(' · ')};
 }
+/* V99: jobs on the maps (GTA style) - numbered pins on the World map with a job card, dots on the minimap, and a
+ * glowing beam at every job start in the world; drive into one and a Start button appears. */
+const JOB_COL={delivery:'#f2a32b',rescue:'#ef5350',trial:'#29b6f6',race:'#ec407a',collect:'#ffe14d',photo:'#e8e8e8',treasure:'#ff7a1a',crawl:'#9ccc65',explore:'#26a69a',night:'#7986cb',expedition:'#d7a86e',convoy:'#ce93d8',fun:'#4dd0e1',board:'#b0bec5'};
+const jobIdx=()=>missions.map((m,i)=>m.job?i:-1).filter(i=>i>=0);
+const jobRunning=i=>activeMission===i&&!freeDrive&&checkpoint<marks.length;
+let jobSel=-1;
+function jobPin(ctx,x,y,r,col,label,done,sel){
+  ctx.save();ctx.translate(x,y);
+  ctx.fillStyle=col;ctx.strokeStyle=sel?'#ffffff':'#0d1411';ctx.lineWidth=sel?3:2;
+  ctx.beginPath();ctx.moveTo(0,r*1.9);ctx.lineTo(-r*.62,r*.55);ctx.arc(0,0,r,Math.PI*.78,Math.PI*.22);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#141210';ctx.font='800 '+Math.round(r*1.05)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,0,.5);
+  if(done){ctx.fillStyle='#7bd88f';ctx.strokeStyle='#0d1411';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(r*.8,-r*.8,r*.42,0,Math.PI*2);ctx.fill();ctx.stroke()}
+  ctx.restore();
+}
+function jobPinXY(i){const s=missions[i].start;if(!inView({x:s.x,z:s.z,ext:!!(EXT&&EXT.owns(s.x))}))return null;return wpv(s.x,s.z)}
+const _drawWorldBase=drawWorld;
+drawWorld=function(){
+  _drawWorldBase.apply(this,arguments);
+  const all=worldView==='all',r=all?(allZoom>allFit*1.6?13:11):9,W=wm.width,H=wm.height,seen={};
+  for(const i of jobIdx()){const p=jobPinXY(i);if(!p)continue;let [x,y]=p;if(x<-20||y<-20||x>W+20||y>H+20)continue;
+    const k=Math.round(x/(r*1.6))+','+Math.round(y/(r*1.6));const n=seen[k]=(seen[k]||0)+1;if(n>1){const a=(n-1)*1.2;x+=Math.cos(a)*r*1.5;y-=Math.sin(a)*r*1.5}
+    const m=missions[i];jobPin(wctx,x,y-r*1.2,r,JOB_COL[m.job.kind]||'#f2a32b',String(m.job.jobNo),career.missionsDone.includes(m.id),i===jobSel);m._pin=[x,y-r*1.2]}
+};
+(function(){
+  const side=$('worldTarget')&&$('worldTarget').parentElement;if(!side)return;
+  const card=document.createElement('div');card.id='jobCard';
+  card.style.cssText='display:none;margin:0 0 10px;padding:12px;border-radius:14px;background:#0f1816;border:1px solid #c9a35d66;box-shadow:0 8px 20px #0008';
+  side.prepend(card);
+  const info=document.createElement('p');info.id='jobMapInfo';info.style.cssText='margin:0 0 8px;font-size:12px;color:#d6b880';side.insertBefore(info,card.nextSibling);
+  const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  window.__htShowJob=i=>{
+    jobSel=i;const m=missions[i];if(!m||!m.job){card.style.display='none';return}
+    const j=m.job,col=JOB_COL[j.kind]||'#f2a32b',done=career.missionsDone.includes(m.id);
+    card.innerHTML='<div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#b8ccc4"><i style="width:10px;height:10px;border-radius:50%;background:'+col+';display:inline-block"></i>'+esc(JOB_KIND[j.kind])+' \u00b7 '+esc(j.region)+(done?' \u00b7 <b style="color:#7bd88f">Done</b>':'')+'</div>'+
+      '<h3 style="margin:4px 0 2px;font-size:19px;line-height:1.15;color:#fff">Job '+j.jobNo+' \u00b7 '+esc(j.title)+'</h3>'+
+      '<div style="font-size:13px;color:#ffd58a;font-weight:800;margin-bottom:6px">+'+m.reward+' cr \u00b7 '+(j.length>=1000?(j.length/1000).toFixed(1)+' km':j.length+' m')+' \u00b7 '+m.marks.length+' checkpoints</div>'+
+      '<div style="font-size:12.5px;color:#d9e2dc;line-height:1.4;margin-bottom:10px">'+esc(m.desc.split(' \u00b7 ').slice(2).join(' \u00b7 ')||m.desc)+'</div>'+
+      '<div style="display:flex;gap:6px"><button id="jobStart" style="flex:1;min-height:42px;border:0;border-radius:11px;background:linear-gradient(180deg,#f2c26b,#d49b3c);color:#1a1206;font-weight:900">\u25b6 Start job</button><button id="jobClose" style="min-height:42px;border-radius:11px">\u2715</button></div>';
+    card.style.display='block';
+    $('jobStart').onclick=ev=>{ev.stopPropagation();card.style.display='none';jobSel=-1;worldPanel.style.display='none';if(mapPaused===false&&paused)pause();startMission(i)};
+    $('jobClose').onclick=ev=>{ev.stopPropagation();card.style.display='none';jobSel=-1;drawWorld()};
+    drawWorld();
+  };
+  const upd=()=>{const ids=jobIdx(),d=ids.filter(i=>career.missionsDone.includes(missions[i].id)).length;info.textContent=ids.length+' jobs on the map \u00b7 '+d+' done \u00b7 tap a numbered pin'};
+  upd();setInterval(upd,3000);
+  wm.addEventListener('click',e=>{
+    if(typeof mapDrag!=='undefined'&&mapDrag>6)return;
+    const [x,y]=mapCanvasXY(e);let best=-1,bd=1e9;
+    for(const i of jobIdx()){const p=missions[i]._pin;if(!p)continue;const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=i}}
+    const r=worldView==='all'?(allZoom>allFit*1.6?13:11):9;
+    if(best>=0&&bd<r*1.8){e.stopImmediatePropagation();window.__htShowJob(best)}
+  },true);
+})();
+const _hudBase=hud;
+hud=function(){
+  _hudBase.apply(this,arguments);
+  const inExt=!!EXT&&EXT.owns(pos.x)&&!hudAll;
+  for(const i of jobIdx()){const s=missions[i].start;let p;
+    if(hudAll){const span=440;p=[90+(s.x-pos.x)*180/span,90+(s.z-pos.z)*180/span]}
+    else if(inExt){if(!EXT.owns(s.x))continue;p=EXT.mapPoint(s.x,s.z)}
+    else{if(EXT&&EXT.owns(s.x))continue;p=mp(s.x,s.z)}
+    if(!p||p[0]<3||p[1]<3||p[0]>177||p[1]>177)continue;
+    mc.fillStyle=JOB_COL[missions[i].job.kind]||'#f2a32b';mc.strokeStyle='#0d1411';mc.lineWidth=1.4;mc.beginPath();mc.arc(p[0],p[1],3.6,0,Math.PI*2);mc.fill();mc.stroke()}
+};
+/* glowing beams at job starts + drive-in prompt */
+const jobBeams=new THREE.Group();jobBeams.name='job-beams';scene.add(jobBeams);
+const jobBeamGeo=new THREE.CylinderGeometry(.9,.9,46,12,1,true);jobBeamGeo.translate(0,23,0);
+const jobRingGeo=new THREE.RingGeometry(3.2,4,40);jobRingGeo.rotateX(-Math.PI/2);
+const jobBeamList=[];
+for(const i of jobIdx()){
+  const m=missions[i],col=new THREE.Color(JOB_COL[m.job.kind]||'#f2a32b');
+  const g=new THREE.Group();
+  const beam=new THREE.Mesh(jobBeamGeo,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.28,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
+  const ring=new THREE.Mesh(jobRingGeo,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide}));
+  ring.position.y=.15;g.add(beam,ring);g.position.set(m.start.x,ground(m.start.x,m.start.z),m.start.z);g.visible=false;jobBeams.add(g);jobBeamList.push([i,g,ring]);
+}
+const jobPrompt=document.createElement('button');jobPrompt.id='jobPrompt';jobPrompt.type='button';jobPrompt.hidden=true;
+jobPrompt.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9;min-height:48px;padding:0 20px;border:0;border-radius:999px;background:linear-gradient(180deg,#f2c26b,#d49b3c);color:#1a1206;font:900 15px system-ui;box-shadow:0 8px 22px #000a;pointer-events:auto;touch-action:manipulation;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+document.body.appendChild(jobPrompt);let jobNear=-1;
+jobPrompt.addEventListener('pointerdown',e=>e.stopPropagation());
+jobPrompt.onclick=e=>{e.stopPropagation();if(jobNear>=0){const i=jobNear;jobPrompt.hidden=true;startMission(i)}};
+setInterval(()=>{
+  const tNow=performance.now()/1000;let near=-1,nd=1e9;
+  for(const [i,g,ring] of jobBeamList){
+    const s=missions[i].start,d=Math.hypot(s.x-pos.x,s.z-pos.z),run=jobRunning(i);
+    g.visible=d<520&&!run&&!garageOpen;if(g.visible){g.position.y=ground(s.x,s.z);ring.scale.setScalar(1+.08*Math.sin(tNow*3+i))}
+    if(d<9&&!run&&d<nd){nd=d;near=i}
+  }
+  jobNear=near;const show=near>=0&&!paused&&!garageOpen&&$('hud')&&!$('hud').hidden;
+  if(show){const m=missions[near];jobPrompt.textContent='\u25b6 Start Job '+m.job.jobNo+' \u00b7 '+m.job.title+'  +'+m.reward+' cr'}
+  jobPrompt.hidden=!show;
+},250);
 let activeMission=0,missionPaused=false,missionStartAt=performance.now();
 const missionCompleteModal=document.createElement('div');missionCompleteModal.id='missionCompleteModal';missionCompleteModal.style.cssText='position:fixed;inset:0;z-index:38;background:rgba(8,15,15,.84);display:none;align-items:center;justify-content:center;padding:16px;pointer-events:auto';
 missionCompleteModal.innerHTML='<div style="width:min(420px,92vw);background:linear-gradient(155deg,#182824,#0f181a);border:1.5px solid #f0be72;border-radius:16px;padding:22px;color:#f3f5ee;text-align:center;box-shadow:0 16px 40px #000b"><div style="font-size:11px;letter-spacing:2.5px;color:#f0be72;font-weight:900">MISSION COMPLETED</div><h2 id="mcTitle" style="margin:6px 0 4px;font-size:24px;color:#fff">Expedition Complete</h2><p id="mcStats" style="margin:6px 0 16px;font-size:13px;color:#c2d0c7;line-height:1.5"></p><div style="display:grid;gap:8px"><button id="mcNext" hidden style="background:#f0be72;color:#142019;font-weight:900;padding:13px;border:0;font-size:15px;touch-action:manipulation;pointer-events:auto">NEXT MISSION ›</button><button id="mcReplay" style="background:#d3ad68;color:#142019;font-weight:900;padding:12px;border:0;touch-action:manipulation;pointer-events:auto">PLAY AGAIN</button><button id="mcFree" style="background:#21322e;border-color:#749488;touch-action:manipulation;pointer-events:auto">CONTINUE FREE DRIVE</button><button id="mcExit" style="background:#172224;border-color:#ffffff38;touch-action:manipulation;pointer-events:auto">MISSIONS</button></div></div>';
