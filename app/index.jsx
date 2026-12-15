@@ -24,6 +24,7 @@ export default function Game() {
   const [progressLabel, setProgressLabel] = useState('');
   const [error, setError] = useState('');
   const [menu, setMenu] = useState(false);
+  const [appActive, setAppActive] = useState(true);
   const [key, setKey] = useState(0);
   activeViewKey.current = key;
   const [screen, setScreen] = useState('game'); // 'game' | 'missions'
@@ -31,6 +32,8 @@ export default function Game() {
   const {updateReady, restart} = useOtaUpdate(ready);
   const screenRef = useRef(screen);
   screenRef.current = screen;
+  const menuRef = useRef(menu);
+  menuRef.current = menu;
 
   const mission = playing ? missionById(playing) : null;
   const viewHtml = useMemo(() => {
@@ -44,11 +47,18 @@ export default function Game() {
 
   useEffect(() => {
     const appState = AppState.addEventListener('change', state => {
-      if (state !== 'active') pause();
+      const active = state === 'active';
+      setAppActive(active);
+      if (!active) pause();
     });
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       if (screenRef.current === 'missions') {
         setScreen('game');
+        resume();
+        return true;
+      }
+      if (menuRef.current) {
+        setMenu(false);
         resume();
         return true;
       }
@@ -168,7 +178,7 @@ export default function Game() {
   return <View style={styles.root} onTouchStart={() => game.current?.injectJavaScript(unlockScript)} onResponderRelease={() => game.current?.injectJavaScript(unlockScript)}>
     <GameViewport key={key} ref={game} html={viewHtml} style={styles.root} onReady={handleReady} onProgress={handleProgress} onError={message => setError(message)} onMessage={onGameMessage}/>
     {(!ready || error || menu) && <View style={styles.overlay}>
-      <Image source={loadingBackground} resizeMode="cover" style={styles.overlayImage}/>
+      {appActive && <Image source={loadingBackground} resizeMode="cover" style={styles.overlayImage}/>}
       <View style={styles.overlayShade}>
         <Text style={styles.brand}>HIGHLAND TRAILS</Text>
         <Text style={styles.subtitle}>{mission ? `MISSION ${mission.number} · ${mission.title.toUpperCase()}` : 'OFF-ROAD EXPEDITION'}</Text>
