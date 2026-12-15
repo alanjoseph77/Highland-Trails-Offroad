@@ -10723,6 +10723,133 @@ function installGameSkin(){
  window.addEventListener('resize',place);hud();
 }
 
+/* V99 EXPEDITION HUD (landscape). Cleaner top like overland sims: one slim trip bar (time-of-day sun arc + clock,
+   run time, distance to go, checkpoint progress) with the nav arrow docked to it; the mission card, loose gauges and
+   big round buttons are folded into two compact bottom panels:
+   left  = ROLL / PITCH dials + WHEELS DOWN diagram + tyre PSI bar
+   right = DAMAGE / FUEL bars + speed dial + P/R/D gate + range, and one row of small chips (4L, locks, winch, recover).
+   Existing controls are MOVED (not rebuilt) so their handlers keep working; portrait puts everything back. */
+{
+ const hudRoot=$('hud');
+ const st=document.createElement('style');st.id='v99css';st.textContent=`
+ #v99Trip,#v99Dash,#v99Drive{position:fixed;z-index:8;color:#f1f3ef;font:600 11px/1.1 Inter,system-ui,sans-serif;background:linear-gradient(180deg,#1b2120f2,#0f1413f2);border:1px solid #ffffff1c;border-radius:12px;box-shadow:0 6px 18px #0008;pointer-events:none;display:none}
+ body.v99 #v99Trip,body.v99 #v99Dash,body.v99 #v99Drive{display:block}
+ #v99Trip{left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%) scale(var(--v99k,1));transform-origin:50% 0;padding:6px 12px 7px;min-width:286px}
+ #v99Trip .row{display:flex;align-items:center;gap:14px}
+ #v99Trip .c{display:flex;flex-direction:column;align-items:flex-start;min-width:52px}
+ #v99Trip .c b{font:800 15px/1 Inter,system-ui,sans-serif;letter-spacing:.2px;font-variant-numeric:tabular-nums}
+ #v99Trip .c i{font:700 7.5px/1 Inter,system-ui,sans-serif;font-style:normal;color:#9aa49f;letter-spacing:.9px;margin-top:3px}
+ #v99Trip .sun{flex-direction:row;align-items:center;gap:7px}
+ #v99Trip .sun div{display:flex;flex-direction:column}
+ #v99Trip .flag{width:12px;height:12px;margin-left:-8px;align-self:flex-end;margin-bottom:9px;opacity:.85}
+ #v99Trip .bar{position:relative;height:4px;margin-top:6px;border-radius:3px;background:#ffffff26}
+ #v99Trip .bar s{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#d8902c,#f6bf4f);text-decoration:none}
+ #v99Trip .bar u{position:absolute;top:-2px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#f6bf4f;border:1px solid #1b2120}
+ #v99Trip .bar u.todo{background:#4d5552}
+ #v99Trip .bar em{position:absolute;top:-4px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#fff;border:2px solid #1b2120;box-shadow:0 0 0 1px #f6bf4f}
+ #v99Trip .sub{font:600 9px/1.2 Inter,system-ui,sans-serif;color:#c9d1cc;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px;transition:opacity .6s;text-align:center}
+ body.v99 #hud #toast:not(#_a):not(#_b):not(#_c){top:calc(max(8px,env(safe-area-inset-top)) + 64px*var(--v99k,1))!important}
+ #v99Trip .sub.off{opacity:0;height:0;margin:0}
+ body.v99 #v99Trip #nav:not(#_a):not(#_b):not(#_c){position:static!important;display:flex!important;width:30px!important;height:30px!important;margin:0 -2px 0 2px;transform:none!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+ body.v99 #v99Trip #arrow:not(#_a):not(#_b):not(#_c){position:static!important;width:30px!important;height:30px!important;display:block!important;margin:0!important;filter:drop-shadow(0 1px 2px #000)}
+ body.v99 #v99Trip #distance:not(#_a):not(#_b):not(#_c){display:none!important}
+ body.v99 #hud .mission.panel:not(#_a):not(#_b):not(#_c){display:none!important}
+ body.v99 #hud .top>.panel:not(#_a):not(#_b):not(#_c){width:94px!important;height:94px!important;padding:0!important}
+ body.v99 #hud .top>.panel #map:not(#_a):not(#_b):not(#_c){width:94px!important;height:94px!important}
+ body.v99 #hud .toolbar:not(#_a):not(#_b):not(#_c){gap:6px!important;padding:5px!important;border-radius:22px!important;background:#0f1413d9!important;border:1px solid #ffffff1c!important}
+ body.v99 #hud .toolbar button:not(#_a):not(#_b):not(#_c){width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;padding:0!important;border-radius:50%!important;font-size:0!important;line-height:0!important}
+ body.v99 #hud .toolbar button :is(span,small,em,i,b):not(:has(svg)):not(svg *):not(#_a):not(#_b){display:none!important}
+ body.v99 #hud .toolbar button svg:not(#_a):not(#_b):not(#_c){width:18px!important;height:18px!important;margin:0!important}
+ body.v99 #htTilt:not(#_a):not(#_b):not(#_c){display:none!important}
+ #v99Dash{left:max(12px,env(safe-area-inset-left));transform:scale(var(--v99k,1));transform-origin:0 100%;padding:7px 9px 8px}
+ #v99Dash canvas{display:block;width:262px;height:78px}
+ #v99Dash .psi{display:flex;align-items:center;gap:8px;margin-top:6px}
+ #v99Dash .psi b{font:800 11px/1 Inter,system-ui,sans-serif;min-width:44px}
+ #v99Dash .psi .tr{position:relative;flex:1;height:4px;border-radius:3px;background:#ffffff26}
+ #v99Dash .psi .tr s{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#f6bf4f;text-decoration:none}
+ #v99Dash .psi .lb{display:flex;justify-content:space-between;font:700 6.5px/1 Inter,system-ui,sans-serif;color:#8d9792;letter-spacing:.6px;margin-top:3px}
+ #v99Drive{right:max(12px,env(safe-area-inset-right));transform:scale(var(--v99k,1));transform-origin:100% 100%;padding:7px 8px 7px;pointer-events:auto}
+ #v99Drive .up{display:flex;align-items:stretch;gap:8px}
+ #v99Drive canvas#v99Bars{display:block;width:46px;height:86px}
+ #v99Drive .lab{font:700 7px/1 Inter,system-ui,sans-serif;color:#9aa49f;letter-spacing:.9px;text-align:center}
+ #v99Drive .gear{display:flex;flex-direction:column;align-items:center;gap:3px}
+ #v99Drive .gear b{font:800 9px/1 Inter,system-ui,sans-serif;color:#f6bf4f;letter-spacing:.8px}
+ body.v99 #v99Drive #speedoBox:not(#_a):not(#_b):not(#_c){position:static!important;display:block!important;transform:none!important;margin:0!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important}
+ body.v99 #v99Drive #speedoDial:not(#_a):not(#_b):not(#_c){width:84px!important;height:auto!important}
+ body.v99 #v99Drive #shifter:not(#_a):not(#_b):not(#_c){position:static!important;transform:none!important;width:auto!important;height:auto!important;padding:3px!important;margin:0!important;background:#0a0e0d!important;border:1px solid #ffffff1f!important;border-radius:16px!important;box-shadow:inset 0 1px 4px #000!important}
+ body.v99 #v99Drive #shifter .shift-labels:not(#_a):not(#_b):not(#_c){display:flex!important;flex-direction:column!important;gap:3px!important;width:auto!important;height:auto!important;padding:0!important;margin:0!important;background:none!important;border:0!important;position:static!important}
+ body.v99 #v99Drive #shifter .shift-labels button:not(#_a):not(#_b):not(#_c){width:28px!important;height:22px!important;min-width:28px!important;min-height:22px!important;border-radius:11px!important;padding:0!important;font:800 11px/1 Inter,system-ui,sans-serif!important;background:#1c2322!important;color:#c4ccc8!important;border:1px solid #ffffff1a!important;box-shadow:none!important}
+ body.v99 #v99Drive #shifter .shift-labels button:not(#_a):not(#_b):not(#_c) *:not(:first-child){display:none!important}
+ body.v99 #v99Drive #shifter .shift-labels button.active:not(#_a):not(#_b):not(#_c){background:radial-gradient(circle at 40% 35%,#fff,#d9dcd8)!important;color:#141817!important;border-color:#f6bf4f!important;box-shadow:0 0 0 2px #f6bf4f66!important}
+ body.v99 #v99Drive #shiftKnob:not(#_a):not(#_b):not(#_c){display:none!important}
+ body.v99 #v99Drive #htQuick:not(#_a):not(#_b):not(#_c){position:static!important;display:flex!important;justify-content:space-between!important;gap:5px!important;margin:7px 0 0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;transform:none!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;width:auto!important}
+ body.v99 #v99Drive #htQuick .ht-q:not(#_a):not(#_b):not(#_c){flex:1 1 0!important;width:auto!important;min-width:0!important;height:30px!important;border-radius:8px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;padding:2px 0!important;background:#1c2322!important;border:1px solid #ffffff1f!important}
+ body.v99 #v99Drive #htQuick .ht-q b:not(#_a):not(#_b):not(#_c){font:800 10px/1 Inter,system-ui,sans-serif!important}
+ body.v99 #v99Drive #htQuick .ht-q svg:not(#_a):not(#_b):not(#_c){width:14px!important;height:14px!important}
+ body.v99 #v99Drive #htQuick .ht-q :is(small,em,.gc):not(#_a):not(#_b):not(#_c){font:700 6.5px/1 Inter,system-ui,sans-serif!important;letter-spacing:.5px!important;position:static!important;display:block!important;color:#aab3ae!important}
+ body.v99 #v99Drive #htQuick .ht-q .gv:not(#_a):not(#_b):not(#_c){display:none!important}
+ body.v99 #v99Drive #htQuick .ht-q.on:not(#_a):not(#_b):not(#_c),body.v99 #v99Drive #htQuick .ht-q.active:not(#_a):not(#_b):not(#_c){background:#3a2c12!important;border-color:#f6bf4f!important;color:#ffd27a!important}
+ `;document.head.appendChild(st);
+ const trip=document.createElement('div');trip.id='v99Trip';trip.innerHTML=`<div class="row"><div class="c sun"><svg width="30" height="17" viewBox="0 0 30 17"><path d="M2 15a13 13 0 0 1 26 0" fill="none" stroke="#ffffff40" stroke-width="1.5" stroke-dasharray="2 2"/><path d="M0 15.5h30" stroke="#ffffff55" stroke-width="1"/><circle id="v99SunDot" cx="15" cy="2" r="3.2" fill="#f6bf4f"/></svg><div><b id="v99Clock">12:00</b><i>IN-GAME</i></div></div><div class="c"><b id="v99Run">00:00</b><i>RUN TIME</i></div><div class="c"><b id="v99Dist">--</b><i id="v99DistL">TO GO</i></div><svg class="flag" viewBox="0 0 12 12"><path d="M2 1v11" stroke="#fff" stroke-width="1.4"/><path d="M2.6 1.5h7.5l-1.6 2.3 1.6 2.3H2.6z" fill="#fff"/></svg></div><div class="bar" id="v99Bar"><s id="v99Fill"></s></div><div class="sub off" id="v99Sub"></div>`;
+ document.body.appendChild(trip);
+ const dash=document.createElement('div');dash.id='v99Dash';dash.innerHTML=`<canvas id="v99DashC" width="524" height="156"></canvas><div class="psi"><b id="v99Psi">28 psi</b><div style="flex:1"><div class="tr"><s id="v99PsiF"></s></div><div class="lb"><span>SAND</span><span>MUD</span><span>GRAVEL</span><span>ROAD</span></div></div></div>`;document.body.appendChild(dash);
+ const drive=document.createElement('div');drive.id='v99Drive';drive.innerHTML=`<div class="up"><div><canvas id="v99Bars" width="92" height="172"></canvas></div><div class="spd" id="v99Spd"></div><div class="gear"><div class="lab">GEAR</div><div id="v99Gate"></div><b id="v99Range">HIGH</b></div></div><div id="v99Chips"></div>`;document.body.appendChild(drive);
+ const homes=new Map();const take=(el,into)=>{if(!el||el.parentElement===into)return;if(!homes.has(el))homes.set(el,{p:el.parentElement,n:el.nextSibling});into.appendChild(el)};
+ const giveBack=()=>{let moved=false;for(const [el,h] of homes){if(h.p&&el.parentElement!==h.p){h.p.insertBefore(el,h.n&&h.n.parentElement===h.p?h.n:null);moved=true}}if(moved)setTimeout(()=>dispatchEvent(new Event('resize')),0)};
+ let on=false,runT=0,lastMission='',navStart=0,lastTarget=null,subT=0,lastNow=performance.now();
+ const dc=$('v99DashC').getContext('2d'),bc=$('v99Bars').getContext('2d');
+ function layout(){const want=innerWidth>innerHeight&&!hudRoot.hidden&&!document.body.classList.contains('ht-garage-open');
+  const k=Math.max(1,Math.min(1.45,Math.min(innerWidth/844,innerHeight/390)));document.documentElement.style.setProperty('--v99k',k.toFixed(3));
+  if(want){take($('nav'),trip.querySelector('.row'));take($('speedoBox'),$('v99Spd'));take($('shifter'),$('v99Gate'));const q=$('htQuick');if(q)take(q,$('v99Chips'));
+   const pd=document.querySelector('#hud .pedals'),sr=document.querySelector('#hud .steer');const pr=pd?pd.getBoundingClientRect():null,ss=sr?sr.getBoundingClientRect():null;
+   drive.style.bottom=Math.round(pr&&pr.height?innerHeight-pr.top+8:150)+'px';dash.style.bottom=Math.round(ss&&ss.height?innerHeight-ss.top+8:104)+'px'}
+  else giveBack();
+  const ts=$('toast');if(ts){if(want){const tb=trip.getBoundingClientRect();ts.style.setProperty('top',Math.round((tb.bottom||70)+6)+'px','important')}else ts.style.removeProperty('top')}
+  document.body.classList.toggle('v99',want);on=want}
+ function dial(cx,cy,r,deg,label,side){const c=dc;c.save();c.translate(cx,cy);c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fillStyle='#0b0f0e';c.fill();c.lineWidth=2;c.strokeStyle='#ffffff26';c.stroke();
+  for(let a=-60;a<=60;a+=15){const t=(a-90)*Math.PI/180,i=a%30===0?r-7:r-4;c.beginPath();c.moveTo(Math.cos(t)*i,Math.sin(t)*i);c.lineTo(Math.cos(t)*(r-1.5),Math.sin(t)*(r-1.5));c.strokeStyle=Math.abs(a)>=30?'#e0715f':'#ffffff60';c.lineWidth=1.6;c.stroke()}
+  const d=Math.abs(deg),col=d>=30?'#e0715f':d>=20?'#f0b44c':'#f2f4f1';c.rotate(-deg*Math.PI/180);c.scale(1.75,1.75);c.fillStyle=col;c.strokeStyle='#0b0f0e';c.lineWidth=1.2;c.beginPath();c.moveTo(-24,9.5);c.lineTo(24,9.5);c.strokeStyle='#ffffff40';c.stroke();c.strokeStyle='#0b0f0e';
+  if(side){c.beginPath();c.moveTo(-17,5);c.lineTo(-17,-2);c.lineTo(-12,-3);c.lineTo(-8,-10);c.lineTo(8,-10);c.lineTo(11,-3);c.lineTo(17,-2);c.lineTo(17,5);c.closePath();c.fill();c.stroke();c.fillStyle='#0b0f0e';for(const x of [-10,10]){c.beginPath();c.arc(x,6,4.6,0,7);c.fill();c.beginPath();c.arc(x,6,2.6,0,7);c.fillStyle=col;c.fill();c.fillStyle='#0b0f0e'}}
+  else{c.beginPath();c.moveTo(-11,5);c.lineTo(-11,-6);c.lineTo(-8,-12);c.lineTo(8,-12);c.lineTo(11,-6);c.lineTo(11,5);c.closePath();c.fill();c.stroke();c.fillStyle='#0b0f0e';c.fillRect(-14,1,6,9);c.fillRect(8,1,6,9);c.fillRect(-6,-9,12,4)}
+  c.restore();c.fillStyle='#9aa49f';c.font='700 13px Inter,system-ui,sans-serif';c.textAlign='center';c.fillText(label,cx,12);c.fillStyle=col;c.font='800 15px Inter,system-ui,sans-serif';c.fillText(Math.round(d)+'°',cx,cy+r+15)}
+ function drawDash(){const c=dc;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,524,156);c.scale(2,2);c.save();c.scale(.5,.5);
+  dial(64,76,44,roll*57.2958,'ROLL',false);dial(176,76,44,-pitch*57.2958,'PITCH',true);
+  // wheels down
+  const X=300,W=210;c.strokeStyle='#ffffff1a';c.lineWidth=2;c.beginPath();c.moveTo(X-14,8);c.lineTo(X-14,148);c.stroke();
+  c.fillStyle='#9aa49f';c.font='700 13px Inter,system-ui,sans-serif';c.textAlign='center';c.fillText('WHEELS DOWN',X+W/2,12);
+  const ws=contacts||[];let mx=.1,mz=.1;for(const w of ws){mx=Math.max(mx,Math.abs(w.x));mz=Math.max(mz,Math.abs(w.z))}
+  const cx=X+64,cy=82,sx=26/mx,sz=44/mz;c.strokeStyle='#c9cfcb';c.lineWidth=3;c.beginPath();c.moveTo(cx,cy-46);c.lineTo(cx,cy+46);c.stroke();
+  const zs=[...new Set(ws.map(w=>Math.round(w.z*10)))];for(const zk of zs){const y=cy-zk/10*sz;c.beginPath();c.moveTo(cx-mx*sx,y);c.lineTo(cx+mx*sx,y);c.stroke();c.fillStyle='#c9cfcb';c.beginPath();c.arc(cx,y,4.5,0,7);c.fill()}
+  let down=0;for(const w of ws){const x=cx-w.x*sx,y=cy-w.z*sz;if(w.contact)down++;c.fillStyle=w.contact?'#f6bf4f':'#3d4542';c.strokeStyle='#0b0f0e';c.lineWidth=2;c.beginPath();c.roundRect?c.roundRect(x-6,y-13,12,26,4):c.rect(x-6,y-13,12,26);c.fill();c.stroke()}
+  c.fillStyle='#f2f4f1';c.font='800 24px Inter,system-ui,sans-serif';c.textAlign='left';c.fillText(down+'/'+ws.length,X+118,90);c.fillStyle='#9aa49f';c.font='700 11px Inter,system-ui,sans-serif';c.fillText(down===ws.length?'ALL GRIP':down<=ws.length-2?'LIFTED!':'ONE UP',X+118,108);
+  c.restore();
+  const p=(typeof setup!=='undefined'?setup.psi:28);$('v99Psi').textContent=Math.round(p)+' psi';$('v99PsiF').style.width=((p-14)/26*100).toFixed(1)+'%'}
+ function drawBars(){const c=bc,cd=(typeof condition!=='undefined'&&condition[vehicleIndex])||{damage:0,fuel:100};c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,46,86);
+  const bar=(x,v,col,lab,val)=>{c.fillStyle='#9aa49f';c.font='700 6.5px Inter,system-ui,sans-serif';c.textAlign='center';c.fillText(lab,x+5,7);c.fillStyle='#0b0f0e';c.fillRect(x,11,10,58);c.strokeStyle='#ffffff26';c.lineWidth=1;c.strokeRect(x+.5,11.5,9,57);const h=Math.max(0,Math.min(1,v))*56;c.fillStyle=col;c.fillRect(x+1,68-h,8,h);c.fillStyle='#f2f4f1';c.font='800 7.5px Inter,system-ui,sans-serif';c.fillText(val,x+5,80)};
+  const dmg=Math.max(0,Math.min(100,cd.damage||0)),fuel=Math.max(0,Math.min(100,cd.fuel??100));
+  bar(4,dmg/100,dmg>60?'#e0715f':dmg>30?'#f0b44c':'#8fb59a','DMG',Math.round(dmg)+'%');bar(30,fuel/100,fuel<15?'#e0715f':'#f6bf4f','FUEL',Math.round(fuel)+'%')}
+ function tick(){const now=performance.now(),dt=Math.min(1,(now-lastNow)/1000);lastNow=now;if(!on)return;
+  if(!paused)runT+=dt;
+  const mt=($('mission')?.textContent||'').trim();if(mt!==lastMission){lastMission=mt;runT=0;subT=6;$('v99Sub').textContent=mt+(($('surface')?.textContent)?' · '+$('surface').textContent:'')}
+  subT-=dt;$('v99Sub').classList.toggle('off',subT<=0);
+  const h=typeof dayHour==='number'?dayHour:12;$('v99Clock').textContent=typeof formatClockHour==='function'?formatClockHour(h):'--';
+  const f=Math.max(0,Math.min(1,(h-6)/12)),ang=Math.PI*(1-f),night=h<5.5||h>18.5,sd=$('v99SunDot');sd.setAttribute('cx',(15+Math.cos(ang)*13).toFixed(1));sd.setAttribute('cy',(15-Math.sin(ang)*13).toFixed(1));sd.setAttribute('fill',night?'#cfd8e6':'#f6bf4f');
+  const m=Math.floor(runT/60),s=Math.floor(runT%60);$('v99Run').textContent=(m>59?Math.floor(m/60)+':'+String(m%60).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(s).padStart(2,'0');
+  const nd=typeof navDistance==='number'?navDistance:0,tg=typeof target!=='undefined'?target:null;if(tg!==lastTarget){lastTarget=tg;navStart=nd}if(nd>navStart)navStart=nd;
+  $('v99Dist').textContent=tg===null||!nd?'--':nd>=1000?(nd/1000).toFixed(1)+' km':Math.round(nd)+' m';
+  // progress: checkpoints if the status shows "a / b", else distance travelled toward the waypoint
+  const bar=$('v99Bar'),cm=(($('status')?.textContent)||'').match(/(\d+)\s*\/\s*(\d+)/);let frac=0,n=0,a=0;
+  if(cm){a=+cm[1];n=Math.min(+cm[2],24);frac=n?a/n:0;if(nd&&navStart&&n&&a<n)frac=Math.min((a+1)/n,frac+(1-nd/navStart)/n)}else if(navStart>0&&nd)frac=1-nd/navStart;
+  frac=Math.max(0,Math.min(1,frac));$('v99Fill').style.width=(frac*100).toFixed(1)+'%';
+  const key=n+':'+a;if(bar.dataset.k!==key){bar.dataset.k=key;bar.querySelectorAll('u,em').forEach(e=>e.remove());for(let i=1;i<=n;i++){const u=document.createElement('u');u.style.left=(i/n*100)+'%';if(i>a)u.className='todo';bar.appendChild(u)}const k=document.createElement('em');bar.appendChild(k)}
+  const kn=bar.querySelector('em');if(kn)kn.style.left=(frac*100).toFixed(1)+'%';
+  $('v99Range').textContent=low?'LOW':'HIGH';
+  drawDash();drawBars()}
+ const baseHud99=hud;hud=function(...a){baseHud99.apply(this,a);const want=innerWidth>innerHeight&&!hudRoot.hidden;if(want!==on)layout();if(on)tick()};
+ addEventListener('resize',()=>setTimeout(layout,60));setTimeout(layout,300);setInterval(()=>{if(on){const q=$('htQuick');if(q&&q.parentElement!==$('v99Chips'))layout()}},1500);
+ window.__v99={layout,tick};
+}
+
 /* V85 Online multiplayer. Rooms live on a small Cloudflare relay (server/multiplayer). Each phone runs its own
    vehicle physics and shares a compact state ~12 times a second; friends' vehicles are drawn from that state,
    smoothed by interpolation, and bump into you instead of driving through. */
