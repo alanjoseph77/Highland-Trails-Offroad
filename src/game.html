@@ -10346,10 +10346,17 @@ const WS_BASE={power:285,top:160,crawl:100,clear:27,wade:76,trac:70,stab:82,prot
 let wsView=null,wsState=null,WSC=WS_CATS,WSB=WS_BASE,wsKind=null;const gkCatCache={},wsKey=(s,v)=>(wsKind?wsKind+'|':'')+s.id+':'+v;
 function wsOwned(){return {...garageOwned}}
 function wsSaveOwned(o){garageOwned={...o};saveGarageState(false)}
+/* STARTER_CREDIT_HELPER_START */
+function claimStarterCredits(career,claimed){
+ if(claimed)return false;
+ if(career.cash===0&&career.done===0)career.cash=750;
+ return true;
+}
+/* STARTER_CREDIT_HELPER_END */
 function installWorkshopUI(){
  if($('htws'))return;
- // one-time starter grant so new players can try the workshop; parts already fitted count as owned
- /* tester credits: works even where the app's WebView has no localStorage */if(!garageTester){career.cash=Math.max(career.cash,50000);garageTester=true;saveCareer();saveGarageState(false)}
+ // Reuse the legacy one-time grant flag; never alter existing balances or owned parts.
+ if(claimStarterCredits(career,garageTester)){garageTester=true;saveCareer();careerUI();saveGarageState(false)}
  const svg=(d,s=24)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
  const IC={engine:'<path d="M4 9h3l2-2h5l2 2h2v3h2v4h-2v2h-4l-2 2H8l-2-2H4z"/><path d="M9 4h6M12 4v3"/>',drive:'<circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/><path d="M9 12h6M12 6v12"/>',susp:'<path d="M12 2v3M12 19v3M8 5h8M8 19h8"/><path d="M9 7l6 2-6 2 6 2-6 2 6 2"/>',wheels:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>',armor:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8 12l3 3 5-6"/>',util:'<path d="M3 15h4v4H3zM7 17h6"/><circle cx="15.5" cy="17" r="2.5"/><path d="M10 4l3 3-6 6-3-3z"/>',paint:'<path d="M4 20l4-1 10-10-3-3L5 16z"/><path d="M14 7l3 3"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5c0-1.5 6-1.5 6 .5s-6 1-6 3 6 2 6 .5"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',wrench:'<path d="M14.7 6.3a4 4 0 0 0 5 5L22 14l-8 8-2.6-2.4a4 4 0 0 0-5-5L4 12l8-8z" transform="scale(.86) translate(1.5 1.5)"/>',tick:'<path d="M5 12l5 5 9-10"/>',part:'<rect x="4" y="7" width="16" height="10" rx="2"/><path d="M8 7V5h8v2M8 12h8"/>'};
  const st=document.createElement('style');st.id='htwsCss';st.textContent=`
