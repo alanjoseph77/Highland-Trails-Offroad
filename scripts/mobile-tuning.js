@@ -40,6 +40,152 @@ window.addEventListener('load', () => {
     '}';
   document.head.appendChild(touchStyle);
 
+  // Clean landscape HUD: preserve all original input targets and engine handlers.
+  // Loaded after the runtime skins, with an explicit scope to beat their legacy overrides.
+  document.body.classList.add('ht-clean-drive');
+  const cleanDriveStyle = document.createElement('style');
+  cleanDriveStyle.id = 'ht-clean-drive-style';
+  cleanDriveStyle.textContent = `
+@media (orientation:landscape){
+  body.ht-clean-drive #hud#hud.ht-player-ui{
+    --clean-white:rgba(255,255,255,.85);
+    --clean-fill:rgba(9,15,17,.17);
+    --clean-wheel:clamp(104px,min(19vw,32vh),176px);
+  }
+  body.ht-clean-drive #hud#hud.ht-player-ui .bottom{
+    left:max(14px,env(safe-area-inset-left))!important;
+    right:max(14px,env(safe-area-inset-right))!important;
+    bottom:max(12px,env(safe-area-inset-bottom))!important;
+  }
+  body.ht-clean-drive #hud#hud.ht-player-ui .steer{
+    position:relative!important;isolation:isolate;gap:0!important;
+    width:var(--clean-wheel)!important;height:var(--clean-wheel)!important;
+    border-radius:50%;background:var(--clean-fill);align-items:stretch!important;
+  }
+  body.ht-clean-drive #hud#hud.ht-player-ui .steer::before{
+    content:"";position:absolute;inset:3px;border:clamp(5px,1.2vh,10px) solid #ffffff80;
+    border-radius:50%;pointer-events:none;box-shadow:0 1px 3px #0006;
+  }
+  body.ht-clean-drive #hud#hud.ht-player-ui .steer::after{
+    content:"";position:absolute;width:25%;height:25%;left:50%;top:50%;
+    transform:translate(-50%,-50%);border:2px solid var(--clean-white);
+    border-radius:50%;background:#10171928;pointer-events:none;
+  }
+  body.ht-clean-drive #hud#hud.ht-game.ht-player-ui .steer button[data-key]:not(#_x):not(#_y):not(#_z){
+    width:50%!important;height:100%!important;min-width:44px!important;
+    border:0!important;border-radius:0!important;background:none!important;
+    box-shadow:none!important;filter:none!important;transform:none!important;
+    padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  }
+  body.ht-clean-drive #hud#hud.ht-game.ht-player-ui .steer button[data-key="a"]{border-radius:100px 0 0 100px!important;padding-right:15%!important}
+  body.ht-clean-drive #hud#hud.ht-game.ht-player-ui .steer button[data-key="d"]{border-radius:0 100px 100px 0!important;padding-left:15%!important}
+  body.ht-clean-drive #hud#hud.ht-game.ht-player-ui .steer button[data-key] svg.chev,
+  body.ht-clean-drive #hud#hud.ht-game.ht-player-ui .steer button[data-key] svg{
+    width:23px!important;height:23px!important;fill:#fff!important;stroke:#fff!important;
+    filter:drop-shadow(0 1px 2px #0009)!important;
+  }
+  body.ht-clean-drive #hud#hud.ht-game.ht-player-ui .steer button[data-key].active:not(#_x):not(#_y):not(#_z),
+  body.ht-clean-drive #hud#hud.ht-game.ht-player-ui .steer button[data-key]:active:not(#_x):not(#_y):not(#_z){
+    background:#ffffff38!important;box-shadow:none!important;transform:none!important;
+  }
+  body.ht-clean-drive #hud#hud.ht-game.ht-player-ui .pedals{gap:clamp(9px,2vw,22px)!important}
+  body.ht-clean-drive #hud#hud.ht-game.ht-player-ui .pedal.brake:not(#_x):not(#_y):not(#_z),
+  body.ht-clean-drive #hud#hud.ht-game.ht-player-ui .pedal.gas:not(#_x):not(#_y):not(#_z){
+    border:2px solid var(--clean-white)!important;border-radius:12px!important;
+    background:var(--clean-fill)!important;box-shadow:0 1px 3px #0005!important;
+    filter:none!important;transform:none!important;overflow:hidden!important;padding:0!important;
+  }
+  body.ht-clean-drive #hud#hud.ht-game.ht-player-ui .pedal.brake{
+    width:clamp(64px,min(12vw,20vh),125px)!important;height:clamp(52px,15vh,88px)!important;
+  }
+  body.ht-clean-drive #hud#hud.ht-game.ht-player-ui .pedal.gas{
+    width:clamp(49px,min(8vw,17vh),85px)!important;height:clamp(89px,29vh,162px)!important;
+    border-radius:15px 13px 9px 9px!important;
+  }
+  body.ht-clean-drive #hud#hud.ht-game.ht-player-ui .pedal svg{opacity:0!important}
+  body.ht-clean-drive #hud#hud.ht-game.ht-player-ui .pedal span{
+    position:absolute;bottom:7px;left:0;right:0;text-align:center;color:#fff!important;
+    font:700 9px/1 system-ui!important;letter-spacing:.5px!important;padding:0!important;
+  }
+  body.ht-clean-drive #hud#hud.ht-game.ht-player-ui .pedal.active:not(#_x):not(#_y):not(#_z),
+  body.ht-clean-drive #hud#hud.ht-game.ht-player-ui .pedal:active:not(#_x):not(#_y):not(#_z){
+    background:#ffffff42!important;border-color:#fff!important;
+  }
+  body.ht-clean-drive.v99 #v99Trip,body.ht-clean-drive.v99 #v99Dash,body.ht-clean-drive.v99 #v99Drive{
+    background:transparent!important;border:0!important;box-shadow:none!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+    text-shadow:0 1px 3px #000,0 0 4px #000;
+  }
+  body.ht-clean-drive.v99 #v99Trip .c i,body.ht-clean-drive.v99 #v99Dash .psi .lb,
+  body.ht-clean-drive.v99 #v99Drive .lab{color:#fff!important}
+  body.ht-clean-drive.v99 #v99Dash{padding:0!important}
+  body.ht-clean-drive.v99 #v99Dash canvas{width:clamp(142px,19vw,222px)!important;height:auto!important}
+  body.ht-clean-drive.v99 #v99Drive #speedoDial:not(#_a):not(#_b):not(#_c){width:clamp(78px,10vw,116px)!important;height:auto!important}
+  body.ht-clean-drive.v99 #v99Drive #shifter:not(#_a):not(#_b):not(#_c),
+  body.ht-clean-drive.v99 #v99Drive #shifter .shift-labels:not(#_a):not(#_b):not(#_c){
+    background:none!important;border:0!important;box-shadow:none!important;padding:0!important;gap:2px!important;
+  }
+  body.ht-clean-drive.v99 #v99Drive #shifter .shift-labels button:not(#_a):not(#_b):not(#_c){
+    width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+    border:1px solid #ffffff80!important;background:#10171929!important;color:#fff!important;
+    box-shadow:none!important;border-radius:50%!important;
+  }
+  body.ht-clean-drive.v99 #v99Drive #shifter .shift-labels button.active:not(#_a):not(#_b):not(#_c){
+    background:#ffffffbd!important;border-color:#fff!important;color:#142019!important;
+  }
+  body.ht-clean-drive.v99 #hud#hud.ht-game.ht-player-ui .toolbar:not(#_a):not(#_b):not(#_c),
+  body.ht-clean-drive.v99 #v99Dock #htQuick#htQuick:not(#_a):not(#_b):not(#_c){
+    background:none!important;border:0!important;box-shadow:none!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;
+  }
+  body.ht-clean-drive.v99 #hud#hud.ht-game.ht-player-ui .toolbar button:not(#_a):not(#_b):not(#_c){
+    width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+    background:transparent!important;border:0!important;box-shadow:none!important;
+    filter:drop-shadow(0 1px 2px #000a);
+  }
+  body.ht-clean-drive.v99 #hud#hud.ht-game.ht-player-ui .toolbar button:not(#_a):not(#_b):not(#_c)::before{
+    background:#fff!important;width:23px!important;height:23px!important;
+  }
+  body.ht-clean-drive.v99 #v99Dock #htQuick#htQuick .ht-q:not(#_a):not(#_b):not(#_c),
+  body.ht-clean-drive.v99 #v99Drive #htQuick#htQuick .ht-q:not(#_a):not(#_b):not(#_c){
+    background:#10171920!important;border:1px solid transparent!important;
+    box-shadow:none!important;color:#fff!important;min-width:44px!important;height:44px!important;
+    text-shadow:0 1px 3px #000;filter:drop-shadow(0 1px 2px #0008);
+  }
+  body.ht-clean-drive.v99 #v99Dock #htQuick#htQuick .ht-q[data-on="true"]:not(#_a):not(#_b):not(#_c),
+  body.ht-clean-drive.v99 #v99Drive #htQuick#htQuick .ht-q[data-on="true"]:not(#_a):not(#_b):not(#_c){
+    background:#f0be7233!important;border-color:#ffe1a0!important;color:#ffe1a0!important;
+  }
+  body.ht-clean-drive.v99 #v99Dock #htQuick#htQuick .ht-q[hidden],
+  body.ht-clean-drive.v99 #v99Drive #htQuick#htQuick .ht-q[hidden],
+  body.ht-clean-drive.v99 #v99Dock #htQuick#htQuick[hidden],
+  body.ht-clean-drive.v99 #v99Drive #htQuick#htQuick[hidden] {display:none!important}
+  body.ht-clean-drive.v99 #v99Dock #htQuick .ht-q svg,body.ht-clean-drive.v99 #v99Drive #htQuick .ht-q svg{
+    color:currentColor!important;width:20px!important;height:20px!important;
+  }
+  body.ht-clean-drive.v99 #v99Dock #htQuick .ht-q small,body.ht-clean-drive.v99 #v99Drive #htQuick .ht-q small{color:currentColor!important}
+  body.ht-clean-drive.v99 #hud#hud.ht-player-ui .top>.panel:not(#_a):not(#_b):not(#_c){
+    border:1px solid #ffffff50!important;border-radius:50%!important;overflow:hidden;
+    box-shadow:none!important;background:#10171929!important;
+    width:clamp(70px,20vh,114px)!important;height:clamp(70px,20vh,114px)!important;
+  }
+  body.ht-clean-drive.v99 #hud#hud.ht-player-ui .top>.panel #map:not(#_a):not(#_b):not(#_c){
+    width:100%!important;height:100%!important;border-radius:50%!important;opacity:.88;
+  }
+  /* On very short phones keep the transmission accessible without a tall stack. */
+  @media(max-height:330px){
+    body.ht-clean-drive.v99 #v99Drive #shifter .shift-labels button:not(#_a):not(#_b):not(#_c){height:34px!important;min-height:34px!important}
+    body.ht-clean-drive.v99 #v99Dash canvas{width:132px!important}
+  }
+  @media(max-width:700px){
+    body.ht-clean-drive.v99 #v99Dock #htQuick#htQuick{gap:0!important}
+    body.ht-clean-drive.v99 #v99Dock #htQuick#htQuick .ht-q:not(#_a):not(#_b):not(#_c){width:44px!important;flex-basis:44px!important}
+  }
+}
+`;
+  document.head.appendChild(cleanDriveStyle);
+
+
   const isMobileTouch = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && Math.min(window.innerWidth, window.innerHeight) <= 900);
   if (!isMobileTouch) return;
 
