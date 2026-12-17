@@ -11062,8 +11062,16 @@ function mpValidDrive(m){return ['x','y','z','yw','p','r','sp','st'].every(k=>ty
 function mpFrontMask(zs){const front=Math.max(...zs);return zs.map(z=>z>front-.3)}
 function mpResetHistory(peer,map,index,garage){return peer.map!==map||peer.want!==index||peer.garage!==garage}
 function mpCollision(a,b){
- const circles=v=>{const half=Math.max(0,v.length-v.width);return [-half,-half/2,0,half/2,half].map(t=>[v.x+Math.sin(v.yaw)*t,v.z+Math.cos(v.yaw)*t])};
- let best=null;for(const [ax,az] of circles(a))for(const [bx,bz] of circles(b)){const dx=ax-bx,dz=az-bz,d=Math.hypot(dx,dz),pen=a.width+b.width-d;if(pen>0&&(!best||pen>best.pen)){const fx=a.x-b.x,fz=a.z-b.z,fd=Math.hypot(fx,fz);best={pen,nx:d>1e-6?dx/d:fd>1e-6?fx/fd:Math.cos(a.yaw),nz:d>1e-6?dz/d:fd>1e-6?fz/fd:-Math.sin(a.yaw)}}}return best
+ // The five collision circles fit within these bounding radii. Reject distant pairs first.
+ const ah=Math.max(0,a.length-a.width),bh=Math.max(0,b.length-b.width),radius=a.width+b.width,fx=a.x-b.x,fz=a.z-b.z;
+ const reach=ah+bh+radius;if(Math.hypot(fx,fz)>=reach)return null;
+ const as=Math.sin(a.yaw),ac=Math.cos(a.yaw),bs=Math.sin(b.yaw),bc=Math.cos(b.yaw);
+ let best=null;
+ for(let i=0;i<5;i++){const at=(i-2)*ah/2,ax=a.x+as*at,az=a.z+ac*at;
+  for(let j=0;j<5;j++){const bt=(j-2)*bh/2,dx=ax-(b.x+bs*bt),dz=az-(b.z+bc*bt),d=Math.hypot(dx,dz),pen=radius-d;
+   if(pen>0&&(!best||pen>best.pen)){const fd=Math.hypot(fx,fz);best={pen,nx:d>1e-6?dx/d:fd>1e-6?fx/fd:ac,nz:d>1e-6?dz/d:fd>1e-6?fz/fd:as};}
+  }
+ }return best;
 }
 /* MP_SYNC_HELPERS_END */
 function mpBuild(i){
@@ -11108,7 +11116,7 @@ function mpOnMessage(e){let m;try{m=JSON.parse(e.data)}catch(_){return}
  if(m.t==='welcome'){MP.id=m.id;MP.slot=Array.isArray(m.peers)?m.peers.length:0;MP.pendingSpawn=!!MP.room;mpSetStatus(m.peers&&m.peers.length?'In room '+MP.room:'In room '+MP.room+' · waiting for your friend');}
  else if(m.t==='join'){toast('A friend joined room '+MP.room);mpSetStatus('In room '+MP.room)}
  else if(m.t==='leave'){const p=MP.peers.get(m.id);toast((p?p.name:'Your friend')+' left the room');mpDrop(m.id);mpUi()}
- else if(typeof m.from==='string'&&m.from&&m.from!==MP.id&&(m.t==='s'||m.t==='g')){if(m.t==='s'&&!mpValidDrive(m))return;const p=mpPeer(m.from),fresh=!p.last,map=String(m.m||'').slice(0,40),index=mpVehicleIndex(m,vehicleNames),garage=m.t==='g';if(mpResetHistory(p,map,index,garage)){p.states=[];p.cur=null;}p.name=String(m.n||'Friend').slice(0,16);p.map=map;p.want=index;p.color=Number.isInteger(m.c)&&m.c>=0&&m.c<=0xffffff?m.c:null;p.rack=m.k===true;p.malabarParts={rack:p.rack,top:[0,1,2].includes(m.ml?.top)?m.ml.top:0,armor:m.ml?.armor===true,snorkel:m.ml?.snorkel===true,light:m.ml?.light===true};p.mammothParts=typeof HTMammoth!=='undefined'?HTMammoth.mammothOptions(m.mx&&typeof m.mx==='object'?m.mx:{rack:p.rack}):null;p.last=performance.now();p.garage=garage;p.lm=Number.isInteger(m.lm)&&m.lm>=0&&m.lm<=2?m.lm:0;p.lb=m.lb===true;p.lr=m.lr===true;
+ else if(typeof m.from==='string'&&m.from&&m.from!==MP.id&&(m.t==='s'||m.t==='g')){if(m.t==='s'&&!mpValidDrive(m))return;const p=mpPeer(m.from),fresh=!p.last,map=String(m.m||'').slice(0,40),index=mpVehicleIndex(m,vehicleNames),garage=m.t==='g';if(mpResetHistory(p,map,index,garage)){p.states=[];p.cur=null;}p.name=String(m.n||'Friend').slice(0,16);p.map=map;p.want=index;p.color=Number.isInteger(m.c)&&m.c>=0&&m.c<=0xffffff?m.c:null;p.rack=m.k===true;p.malabarParts={rack:p.rack,top:[0,1,2].includes(m.ml?.top)?m.ml.top:0,armor:m.ml?.armor===true,snorkel:m.ml?.snorkel===true,light:m.ml?.light===true};p.mammothParts=typeof HTMammoth!=='undefined'?HTMammoth.mammothOptions(m.mx&&typeof m.mx==='object'?m.mx:{rack:p.rack}):null;p.malabarKey=JSON.stringify(p.malabarParts);p.mammothKey=JSON.stringify(p.mammothParts);p.last=performance.now();p.garage=garage;p.lm=Number.isInteger(m.lm)&&m.lm>=0&&m.lm<=2?m.lm:0;p.lb=m.lb===true;p.lr=m.lr===true;
   if(m.t==='s'){p.states.push({t:p.last,x:+m.x,y:+m.y,z:+m.z,yw:+m.yw,p:+m.p,r:+m.r,sp:+m.sp,st:+m.st});if(p.states.length>8)p.states.shift();if(MP.pendingSpawn&&!garageOpen&&p.map===MP.map&&Math.abs(speed)<.8){MP.pendingSpawn=false;if(Math.hypot(pos.x-m.x,pos.z-m.z)<4.4){const sp=mpPickSpawn(pos.x,pos.z,yaw);reset(V(sp.x,0,sp.z),yaw);}}}
   if(fresh||p.states.length<=1)mpUi()}}
 function mpConnect(room){
@@ -11123,8 +11131,11 @@ function mpConnect(room){
 function mpLeave(quiet){MP.want=false;const ws=MP.ws;MP.ws=null;if(ws)try{ws.close(1000,'leave')}catch(e){}for(const id of [...MP.peers.keys()])mpDrop(id);if(!quiet){MP.room='';mpSetStatus('Not connected')}}
 function mpNewCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
 function mpSend(){const ws=MP.ws;if(!ws||ws.readyState!==1)return;
+ // State packets are snapshots; avoid adding stale positions to a congested socket.
+ if(ws.bufferedAmount>32768)return;
  const fitted=garageCommitted[vehicleIndex]||custom[vehicleIndex];
- const base={n:MP.name,m:MP.map,v:vehicleIndex,vn:vehicleNames[vehicleIndex],c:Number.isFinite(fitted?.paint)?fitted.paint:null,k:activeGuest?.mammoth?HTMammoth.mammothOptions(fitted).mxRack===3:!!fitted?.rack,...(activeGuest?.mammoth?{mx:HTMammoth.mammothOptions(fitted)}:{}),...(activeGuest?.malabar?{ml:{top:fitted.top,armor:!!fitted.armor,snorkel:!!fitted.snorkel,light:!!fitted.light}}:{})};
+ const mx=activeGuest?.mammoth?HTMammoth.mammothOptions(fitted):null;
+ const base={n:MP.name,m:MP.map,v:vehicleIndex,vn:vehicleNames[vehicleIndex],c:Number.isFinite(fitted?.paint)?fitted.paint:null,k:mx?mx.mxRack===3:!!fitted?.rack,...(mx?{mx}:{}),...(activeGuest?.malabar?{ml:{top:fitted.top,armor:!!fitted.armor,snorkel:!!fitted.snorkel,light:!!fitted.light}}:{})};
  if(garageOpen){ws.send(JSON.stringify({t:'g',...base}));return}
  const fw=(contacts||[]).find(w=>w.front);const r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000;
  ws.send(JSON.stringify({t:'s',...base,x:r2(pos.x),y:r2(pos.y),z:r2(pos.z),yw:r3(yaw),p:r3(pitch),r:r3(roll),sp:r2(speed),st:r3(fw?fw.steer:steer*.5),lm:beamMode,lb:!!brakeNow,lr:driveMode==='R'||(driveMode==='D'&&reverseNow)}))}
@@ -11135,7 +11146,7 @@ function mpTick(dt){
  if(!MP.ws&&!MP.peers.size)return;
  if(!MP.group.parent)scene.add(MP.group);
  const now=performance.now(),rt=now-120;
- for(const p of [...MP.peers.values()]){
+ for(const p of MP.peers.values()){
   if(now-p.last>15000){mpDrop(p.id);mpUi();continue}
   const show=!p.garage&&p.map===MP.map&&validVehicle(p.want)&&p.states.length&&now-p.last<4000;
   if(!show){if(p.model)p.model.carR.visible=false;if(p.tag)p.tag.visible=false;p.cur=null;continue}
@@ -11150,9 +11161,9 @@ function mpTick(dt){
   M.spin+=sp*dt/M.r;for(const w of M.wh){w.w.quaternion.copy(w.q);if(w.front)w.w.rotateY(st);w.w.rotateX(M.spin)}
   if(M.v.steeringWheel)M.v.steeringWheel.rotation.z=-st*1.8;
   const col=p.color??M.stock;for(const m of M.paints)if(m.color.getHex()!==col)m.color.setHex(col);
-   if(M.v.malabar){const key=JSON.stringify(p.malabarParts);if(M.rack!==key){M.v.configure(p.malabarParts||{});M.rack=key}}if(M.v.mammoth){const key=JSON.stringify(p.mammothParts);if(M.rack!==key){M.v.configure({parts:p.mammothParts||{rack:p.rack}});M.rack=key}}
+   if(M.v.malabar){const key=p.malabarKey;if(M.rack!==key){M.v.configure(p.malabarParts||{});M.rack=key}}if(M.v.mammoth){const key=p.mammothKey;if(M.rack!==key){M.v.configure({parts:p.mammothParts||{rack:p.rack}});M.rack=key}}
   const dCam=camera.position.distanceTo(M.carR.position);p.tag.visible=dCam<160;p.tag.position.set(x,y+2.3,z);
-  p.cur={x,y,z,yw,length:M.length,width:M.width};
+  if(!p.cur)p.cur={x,y,z,yw,length:M.length,width:M.width};else{p.cur.x=x;p.cur.y=y;p.cur.z=z;p.cur.yw=yw;p.cur.length=M.length;p.cur.width=M.width;}
  }
 }
 function mpBump(){if(garageOpen)return;for(const p of MP.peers.values()){const c=p.cur;if(!c||p.garage||p.map!==MP.map||performance.now()-p.last>=4000||Math.abs(pos.y-c.y)>1.8)continue;const width=driveProfile.width,length=driveProfile.halfLength+width*.75;const hit=mpCollision({x:pos.x,z:pos.z,yaw,length,width},{x:c.x,z:c.z,yaw:c.yw,length:c.length,width:c.width});if(!hit)continue;const correction=Math.min(hit.pen,.24);pos.x+=hit.nx*correction;pos.z+=hit.nz*correction;const inward=velocity.x*hit.nx+velocity.z*hit.nz;if(inward<0){velocity.x-=hit.nx*inward;velocity.z-=hit.nz*inward;}speed=velocity.x*Math.sin(yaw)+velocity.z*Math.cos(yaw)}}
