@@ -8798,7 +8798,7 @@ const vehicleNames=['Jeep Rubicon','RAM TRX',...extraVehicleBuilders.map(vehicle
 const guestCache={};
 let activeGuest=null,vehicleIndex=0;
 const validVehicle=i=>Number.isInteger(i)&&i>=0&&i<vehicleNames.length;
-function selectVehicle(i){if(!validVehicle(i))return;terrainDirt[vehicleIndex]=dirty;try{let next=i?guestCache[i]||(guestCache[i]=optimizeVehicleModel(gkPrep(i===1?createOriginalTRX():extraVehicleBuilders[i-2].create(),i))):null;if(activeGuest)activeGuest.root.visible=false;if(!!activeGuest?.mammoth!==!!next?.mammoth&&typeof setup!=='undefined'&&setup){setup.front=setup.middle=setup.rear=false;}activeGuest=next;vehicleIndex=i;originalModel.visible=!i;for(const w of wheels)w.pivot.visible=!i;if(next){body.add(next.root);next.root.position.set(0,-CH,0);next.root.rotation.set(0,0,0);next.root.visible=true;next.root.traverse(o=>{if(o.isLight)o.intensity=0;if(o.isMesh){o.castShadow=false;if(mobile)o.receiveShadow=false;}});if(!next.wheelBase){next.root.updateMatrixWorld(true);next.wheelBase=next.wheelAssemblies.map(w=>({w,q:w.quaternion.clone(),base:w.position.clone()}));}}if(i||mode!==0){mode=0;$('camera').textContent='Chase'}configureVehicle(i,next);dirty=terrainDirt[i];dirtUniform.value=dirty;releaseInputs();reset(pos.clone(),yaw);$('guest-cars').textContent='Vehicle: '+vehicleNames[i];toast(vehicleNames[i]);}catch(e){console.error(e);toast('Vehicle load failed')}}$('guest-cars').onclick=()=>{selectVehicle((vehicleIndex+1)%vehicleNames.length);applyCustom()};function configureVehicle(i,next){
+function selectVehicle(i){if(!validVehicle(i))return;terrainDirt[vehicleIndex]=dirty;try{let next=i?guestCache[i]||(guestCache[i]=optimizeVehicleModel(gkPrep(i===1?createOriginalTRX():extraVehicleBuilders[i-2].create(),i))):null;if(activeGuest){activeGuest.root.visible=false;if(activeGuest!==next)activeGuest.root.removeFromParent();}if(!!activeGuest?.mammoth!==!!next?.mammoth&&typeof setup!=='undefined'&&setup){setup.front=setup.middle=setup.rear=false;}activeGuest=next;vehicleIndex=i;originalModel.visible=!i;for(const w of wheels)w.pivot.visible=!i;if(next){body.add(next.root);next.root.position.set(0,-CH,0);next.root.rotation.set(0,0,0);next.root.visible=true;next.root.traverse(o=>{if(o.isLight)o.intensity=0;if(o.isMesh){o.castShadow=false;if(mobile)o.receiveShadow=false;}});if(!next.wheelBase){next.root.updateMatrixWorld(true);next.wheelBase=next.wheelAssemblies.map(w=>({w,q:w.quaternion.clone(),base:w.position.clone()}));}}if(i||mode!==0){mode=0;$('camera').textContent='Chase'}configureVehicle(i,next);dirty=terrainDirt[i];dirtUniform.value=dirty;releaseInputs();reset(pos.clone(),yaw);$('guest-cars').textContent='Vehicle: '+vehicleNames[i];toast(vehicleNames[i]);}catch(e){console.error(e);toast('Vehicle load failed')}}$('guest-cars').onclick=()=>{selectVehicle((vehicleIndex+1)%vehicleNames.length);applyCustom()};function configureVehicle(i,next){
  const cfg=next?.profile ?? (i===0
    ? {mass:2250,drive:1,power:56,halfLength:1.5,width:.83,r:.419,ch:.65,wb:3.01}
    : {mass:2900,drive:1.12,power:130,halfLength:1.82,width:1.02,r:.48,ch:.78,wb:3.6});driveProfile=cfg;R=cfg.r;CH=cfg.ch;WHEEL_Y=R-CH;WB=cfg.wb;originalModel.position.y=-.65;
@@ -8885,6 +8885,13 @@ function addModParts(c,part){if(vehicleIndex!==0)return;const hw=Math.max(...whe
 /* V89: real workshop parts on the Jeep (from src/parts): bull bar + winch, rear bumper, roof rack, snorkel, flares,
    sliders, soft/hard top, spare carrier, mud-terrain tyre and rim designs. Built in the Jeep's own model coordinates. */
 let JPP=null;window.__jpp=()=>JPP;
+// Only call for independently built, permanently discarded Jeep workshop parts.
+const workshopFlashMaterials=new WeakMap();
+function disposeJeepPart(root){
+ const geometries=new Set(),materials=new Set(),textures=new Set();
+ root.removeFromParent();root.traverse(o=>{const f=workshopFlashMaterials.get(o);if(f){if(o.material===f.clone)o.material=f.original;f.clone.dispose();workshopFlashMaterials.delete(o);}if(o.isInstancedMesh)o.dispose();if(o.geometry)geometries.add(o.geometry);for(const m of (Array.isArray(o.material)?o.material:[o.material])){if(!m)continue;materials.add(m);for(const v of Object.values(m))if(v?.isTexture)textures.add(v);}});
+ for(const g of geometries)g.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();
+}
 const JP_RIMS=['stock','ht','m6','bl','bz','mesh','steel','split'],JP_TOP=[null,[0x1d1f21,0x1b1c1d],[0xe8e9e6,0xcfccc4],[0x6b6f73,0x55585b],[0xb18a54,0x9c8662],[0x526447,0x4a5638],[0xa61920,0x5e1a1c]];
 function jeepPartsApply(c){if(typeof HTParts==='undefined')return;const on=vehicleIndex===0&&!activeGuest,T=THREE,P=HTParts;
  if(!JPP){JPP={fb:P.buildFrontBumper(T),rb:P.buildRearBumper(T,.93,-2.225),rk:P.buildRoofRack(T),sn:P.buildSnorkel(T),ff:P.buildFenderFlares(T),s1:P.buildKickoutSliders(T),s2:P.buildFlatSliders(T),st:P.buildSoftTop(T),ht:P.buildHardTop(T),sk:P.buildSkidPlates(T)};
@@ -8897,13 +8904,13 @@ function jeepPartsApply(c){if(typeof HTParts==='undefined')return;const on=vehic
  for(const m of JP.stock.bumper)m.visible=!(on&&armor);for(const m of JP.stock.flares)m.visible=!(on&&c.flares===1);for(const m of JP.stock.rails)m.visible=!(on&&c.sliders>0);for(const m of JP.stock.spare)m.visible=!spare;
  // wheels: custom rim and/or the mud-terrain tyre on all four road wheels
  const rim=JP_RIMS[c.rims||0],tread=c.tyre===1?'mt':c.tyre===2?'rd':'at',custom=on&&(rim!=='stock'||c.tyre===1),wk=custom?rim+'|'+tread:'';
- if(wk!==JPP.wkey){JPP.wkey=wk;for(const w of JPP.wheels){w.parent?.remove(w);w.traverse(o=>{o.geometry?.dispose()})}JPP.wheels.length=0;
+ if(wk!==JPP.wkey){JPP.wkey=wk;for(const w of JPP.wheels)disposeJeepPart(w);JPP.wheels.length=0;
   jeep.wheelAssemblies.forEach((w,i)=>{for(const ch of w.children)if(!ch.userData.jpCustom)ch.visible=!custom;if(!custom)return;
    const wh=P.buildWheel(T,{R:.419,rim:rim==='stock'?'m6':rim,tread,low:true});wh.userData.jpCustom=true;const sx=Math.sign(wheels[i].x)||1,d=new THREE.Vector3(sx,0,0).applyQuaternion(w.quaternion.clone().invert());if(d.x<0)wh.rotation.y=Math.PI;
    if(mobile)wh.traverse(o=>{if(o.isMesh)o.receiveShadow=false});mergeStaticGroup(wh,new Set());w.add(wh);JPP.wheels.push(wh)})}
  // swing-out spare carrier with a matching spare wheel
  const sk=spare?(rim==='stock'?'m6':rim)+'|'+tread+'|'+(c.size||0):'';
- if(sk!==JPP.skey){JPP.skey=sk;if(JPP.sc){originalModel.remove(JPP.sc.group);JPP.sc=null}if(spare){JPP.sc=P.buildSpareCarrier(T,{rim:rim==='stock'?'m6':rim,tread,R:.419*[1,1.061,1.121][c.size||0]});if(mobile)JPP.sc.group.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});mergeStaticGroup(JPP.sc.group,new Set());originalModel.add(JPP.sc.group)}}}
+ if(sk!==JPP.skey){JPP.skey=sk;if(JPP.sc){disposeJeepPart(JPP.sc.group);JPP.sc=null}if(spare){JPP.sc=P.buildSpareCarrier(T,{rim:rim==='stock'?'m6':rim,tread,R:.419*[1,1.061,1.121][c.size||0]});if(mobile)JPP.sc.group.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});mergeStaticGroup(JPP.sc.group,new Set());originalModel.add(JPP.sc.group)}}}
 /* V90: modified parts for the other vehicles (RAM TRX, Ridge X4, Ford Bronco, Toyota Land Cruiser, Mitsubishi Pajero).
    Each vehicle's reversible kit (src/parts, bundled as HTKits) is attached to the original model before it is merged,
    so the factory bumpers, flares, sliders, spare and wheels stay as swappable groups. The workshop drives custom[i]. */
@@ -10472,9 +10479,9 @@ body.ws-open #hg .top,body.ws-open #hg .left,body.ws-open #hg .side,body.ws-open
   if(t.dataset.lv){const L=WS_LEVELS.find(x=>x.id===t.dataset.lv),lv=S.fitted[L.id]||0,cost=Math.round(L.base*Math.pow(L.grow,lv)/50)*50;if(lv>=L.max||cost>career.cash)return;career.cash-=cost;saveCareer();S.fitted[L.id]=lv+1;custom[vehicleIndex]={...S.fitted};applyCustom();bump();toast(L.name+' → level '+(lv+1));render();return}
   if(t.dataset.i!==undefined){S.sel=S.slot.opts[+t.dataset.i].v;preview();render();return}});
  const visMeshes=()=>{const out=new Set(),root=car;root.updateMatrixWorld(true);root.traverse(m=>{if(!m.isMesh)return;for(let o=m;o&&o!==root;o=o.parent)if(!o.visible)return;out.add(m)});return out};
- function flashNew(before){const after=visMeshes(),glow=[];for(const m of after)if(!before.has(m)&&m.material&&!Array.isArray(m.material)&&m.material.emissive)glow.push(m);if(!glow.length)return;const t0=performance.now(),saved=glow.map(m=>[m,m.material]);
-  for(const m of glow){const c=m.material.clone();c.emissive=new THREE.Color(0xffb040);c.emissiveIntensity=0;m.material=c}
-  const step=()=>{const t=(performance.now()-t0)/900;if(t>=1){for(const [m,o] of saved){m.material.dispose();m.material=o}return}const k=Math.sin(Math.min(1,t)*Math.PI);for(const m of glow)m.material.emissiveIntensity=1.1*k;requestAnimationFrame(step)};requestAnimationFrame(step)}
+ function flashNew(before){const after=visMeshes(),glow=[];for(const m of after)if(!before.has(m)&&m.material&&!Array.isArray(m.material)&&m.material.emissive)glow.push(m);if(!glow.length)return;const t0=performance.now(),saved=[];
+  for(const m of glow){const old=workshopFlashMaterials.get(m);if(old){if(m.material===old.clone)m.material=old.original;old.clone.dispose();}const original=m.material,c=original.clone();c.emissive=new THREE.Color(0xffb040);c.emissiveIntensity=0;m.material=c;const f={original,clone:c};workshopFlashMaterials.set(m,f);saved.push([m,f])}
+  const step=()=>{const t=(performance.now()-t0)/900;let live=false;for(const [m,f] of saved){if(workshopFlashMaterials.get(m)!==f)continue;if(t>=1||m.material!==f.clone){if(m.material===f.clone)m.material=f.original;f.clone.dispose();workshopFlashMaterials.delete(m);}else{f.clone.emissiveIntensity=1.1*Math.sin(Math.min(1,t)*Math.PI);live=true;}}if(live)requestAnimationFrame(step)};requestAnimationFrame(step)}
  let fitting=false;
  $('wsFit').onclick=()=>{if(fitting)return;const s=S.slot,op=s.opts.find(o=>same(o.v,S.sel));if(!op||same(op.v,val(S.fitted,s.id))||reqFail(op))return;const own=isOwned(s,op.v);if(!own&&op.price>career.cash)return;
   const btn=$('wsFit');fitting=true;btn.disabled=true;btn.classList.add('fitting');$('wsFitT').textContent=own?'FITTING…':'BUYING…';
