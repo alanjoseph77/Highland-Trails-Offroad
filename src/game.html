@@ -10609,7 +10609,7 @@ body:has(#hg) #customPanel:not(.garage-panel-open){display:none!important}
  `;document.head.appendChild(st);
  const hgEl=document.createElement('div');hgEl.id='hg';hgEl.innerHTML=`
  <div class="top"><div class="logo">${I.logo}<div><b>HIGHLAND <span>TRAILS</span></b><small>OFFROAD EXPEDITIONS</small></div></div><div class="sep"></div><div class="ttl">${I.garage}GARAGE</div>
-  <div class="icons"><button class="ib" data-a="help" aria-label="How to play">${I.help}</button><button class="ib" data-a="online" aria-label="Online">${I.ppl}</button></div></div>
+  <div class="icons"><button class="ib" data-a="help" aria-label="How to play">${I.help}</button></div></div>
  <div class="left"><div class="eyebrow">YOUR GARAGE / <span id="hgNum">01</span></div><h1 id="hgName">Jeep Rubicon</h1><div class="hgspec" id="hgSpec"></div><div id="hgStats"></div>
   <button class="goal" data-a="goal">Open World goal: <b id="hgGoal">Mission 1 · Valley Loop</b> ▾</button><button class="cust" data-a="customize">${I.sliders}CUSTOMIZE <span>›</span></button></div>
  <div class="side"><button data-sec="BODY PAINT">${I.paint}PAINT</button><button data-sec="ENGINE TUNE">${I.gear}UPGRADES</button><button data-sec="EXTRA EQUIPMENT">${I.wrench}PARTS</button><button data-sec="SEAT UPHOLSTERY">${I.seat}INTERIOR</button></div>
@@ -10710,7 +10710,7 @@ body:has(#hg) #customPanel:not(.garage-panel-open){display:none!important}
    q('#hgDots').innerHTML=[...Array(n)].map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}
   const g=$('garageMissionBtn');if(g)q('#hgGoal').textContent=g.textContent.replace(/\s*▾\s*$/,'');
   hgEl.querySelector('[data-a=continue]').classList.toggle('dim',!hasSave()||!resumeBtn);const inM=!!window.__HT_IN_MISSION;garage.classList.toggle('hg-mission',inM);{const gs=$('garageStart'),t=inM&&gs?gs.textContent.replace(/[›»]/g,'').trim().toUpperCase():'START DRIVE',lb=hgEl.querySelector('.nav .start .lbl');if(lb.textContent!==t){lb.textContent=t;hgEl.querySelector('.nav .start').style.fontSize=t.length>14?'17px':''}}
-  hgEl.querySelector('.ib[data-a=online]').style.display=mpBtn()?'':'none';hgEl.querySelector('.nav [data-a=online]').classList.toggle('dim',!mpBtn());
+  hgEl.querySelector('.nav [data-a=online]').classList.toggle('dim',!mpBtn());
   q('[data-a=cliff]').style.display=$('extStart')?'':'none';q('[data-a=forest]').style.display=$('forestOpen')?'':'none';garage.classList.toggle('hg-cust',!!custOpen())};
  hgSync(true);setInterval(()=>{if(!garage.hidden)hgSync()},300);
 }
