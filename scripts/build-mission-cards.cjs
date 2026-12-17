@@ -3,7 +3,7 @@ function escapeHtml(value) {
 }
 
 function buildMissionCards(missions) {
-  const cards = missions.map(({number, title, blurb, tags, difficulty, href}) => {
+  const cards = missions.filter(m => !m.world && !!m.href).map(({number, title, blurb, tags, difficulty, href}) => {
     const name = escapeHtml(title);
     return `<article class="card${href ? '' : ' upcoming'}">
       <div class="meta"><span>Mission ${escapeHtml(number)}</span><span>${href ? escapeHtml(difficulty) : 'Coming soon'}</span></div>
