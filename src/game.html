@@ -10552,7 +10552,15 @@ function installGarageUI(){const garage=$('garage');if(!garage||$('hg'))return;
  #hg .opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border-radius:12px;border:1px solid #ffffff2a;background:#0b100e;color:#f3ead6;touch-action:manipulation!important}#hg .opt svg{width:28px;height:28px;color:#f0a531;flex:0 0 28px}#hg .opt b{display:block;font:900 15px/1.1 system-ui;letter-spacing:.04em}#hg .opt small{display:block;opacity:.78;font-size:12px;margin-top:3px;line-height:1.3}
  #hg .opt.main{background:linear-gradient(110deg,#ffb53b,#e38a12);color:#1a1206}#hg .opt.main svg{color:#1a1206}
  #hgExplore .box{width:min(780px,95vw)}
- #hgExplore .exp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 8px}
+ #hgExplore .exp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 8px}
+ #hgExplore .expedition-choice{grid-column:1/-1;border:1.5px solid #f0a531cc;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#2a2112,#121a16);color:#f6ecda}
+ #hgExplore .expedition-choice .exp-body b{color:#ffd88a;font-size:15px}
+ #hgExplore .expedition-choice .exp-tag{background:#f0a531;color:#1b1206;border-color:#ffe7b5}
+ #hgExplore .exp-conditions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:0 10px 10px}
+ #hgExplore .exp-conditions button{appearance:none;min-width:0;min-height:44px;padding:5px 2px;border:1px solid #ffffff35;border-radius:8px;background:#1c2822;color:#f3ead6;font:700 12px/1.15 system-ui;overflow-wrap:anywhere;cursor:pointer}
+ #hgExplore .exp-conditions button:first-child{background:#f0a531;color:#1b1206;border-color:#ffe7b5}
+ #hgExplore .exp-conditions button:focus-visible{outline:2px solid #ffe7b5;outline-offset:2px}
+ @media(max-width:440px){#hgExplore .exp-conditions{grid-template-columns:repeat(3,minmax(0,1fr))}}
  #hgExplore .opt.exp-card{position:relative;flex-direction:column;align-items:stretch;gap:0;margin:0;padding:0!important;border-radius:14px;overflow:hidden;border:1.5px solid #ffffff26;background:#0d1513;color:#f3ead6;transition:transform .12s,border-color .15s,box-shadow .15s}
  #hgExplore .opt.exp-card:hover,#hgExplore .opt.exp-card:active{border-color:#f0a531;transform:translateY(-1px);box-shadow:0 8px 22px #0009}
  #hgExplore .opt.exp-card.main{grid-column:1/-1;background:linear-gradient(135deg,#2a2112,#121a16);border-color:#f0a531cc;box-shadow:0 6px 20px #0008;color:#f6ecda}
@@ -10607,19 +10615,25 @@ body:has(#hg) #customPanel:not(.garage-panel-open){display:none!important}
  <div class="side"><button data-sec="BODY PAINT">${I.paint}PAINT</button><button data-sec="ENGINE TUNE">${I.gear}UPGRADES</button><button data-sec="EXTRA EQUIPMENT">${I.wrench}PARTS</button><button data-sec="SEAT UPHOLSTERY">${I.seat}INTERIOR</button></div>
  <div class="car"><button class="arr" data-step="-1" aria-label="Previous vehicle">‹</button><div class="thumbs" id="hgThumbs"></div><button class="arr" data-step="1" aria-label="Next vehicle">›</button><div class="cnt"><b id="hgCnt">01</b> / <span id="hgTot">06</span><div class="dots" id="hgDots"></div></div></div>
  <div class="nav"><button class="on" data-a="garage">${I.garage}GARAGE</button><button data-a="explore">${I.mtn}EXPLORE</button><button data-a="missions">${I.flag}MISSIONS</button><button data-a="online">${I.ppl}MULTIPLAYER</button><button data-a="continue">${I.disk}CONTINUE</button><button class="start" data-a="start">${I.play}<span class="lbl">START DRIVE</span> <span>»</span></button></div>
- <div class="sheet" id="hgExplore" hidden><div class="box"><button class="sheet-x" data-a="closeSheet" aria-label="Back to garage"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>EXPLORE</h2><p class="sub">Pick a map to drive.</p>
+ <div class="sheet" id="hgExplore" hidden><div class="box"><button class="sheet-x" data-a="closeSheet" aria-label="Back to garage"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>EXPLORE</h2><p class="sub">Choose a map and driving conditions.</p>
   <div class="exp-grid">
-   <button class="opt exp-card main" data-a="liveWorld"><div class="exp-img" data-ex="realtime"><span class="exp-tag" id="hgLiveTag">LIVE LOCAL TIME</span></div><div class="exp-body">${I.map}<span><b>EXPEDITION WORLD · LIVE TIME</b><small>Morning, day, afternoon, sunset &amp; night synced automatically to local time.</small></span></div></button>
-   <button class="opt exp-card" data-a="dayWorld"><div class="exp-img" data-ex="day"><span class="exp-tag">MIDDAY SUN</span></div><div class="exp-body">${I.map}<span><b>DAY EXPEDITION</b><small>Bright midday sun across forest, flood trails &amp; alpine ice.</small></span></div></button>
-   <button class="opt exp-card" data-a="afternoonWorld"><div class="exp-img" data-ex="afternoon"><span class="exp-tag">GOLDEN HOUR</span></div><div class="exp-body">${I.map}<span><b>AFTERNOON EXPEDITION</b><small>Golden warm lower sun and long afternoon shadows.</small></span></div></button>
-   <button class="opt exp-card" data-a="nightWorld"><div class="exp-img" data-ex="night"><span class="exp-tag">HEADLIGHTS</span></div><div class="exp-body">${I.map}<span><b>NIGHT EXPEDITION</b><small>Dark nocturnal valley, stars and working headlights.</small></span></div></button>
-   <button class="opt exp-card" data-a="rainWorld"><div class="exp-img" data-ex="rain"><span class="exp-tag">MONSOON</span></div><div class="exp-body">${I.map}<span><b>MONSOON EXPEDITION</b><small>Rain and reduced visibility across the same world.</small></span></div></button>
+   <div class="exp-card main expedition-choice">
+    <div class="exp-img" data-ex="realtime"><span class="exp-tag" id="hgLiveTag">LIVE LOCAL TIME</span></div>
+    <div class="exp-body">${I.map}<span><b>EXPEDITION WORLD</b><small>Valley, forest, flood trails, alpine ice and Cliffside. Choose conditions to start driving.</small></span></div>
+    <div class="exp-conditions" role="group" aria-label="Expedition conditions">
+     <button type="button" data-a="liveWorld" title="Time synced to your device">Live time</button>
+     <button type="button" data-a="dayWorld">Day</button>
+     <button type="button" data-a="afternoonWorld">Afternoon</button>
+     <button type="button" data-a="nightWorld">Night</button>
+     <button type="button" data-a="rainWorld">Monsoon</button>
+    </div>
+   </div>
    <button class="opt exp-card" data-a="cliff"><div class="exp-img" data-ex="cliff"><span class="exp-tag">505M SUMMIT</span></div><div class="exp-body">${I.mtn}<span><b>CLIFFSIDE</b><small>Cliff roads, lakes, ravine bridge and the 505 m summit.</small></span></div></button>
    <button class="opt exp-card" data-a="forest"><div class="exp-img" data-ex="forest"><span class="exp-tag">TIMBER CREEK</span></div><div class="exp-body">${I.tree}<span><b>HIGHLAND FOREST</b><small>Forest trail network with rivers and a summit camp.</small></span></div></button>
   </div>
   <button class="close" data-a="closeSheet">Back to garage</button></div></div>
  <div class="sheet help" id="hgHelp" hidden><div class="box"><button class="sheet-x" data-a="closeSheet" aria-label="Close help"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>HOW TO PLAY</h2><p class="sub">What each button does.</p><dl>
-  <dt>START DRIVE</dt><dd>Drive the open world (valley + Cliffside) with the selected vehicle.</dd><dt>EXPLORE</dt><dd>Choose the shared Expedition World in day, night or rain; or load Cliffside or Highland Forest separately.</dd>
+  <dt>START DRIVE</dt><dd>Drive the open world (valley + Cliffside) with the selected vehicle.</dd><dt>EXPLORE</dt><dd>Choose the shared Expedition World in live time, day, afternoon, night or monsoon; or load Cliffside or Highland Forest separately.</dd>
   <dt>MISSIONS</dt><dd>Short challenges with checkpoints and rewards.</dd><dt>MULTIPLAYER</dt><dd>Create or join a room and drive with friends.</dd><dt>CONTINUE</dt><dd>Return to your last saved drive.</dd>
   <dt>‹ ›</dt><dd>Change vehicle. Drag the vehicle to rotate it, pinch to zoom.</dd><dt>CUSTOMIZE</dt><dd>Paint, upgrades, parts and interior.</dd><dt>IN THE DRIVE</dt><dd>GAS and BRAKE pedals, arrows to steer, 4L for steep or muddy ground, RECOVERY if you get stuck.</dd></dl>
   <button class="close" data-a="closeSheet">Got it</button></div></div>`;garage.appendChild(hgEl);
