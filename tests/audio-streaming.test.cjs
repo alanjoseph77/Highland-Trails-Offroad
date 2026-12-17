@@ -1,0 +1,6 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const source=fs.readFileSync(path.join(__dirname,'../app/index.jsx'),'utf8');
+const code=source.split('/* SOUND_CHUNKS_START */')[1].split('/* SOUND_CHUNKS_END */')[0];
+const chunks=vm.runInNewContext(code+'\nsoundChunks');
+test('audio streaming preserves each asset and sends one final marker',()=>{const assets={music:'abcde',start:'123456',empty:'',rev:'x'};const output=[...chunks(assets,3)];for(const [name,data] of Object.entries(assets)){const own=output.filter(x=>x.name===name);assert.equal(own.map(x=>x.chunk).join(''),data);assert.equal(own.filter(x=>x.done).length,data.length?1:0);assert.ok(own.every(x=>x.chunk.length<=3));if(own.length)assert.equal(own.at(-1).done,true)}});
+test('audio chunk slicing is lazy and ordered',()=>{let slices=0;const asset={length:6,slice(a,b){slices++;return 'abcdef'.slice(a,b)}};const it=chunks({music:asset},3);assert.equal(slices,0);assert.equal(it.next().value.chunk,'abc');assert.equal(slices,1);assert.equal(it.next().value.chunk,'def');assert.equal(slices,2);assert.equal(it.next().done,true);assert.ok(source.includes('const chunks = soundChunks(sounds, 200000)'));assert.ok(!source.includes('queue.push('))});

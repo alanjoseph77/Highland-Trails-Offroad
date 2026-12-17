@@ -15,6 +15,16 @@ const pauseScript = release + "if(D.getElementById('pause')?.textContent.trim()=
 const resumeScript = target + "if(D.getElementById('pause')?.textContent.trim()==='Resume')D.getElementById('pause').click();true;";
 const unlockScript = target + 'W.__htUnlockMusic&&W.__htUnlockMusic();true;';
 
+/* SOUND_CHUNKS_START */
+function* soundChunks(assets, chunkSize) {
+  for (const [name, dataUrl] of Object.entries(assets)) {
+    for (let offset = 0; offset < dataUrl.length; offset += chunkSize) {
+      yield {name, chunk: dataUrl.slice(offset, offset + chunkSize), done: offset + chunkSize >= dataUrl.length};
+    }
+  }
+}
+/* SOUND_CHUNKS_END */
+
 export default function Game() {
   const game = useRef(null);
   const garageSnapshot = useRef(null);
@@ -94,20 +104,14 @@ export default function Game() {
   useEffect(() => {
     if (!ready) return;
     let cancelled = false;
-    const entries = Object.entries(sounds);
-    const chunkSize = 200000;
-    const queue = [];
-    for (const [name, dataUrl] of entries) {
-      for (let i = 0; i < dataUrl.length; i += chunkSize) {
-        const chunk = dataUrl.slice(i, i + chunkSize);
-        const done = i + chunkSize >= dataUrl.length;
-        queue.push(`${target}(W.__htSoundChunk||window.__htSoundChunk)?.(${JSON.stringify(name)},${JSON.stringify(chunk)},${done});true;`);
-      }
-    }
-    let idx = 0;
+    const chunks = soundChunks(sounds, 200000);
     const timer = setInterval(() => {
-      if (cancelled || idx >= queue.length) { clearInterval(timer); return; }
-      game.current?.injectJavaScript(queue[idx++]);
+      if (cancelled) { clearInterval(timer); return; }
+      if (!game.current) return;
+      const next = chunks.next();
+      if (next.done) { clearInterval(timer); return; }
+      const {name, chunk, done} = next.value;
+      game.current.injectJavaScript(`${target}(W.__htSoundChunk||window.__htSoundChunk)?.(${JSON.stringify(name)},${JSON.stringify(chunk)},${done});true;`);
     }, 20);
     return () => { cancelled = true; clearInterval(timer); };
   }, [ready, key]);
