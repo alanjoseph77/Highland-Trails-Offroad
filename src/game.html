@@ -10167,7 +10167,9 @@ function installPlayerControls(){
  // Keep the mission objective action (e.g. hook SUV) visible, not a duplicate generic tow.
  for(const b of toolbar.querySelectorAll('button')){if(/^(Tow|Settings)$/.test(nameOf(b)))retire(b);}
  const settings=$('settings');
- for(const b of legacy.filter(b=>/^(MUD TEST|DRY TEST|SHALLOW|DEEP PIT|RESET )/.test(nameOf(b)))){b.style.cssText='';settings.appendChild(b);}
+ // QA teleports alter mission state; retain handlers but never surface them to players.
+ for(const b of root.querySelectorAll('button'))if(/^(MUD TEST|DRY TEST|SHALLOW|DEEP PIT)$/.test(nameOf(b)))retire(b);
+ for(const b of legacy.filter(b=>/^(RESET )/.test(nameOf(b)))){b.style.cssText='';settings.appendChild(b);}
  const menuButton=mk('button','','Recovery');menuButton.id='puRecovery';menuButton.type='button';menuButton.setAttribute('aria-expanded','false');menuButton.setAttribute('aria-controls','puPanel');center.prepend(menuButton);
  const tip=mk('div','','');tip.id='puTip';tip.hidden=true;root.appendChild(tip);
  const panel=mk('section','','');panel.id='puPanel';panel.hidden=true;panel.setAttribute('aria-label','Off-road recovery tools');
@@ -11262,7 +11264,7 @@ html body.ht-hasq #hud #puRecovery:not(#_a):not(#_b):not(#_c):not(#_d){display:n
 </script>
 <style id="htQaV101">
 /* V101: player-facing Settings (developer test buttons hidden), paused card */
-#mud-test,#water-test{display:none!important}
+#hud #mud-test,#hud #water-test{display:none!important}
 .ht-qt-label{display:block;width:100%;margin:8px 0 2px;font:700 11px system-ui;letter-spacing:.12em;color:#d6b880;text-transform:uppercase}
 #htPausedCard{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 22px;border-radius:20px;background:#0f1816e8;border:1px solid #c9a35d66;box-shadow:0 14px 40px #000b;color:#f3ead6;font:600 13px system-ui;text-align:center}
 #htPausedCard[hidden]{display:none}
