@@ -10614,8 +10614,8 @@ body:has(#hg) #customPanel:not(.garage-panel-open){display:none!important}
   <button class="goal" data-a="goal">Open World goal: <b id="hgGoal">Mission 1 · Valley Loop</b> ▾</button><button class="cust" data-a="customize">${I.sliders}CUSTOMIZE <span>›</span></button></div>
  <div class="side"><button data-sec="BODY PAINT">${I.paint}PAINT</button><button data-sec="ENGINE TUNE">${I.gear}UPGRADES</button><button data-sec="EXTRA EQUIPMENT">${I.wrench}PARTS</button><button data-sec="SEAT UPHOLSTERY">${I.seat}INTERIOR</button></div>
  <div class="car"><button class="arr" data-step="-1" aria-label="Previous vehicle">‹</button><div class="thumbs" id="hgThumbs"></div><button class="arr" data-step="1" aria-label="Next vehicle">›</button><div class="cnt"><b id="hgCnt">01</b> / <span id="hgTot">06</span><div class="dots" id="hgDots"></div></div></div>
- <div class="nav"><button class="on" data-a="garage">${I.garage}GARAGE</button><button data-a="explore">${I.mtn}EXPLORE</button><button data-a="missions">${I.flag}MISSIONS</button><button data-a="online">${I.ppl}MULTIPLAYER</button><button data-a="continue">${I.disk}CONTINUE</button><button class="start" data-a="start">${I.play}<span class="lbl">START DRIVE</span> <span>»</span></button></div>
- <div class="sheet" id="hgExplore" hidden><div class="box"><button class="sheet-x" data-a="closeSheet" aria-label="Back to garage"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>EXPLORE</h2><p class="sub">Choose a map and driving conditions.</p>
+ <div class="nav"><button class="on" data-a="garage">${I.garage}GARAGE</button><button data-a="explore">${I.mtn}MAPS</button><button data-a="missions">${I.flag}MISSIONS</button><button data-a="online">${I.ppl}MULTIPLAYER</button><button data-a="continue">${I.disk}CONTINUE</button><button class="start" data-a="start">${I.play}<span class="lbl">START DRIVE</span> <span>»</span></button></div>
+ <div class="sheet" id="hgExplore" hidden><div class="box"><button class="sheet-x" data-a="closeSheet" aria-label="Back to garage"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>MAPS &amp; WEATHER</h2><p class="sub">Choose a map and driving conditions.</p>
   <div class="exp-grid">
    <div class="exp-card main expedition-choice">
     <div class="exp-img" data-ex="realtime"><span class="exp-tag" id="hgLiveTag">LIVE LOCAL TIME</span></div>
@@ -10633,7 +10633,7 @@ body:has(#hg) #customPanel:not(.garage-panel-open){display:none!important}
   </div>
   <button class="close" data-a="closeSheet">Back to garage</button></div></div>
  <div class="sheet help" id="hgHelp" hidden><div class="box"><button class="sheet-x" data-a="closeSheet" aria-label="Close help"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>HOW TO PLAY</h2><p class="sub">What each button does.</p><dl>
-  <dt>START DRIVE</dt><dd>Drive the open world (valley + Cliffside) with the selected vehicle.</dd><dt>EXPLORE</dt><dd>Choose the shared Expedition World in live time, day, afternoon, night or monsoon; or load Cliffside or Highland Forest separately.</dd>
+  <dt>START DRIVE</dt><dd>Quick-start the open world (valley + Cliffside) with the selected vehicle.</dd><dt>MAPS</dt><dd>Choose the shared Expedition World in live time, day, afternoon, night or monsoon; or load Cliffside or Highland Forest separately.</dd>
   <dt>MISSIONS</dt><dd>Short challenges with checkpoints and rewards.</dd><dt>MULTIPLAYER</dt><dd>Create or join a room and drive with friends.</dd><dt>CONTINUE</dt><dd>Return to your last saved drive.</dd>
   <dt>‹ ›</dt><dd>Change vehicle. Drag the vehicle to rotate it, pinch to zoom.</dd><dt>CUSTOMIZE</dt><dd>Paint, upgrades, parts and interior.</dd><dt>IN THE DRIVE</dt><dd>GAS and BRAKE pedals, arrows to steer, 4L for steep or muddy ground, RECOVERY if you get stuck.</dd></dl>
   <button class="close" data-a="closeSheet">Got it</button></div></div>`;garage.appendChild(hgEl);
