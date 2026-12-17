@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'src/**'
+      - 'app/**'
       - 'tests/**'
       - 'models/**'
       - 'missions/**'
@@ -24,4 +25,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts
+      - run: npm run prepare:game
+      - name: Verify committed offline bundles
+        run: git diff --exit-code -- src/game.generated.js src/missions.generated.js src/sounds.generated.js
       - run: npm test
